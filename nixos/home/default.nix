@@ -11,8 +11,10 @@
     ../../non-nixos/home/editors
     inputs.noctalia.homeModules.default
     inputs.umbriel.homeModules.default
+    inputs.luciole.homeModules.default
     ./desktop.nix
     ./files.nix
+    ./luciole.nix
     ./noctalia.nix
     ./umbriel.nix
     ./kitty.nix

@@ -66,8 +66,12 @@ if [[ -e "$repo_dir" || -L "$repo_dir" ]]; then
   [[ -z "$revision" ]] || die '--ref only applies to a new checkout; switch existing branches with Git'
 else
   mkdir -p -- "$(dirname -- "$repo_dir")"
-  git clone -- "https://github.com/$repository.git" "$repo_dir"
-  [[ -z "$revision" ]] || git -C "$repo_dir" checkout "$revision"
+  if [[ -z "$revision" ]]; then
+    git clone --depth 1 -- "https://github.com/$repository.git" "$repo_dir"
+  else
+    git clone -- "https://github.com/$repository.git" "$repo_dir"
+    git -C "$repo_dir" checkout "$revision"
+  fi
 fi
 [[ -f "$repo_dir/non-nixos/flake.lock" && -f "$repo_dir/non-nixos/home/default.nix" ]] || die 'checkout needs the standalone Home Manager configuration; pull repository changes first'
 username=$(id -un)

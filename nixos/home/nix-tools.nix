@@ -14,7 +14,7 @@ in
   home.packages = [
     (pkgs.writeShellApplication {
       name = "config-doctor";
-      runtimeInputs = with pkgs; [ coreutils findutils gnugrep jq util-linux systemd ];
+      runtimeInputs = with pkgs; [ coreutils findutils gnugrep jq kmod procps systemd util-linux ];
       text = builtins.readFile ../../scripts/doctor.sh;
     })
     (pkgs.writeShellScriptBin "config-apply" ''

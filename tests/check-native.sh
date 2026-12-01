@@ -7,12 +7,7 @@ target_system=${1:-x86_64-linux}
   printf 'Unsupported test platform: %s\n' "$target_system" >&2; exit 1;
 }
 work=$(mktemp -d)
-weston_pid=
-cleanup() {
-  if [[ -n "$weston_pid" ]]; then kill "$weston_pid" 2>/dev/null || true; fi
-  rm -rf -- "$work"
-}
-trap cleanup EXIT
+trap 'rm -rf -- "$work"' EXIT
 cp -R non-nixos/. "$work/"
 rm -f "$work/local-profile.json"
 jq -n --arg system "$target_system" '{username:"ciuser",homeDirectory:"/srv/ci home",system:$system,configHome:"/srv/ci home/settings",dataHome:"/srv/ci home/data",zshHome:"/srv/ci home/shell"}' > "$work/local-profile.json"

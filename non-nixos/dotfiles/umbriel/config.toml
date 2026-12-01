@@ -83,7 +83,8 @@ softness = 28
 "Mod+D" = { action = "workspace-set-layout toggle dwindle stacking", repeat = false }
 "Mod+Alt+1" = { action = "workspace-set-layout dwindle", repeat = false }
 "Mod+Alt+2" = { action = "workspace-set-layout stacking", repeat = false }
-"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
 
 "XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
 "XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }

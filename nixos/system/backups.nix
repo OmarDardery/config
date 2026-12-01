@@ -20,14 +20,24 @@ in
       createWrapper = true;
       initialize = true;
       runCheck = true;
+      extraBackupArgs = [
+        "--one-file-system"
+        "--exclude-caches"
+      ];
       exclude = [
         "${profile.homeDirectory}/.cache"
         "${profile.homeDirectory}/.local/share/Trash"
+        "${profile.homeDirectory}/.local/share/flatpak"
         "${profile.homeDirectory}/.local/share/Steam/steamapps/common"
+        "${profile.homeDirectory}/.local/share/Steam/steamapps/downloading"
         "${profile.homeDirectory}/.local/share/Steam/steamapps/shadercache"
+        "${profile.homeDirectory}/.local/share/Steam/steamapps/temp"
+        "${profile.homeDirectory}/.cargo/registry"
+        "${profile.homeDirectory}/.cargo/git"
         "**/node_modules"
         "**/.venv"
         "**/.direnv"
+        "**/__pycache__"
       ];
       pruneOpts = [
         "--keep-daily 7"

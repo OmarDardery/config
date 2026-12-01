@@ -1,4 +1,14 @@
 # Shell preferences. Palettes, theme mode and the current wallpaper remain runtime state.
+let
+  display = import ../lib/display.nix;
+  controlIcon =
+    extra:
+    {
+      show_label = false;
+      actions.left = "panel-toggle control-center";
+    }
+    // extra;
+in
 {
   idle = {
     behavior_order = [
@@ -76,31 +86,15 @@
   # Tiles in macOS Control Center order; sliders and tabs are built in.
   control_center = {
     show_shortcut_labels = true;
-    shortcuts = [
-      {
-        type = "wifi";
-      }
-      {
-        type = "bluetooth";
-      }
-      {
-        type = "notification";
-      }
-      {
-        type = "dark_mode";
-      }
-      {
-        type = "nightlight";
-      }
-      {
-        type = "caffeine";
-      }
-      {
-        type = "power_profile";
-      }
-      {
-        type = "keyboard_layout";
-      }
+    shortcuts = map (type: { inherit type; }) [
+      "wifi"
+      "bluetooth"
+      "notification"
+      "dark_mode"
+      "nightlight"
+      "caffeine"
+      "power_profile"
+      "keyboard_layout"
     ];
   };
   # Weather and night light use this location.
@@ -125,12 +119,11 @@
         shadow = true;
       };
       widget = type: cx: cy: settings: {
-        inherit type cx cy;
-        output = "NE140QDM-NX7";
+        inherit type cx cy settings;
+        output = display.laptopModel;
         box_width = 0.0;
         box_height = 0.0;
         rotation = 0.0;
-        inherit settings;
       };
     in
     {
@@ -185,7 +178,7 @@
     border = "outline_variant";
     border_width = 1.0;
     shadow = true;
-    icon_shadow = false;
+    icon_shadow = true;
     show_running = true;
     show_dots = true;
     show_instance_count = false;
@@ -212,6 +205,12 @@
       "libreoffice-writer"
       "steam"
     ];
+  };
+  # Automatic sunset-to-sunrise Night Shift following [location].
+  nightlight = {
+    enabled = true;
+    temperature_day = 6500;
+    temperature_night = 4200;
   };
   notification = {
     follow_focused_output = true;
@@ -254,7 +253,7 @@
     # Logical coordinates on the 2560x1600 panel at 1.6x scale (1600x1000).
     widget.lockscreen-clock = {
       type = "clock";
-      output = "NE140QDM-NX7";
+      output = display.laptopModel;
       cx = 800.0;
       cy = 170.0;
       box_width = 520.0;
@@ -271,7 +270,7 @@
     };
     widget."lockscreen-login-box@laptop" = {
       type = "login_box";
-      output = "NE140QDM-NX7";
+      output = display.laptopModel;
       cx = 800.0;
       cy = 800.0;
       settings = {
@@ -311,43 +310,44 @@
     setup_wizard_enabled = false;
     settings_window_translucent = true;
     umbriel_overview_type_to_launch_enabled = true;
-    session = {
-      actions = [
-        {
-          action = "lock";
-          shortcut = "1";
-        }
-        {
-          action = "logout";
-          shortcut = "2";
-        }
-        {
-          action = "lock_and_suspend";
-          shortcut = "3";
-        }
-        {
-          action = "reboot";
-          shortcut = "4";
-        }
-        {
-          action = "shutdown";
-          variant = "destructive";
-          shortcut = "5";
-        }
-        {
-          action = "suspend";
-          shortcut = "6";
-          command = "noctalia msg session lock-and-suspend";
-        }
-      ];
+    readline_shortcuts = true;
+    keyboard_layout.custom_labels = {
+      "English (US)" = "US";
+      "Arabic" = "AR";
     };
+    session.actions = [
+      {
+        action = "lock";
+        shortcut = "1";
+      }
+      {
+        action = "logout";
+        shortcut = "2";
+      }
+      {
+        action = "lock_and_suspend";
+        shortcut = "3";
+      }
+      {
+        action = "reboot";
+        shortcut = "4";
+      }
+      {
+        action = "shutdown";
+        variant = "destructive";
+        shortcut = "5";
+      }
+      {
+        action = "suspend";
+        shortcut = "6";
+        command = "noctalia msg session lock-and-suspend";
+      }
+    ];
     animation = {
       enabled = true;
       speed = 1.15;
     };
-    shadow = {
-      alpha = 0.35;
-    };
+    shadow.alpha = 0.35;
     panel = {
       launcher_placement = "floating";
       launcher_position = "center";
@@ -363,7 +363,6 @@
       control_center_position = "top_right";
       floating_offset = 12;
     };
-    # Spotlight: a compact, centered search field.
     # One launcher for Spotlight (Super+Space, type to search) and Launchpad
     # (dock grid button): an app grid with search on top.
     launcher = {
@@ -372,6 +371,7 @@
       default_view = "all";
       search_position = "top";
       width = 1000;
+      show_app_actions = true;
       show_navigation_labels = false;
       show_settings_button = false;
       show_session_button = false;
@@ -382,6 +382,7 @@
       mru = true;
       show_caption = true;
     };
+    clipboard_auto_paste = "auto";
     clipboard_history_max_entries = 100;
     clipboard_keep_from_closed_apps = true;
     clipboard_confirm_clear_history = true;
@@ -393,22 +394,20 @@
     directory = "~/Pictures/Wallpapers";
   };
   widget = {
-    launcher = {
-      glyph = "command";
-    };
+    launcher.glyph = "command";
     active_window = {
       display = "text_only";
       max_length = 260;
-      title_scroll = "none";
+      title_scroll = "on_hover";
+      show_empty_label = true;
+      empty_label = "Desktop";
     };
     # Clicking the clock opens Notification Center, as on macOS.
     clock = {
       format = "{:%a %d %b  %H:%M}";
       actions.left = "panel-toggle notifications";
     };
-    notifications = {
-      hide_when_no_unread = true;
-    };
+    notifications.hide_when_no_unread = true;
     media = {
       peek = true;
       min_length = 0;
@@ -418,31 +417,15 @@
       title_scroll = "on_hover";
     };
     # Status icons open Control Center on click.
-    network = {
-      show_label = false;
-      actions.left = "panel-toggle control-center";
-    };
-    bluetooth = {
-      show_label = false;
-      hide_when_no_connected_device = true;
-      actions.left = "panel-toggle control-center";
-    };
-    volume = {
-      show_label = false;
-      actions.left = "panel-toggle control-center";
-    };
-    privacy = {
-      hide_inactive = true;
-    };
+    network = controlIcon { };
+    bluetooth = controlIcon { hide_when_no_connected_device = true; };
+    volume = controlIcon { };
+    privacy.hide_inactive = true;
     keyboard_layout = {
       hide_when_single_layout = true;
       show_glyph = false;
     };
-    battery = {
-      display_mode = "graphic";
-    };
-    control-center = {
-      glyph = "settings";
-    };
+    battery.display_mode = "graphic";
+    control-center.glyph = "settings";
   };
 }

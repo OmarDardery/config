@@ -11,12 +11,20 @@ typeset -U path
 path=("$HOME/.local/bin" $path)
 export EDITOR=nvim
 HISTFILE=${ZDOTDIR:-$HOME}/.zsh_history
-HISTSIZE=10000
-SAVEHIST=10000
-setopt HIST_IGNORE_ALL_DUPS SHARE_HISTORY INTERACTIVE_COMMENTS
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_IGNORE_ALL_DUPS SHARE_HISTORY INTERACTIVE_COMMENTS EXTENDED_HISTORY
 bindkey -e
 autoload -Uz compinit
-compinit
+_zcompdump="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
+mkdir -p -- "${_zcompdump:h}"
+# Reuse the cached completion dump when refreshed within the last 24 hours.
+if [[ ! -f $_zcompdump ]] || () { (( $# )) } $_zcompdump(Nmh+24); then
+  compinit -d "$_zcompdump"
+else
+  compinit -C -d "$_zcompdump"
+fi
+unset _zcompdump
 
 alias up='config-apply --update'
 alias rebuild=config-apply
@@ -29,6 +37,11 @@ for plugin in /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh \
               /usr/share/fzf-tab/fzf-tab.plugin.zsh; do
   if [[ -r "$plugin" ]] && (( $+commands[fzf] )); then
     source "$plugin"
+    zstyle ':fzf-tab:*' switch-group ',' '.'
+    zstyle ':fzf-tab:*' fzf-flags --height=45% --border
+    if (( $+commands[eza] )); then
+      zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -a --color=always --icons=auto -- "$realpath" 2>/dev/null'
+    fi
     break
   fi
 done
@@ -38,6 +51,7 @@ for plugin in /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
               /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh; do
   if [[ -r "$plugin" ]]; then
     source "$plugin"
+    bindkey '^@' autosuggest-accept
     break
   fi
 done

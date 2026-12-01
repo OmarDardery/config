@@ -108,6 +108,30 @@ assert flake.inputs.nixpkgs.lib.hasInfix "magic-space" home.programs.zsh.initCon
 assert flake.inputs.nixpkgs.lib.hasInfix "HIST_IGNORE_SPACE" home.programs.zsh.initContent;
 assert flake.inputs.nixpkgs.lib.hasInfix "alias failed=" home.programs.zsh.initContent;
 assert home.programs.zsh.autosuggestion.strategy == [ "history" "completion" ];
+assert os.services.fstrim.enable;
+assert os.boot.tmp.cleanOnBoot;
+assert os.services.pipewire.alsa.support32Bit;
+assert os.virtualisation.docker.autoPrune.enable;
+assert !os.nix.channel.enable;
+assert !home.programs.eza.enableZshIntegration;
+assert home.programs.luciole.enable && home.programs.luciole.settings.browser.view_mode == "miller";
+assert home.home.pointerCursor.name == "macOS";
+assert os.services.displayManager.noctalia-greeter.settings.cursor.theme == "macOS";
+assert home.gtk.iconTheme.name == "WhiteSur-dark";
+assert builtins.head os.fonts.fontconfig.defaultFonts.sansSerif == "Inter";
+assert home.programs.noctalia.settings.nightlight.enabled;
+assert home.programs.umbriel.settings.keybinds."Mod+F".action == "window-toggle-maximize";
+assert os.systemd.oomd.enable && os.systemd.oomd.enableUserSlices;
+assert os.boot.kernel.sysctl."net.ipv4.tcp_congestion_control" == "bbr";
+assert os.networking.networkmanager.wifi.powersave == true;
+assert os.services.resolved.enable;
+assert home.xdg.configFile ? "mpv/mpv.conf";
+assert
+  flake.lib.deployment.hardwareProfile != "asus-tuf-a14"
+  || (
+    builtins.elem "amd_pstate=active" os.boot.kernelParams
+    && os.environment.sessionVariables.LIBVA_DRIVER_NAME == "radeonsi"
+  );
 assert
   home.programs.kitty.settings.shell
   == "${os.users.users.${flake.lib.deployment.username}.shell}/bin/zsh -l";

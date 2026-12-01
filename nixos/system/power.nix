@@ -7,6 +7,7 @@
   ...
 }:
 let
+  display = import ../lib/display.nix;
   power-policy = pkgs.writeShellApplication {
     name = "power-policy";
     runtimeInputs = [
@@ -17,7 +18,12 @@ let
       pkgs.systemd
       pkgs.wlr-randr
     ];
-    text = builtins.readFile ../scripts/power-policy.sh;
+    text = ''
+      : "''${LAPTOP_MAKE:=${display.laptopMake}}"
+      : "''${LAPTOP_MODEL:=${display.laptopModel}}"
+      : "''${LAPTOP_REFRESH_AC:=${toString display.laptopRefreshAC}}"
+      : "''${LAPTOP_REFRESH_BATTERY:=${toString display.laptopRefreshBattery}}"
+    '' + builtins.readFile ../scripts/power-policy.sh;
   };
 in
 lib.mkIf isLaptop {

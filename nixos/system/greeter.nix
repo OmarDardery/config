@@ -42,9 +42,9 @@
           options = "grp:alt_shift_toggle";
         };
         cursor = {
-          theme = "Bibata-Modern-Classic";
+          theme = "macOS";
           size = 24;
-          path = pkgs.bibata-cursors;
+          path = pkgs.apple-cursor;
         };
       };
       # Only the narrowly scoped appearance-sync action is passwordless.

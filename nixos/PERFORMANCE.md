@@ -1,12 +1,33 @@
-# Performance policy
+# Performance and battery policy
 
-The host uses the native Linux scheduler, power-profiles-daemon and compressed
-RAM swap. There is no sched-ext daemon.
+The host uses the CachyOS release kernel, `power-profiles-daemon`, `zstd`
+compressed RAM swap (`zramSwap`), and `systemd-oomd` across root, system and
+user slices so heavy builds or containers on 14 GiB RAM recover cleanly instead
+of freezing. There is no sched-ext daemon.
+
+## Full-system tuning
+
+- **Memory & I/O** (`system/performance.nix`): `zramSwap` runs with `zstd` at
+  priority 100 alongside zram-oriented VM reclaim (`vm.swappiness=180`,
+  `vm.page-cluster=0`), capped dirty buffers (`vm.dirty_ratio=10`,
+  `vm.dirty_background_ratio=5`) with a 15-second writeback cadence to prevent
+  copy stalls and cut SSD wakeups, retained directory cache
+  (`vm.vfs_cache_pressure=50`), weekly `fstrim`, and `none`/`mq-deadline` I/O
+  schedulers for NVMe and SATA/USB SSDs.
+- **Networking** (`system/performance.nix`, `system/networking.nix`): TCP BBR +
+  FQ pacing (`net.ipv4.tcp_congestion_control=bbr`, `net.core.default_qdisc=fq`,
+  TCP Fast Open), NetworkManager Wi-Fi power saving, and local `systemd-resolved`
+  DNS caching (with mDNS/LLMNR off so it never conflicts with Avahi).
+- **Shutdown & Nix** (`system/base.nix`, `system/nix.nix`): `DefaultTimeoutStopSec=15s`
+  prevents hung units from stalling reboots, `/tmp` cleans on boot, Nix builds
+  run with `max-jobs=2` / `cores=4` at reduced scheduling priority, and weekly GC
+  and store optimisation run at idle priority with randomized startup jitter.
 
 ## Battery (laptop)
 
 The `power-policy` user service (`system/power.nix`, `scripts/power-policy.sh`)
-switches automatically:
+reacts only to actual AC plug/unplug transitions (ignoring periodic battery
+percentage ticks so manual Noctalia choices persist and idle wakeups stay low):
 
 | State | Power profile | Panel refresh |
 | --- | --- | --- |
@@ -14,32 +35,28 @@ switches automatically:
 | Battery | power-saver | 60 Hz |
 | Game running under `gamemoderun` | performance | 165 Hz |
 
-It reacts to plug/unplug events, and GameMode's start/end hooks switch the game
-state, so add `gamemoderun %command%` to a game's Steam launch options. A
-profile picked in Noctalia lasts until the next plug, unplug or game event. Run
-`power-policy apply` to re-apply the automatic choice.
+Hardware-level power savers in `hardware.nix`:
+- **CPU**: `amd_pstate=active` enables hardware-autonomous EPP driven directly
+  by `power-profiles-daemon` (`power` on battery, `balance_performance` on AC),
+  latest AMD microcode is loaded, and `nmi_watchdog=0` eliminates periodic PMU
+  interrupts on idle cores.
+- **Audio & PCIe**: `snd_hda_intel` powers down the audio codec/controller when
+  silent (`power_save=1 power_save_controller=Y`), and udev enables kernel-managed
+  runtime PM (`power/control=auto`) across PCIe devices so the AMD SoC can enter
+  deep package sleep states.
+- **GPUs & video decode**: The NVIDIA dGPU uses fine-grained runtime PM (D3cold
+  when idle; wakes only for `nvidia-offload`). `LIBVA_DRIVER_NAME=radeonsi` and
+  `mpv`'s `vo=gpu-next` / `hwdec=auto-safe` keep hardware video decoding on the
+  AMD VCN engine so watching video never wakes the dGPU. Zed is wrapped to see
+  only the AMD Vulkan ICD.
+- **Charge cap**: The 80% charge limit in `hardware.nix` preserves battery
+  longevity (at ~20% less single-charge runtime).
 
-The NVIDIA dGPU uses fine-grained runtime power management: it powers off
-(D3cold) whenever nothing uses it and wakes for `nvidia-offload`. `config-doctor`
-shows battery draw, the dGPU runtime state, processes holding `/dev/nvidia*`
-and the panel refresh rate. On battery, the dGPU should read `suspended`; an
-app listed as holding it keeps it awake (several watts). Zed is wrapped to see only
-the AMD Vulkan driver, so it never wakes the dGPU. The 80% charge cap in
-`hardware.nix` is intentional and limits runtime by about a fifth.
+Run `config-doctor` to check battery draw, CPU scaling/EPP, HDA audio power
+save, PCI runtime PM coverage, zram usage, panel refresh rate, and dGPU state
+(when the dGPU is `suspended`, `config-doctor` skips `nvidia-smi` so it stays
+asleep).
 
-The AMD iGPU drives the desktop. Use NixOS's `nvidia-offload COMMAND` for selected
-games or GPU applications. Steam and GameMode are provided by their NixOS modules;
-use `gamemoderun %command%` in a game's launch options when wanted. Steam's UI
-scale is scoped to Steam and follows the configured laptop display scale.
-
-Nix builds are limited to two parallel jobs and four cores, with lower scheduling
-priority. Store cleanup uses NixOS's standard garbage-collection and optimisation
-jobs. There is no second package updater or desktop activation daemon.
-
-CachyOS latest from the release branch is selected via its pinned overlay in
-`system/performance.nix`. Keep the CachyOS flake's nixpkgs input independent to
-maximize cache hits. For kernel upgrades, use `config-apply --boot-only` instead
-of switching the running system in the same session. Run `config-doctor` after
-reboot and compare boot time, power state and driver availability.
-The ASUS NVIDIA driver and suspend policy remain in `hardware.nix`.
-Changes to drivers, display behavior and suspend/resume require physical testing.
+For kernel or driver upgrades, use `config-apply --boot-only`, reboot, then run
+`config-doctor`. Changes to drivers, display behavior and suspend/resume require
+physical testing.

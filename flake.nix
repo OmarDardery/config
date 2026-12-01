@@ -97,8 +97,7 @@
       formatter = forSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
       nixosConfigurations.${profile.hostName} = nixpkgs.lib.nixosSystem {
         specialArgs = {
-          inherit inputs profile;
-          inherit isLaptop;
+          inherit inputs profile isLaptop;
         };
         modules = [
           ./nixos/configuration.nix

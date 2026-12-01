@@ -9,7 +9,7 @@ rm -f "$work/nixos/hardware-configuration.nix" "$work/nixos/local-profile.nix" "
 cp .github/ci-hardware.nix "$work/nixos/hardware-configuration.nix"
 flake="path:$work"
 nix build "$flake" --no-link --no-write-lock-file
-bash -n nixos/scripts/screenshot.sh
+bash -n nixos/scripts/screenshot.sh nixos/scripts/power-policy.sh scripts/apply.sh scripts/copy-hardware.sh scripts/doctor.sh
 nix run "$flake" -- --help
 nix run "$flake#nixos-apply" -- --help
 nix flake check "$flake" --all-systems --no-build --no-write-lock-file
@@ -43,3 +43,6 @@ shell_package=$(nix build --no-link --print-out-paths --impure --expr "(builtins
 shell_settings=$(nix build --no-link --print-out-paths --no-write-lock-file "$flake#nixosConfigurations.$host.config.home-manager.users.$profile_user.xdg.configFile.\"noctalia/config.toml\".source")
 "$shell_package/bin/noctalia" config validate "$shell_settings"
 "$shell_package/bin/noctalia" config validate non-nixos/dotfiles/noctalia/config.toml
+luciole_package=$(nix build --no-link --print-out-paths --no-write-lock-file "$flake#nixosConfigurations.$host.config.programs.luciole.package")
+luciole_settings=$(nix build --no-link --print-out-paths --no-write-lock-file "$flake#nixosConfigurations.$host.config.home-manager.users.$profile_user.xdg.configFile.\"luciole/config.toml\".source")
+"$luciole_package/bin/luciole" config validate "$luciole_settings"

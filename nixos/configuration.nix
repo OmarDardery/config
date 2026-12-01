@@ -11,14 +11,13 @@
     ./hardware-configuration.nix
     ./system
   ]
-  ++ lib.optional (profile.hardwareProfile == "asus-tuf-a14") ./hardware.nix;
+  ++ lib.optional isLaptop ./hardware.nix;
 
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
     extraSpecialArgs = {
-      inherit inputs profile;
-      inherit isLaptop;
+      inherit inputs profile isLaptop;
     };
     backupFileExtension = "bak";
     users.${profile.username}.imports = [

@@ -3,6 +3,24 @@
   fonts = {
     packages = (import ../../../non-nixos/packages.nix { inherit pkgs; }).fonts;
     fontDir.enable = true;
+    fontconfig = {
+      enable = true;
+      antialias = true;
+      hinting = {
+        enable = true;
+        style = "slight";
+      };
+      subpixel.rgba = "rgb";
+      defaultFonts = {
+        sansSerif = [
+          "Inter"
+          "Noto Sans"
+        ];
+        serif = [ "Noto Serif" ];
+        monospace = [ "JetBrainsMono Nerd Font" ];
+        emoji = [ "Noto Color Emoji" ];
+      };
+    };
   };
 
   # Follow the NixOS non-Nix application integration: expose real files at the

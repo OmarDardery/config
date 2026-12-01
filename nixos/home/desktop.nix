@@ -21,8 +21,8 @@
   };
   home.pointerCursor = {
     enable = true;
-    name = "Bibata-Modern-Classic";
-    package = pkgs.bibata-cursors;
+    name = "macOS";
+    package = pkgs.apple-cursor;
     size = 24;
     gtk.enable = true;
     x11.enable = false;
@@ -42,8 +42,8 @@
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
     iconTheme = {
-      name = "Adwaita";
-      package = pkgs.adwaita-icon-theme;
+      name = "WhiteSur-dark";
+      package = pkgs.whitesur-icon-theme;
     };
     gtk3.extraCss = ''@import url("noctalia.css");'';
     gtk4.extraCss = ''@import url("noctalia.css");'';

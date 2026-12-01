@@ -8,6 +8,7 @@
   boot.loader.timeout = lib.mkDefault 2;
   # Bound kernel/initrd retention on the 1 GB EFI partition.
   boot.loader.systemd-boot.configurationLimit = lib.mkDefault 10;
+  boot.tmp.cleanOnBoot = true;
 
   users.users.${profile.username} = {
     isNormalUser = true;
@@ -40,4 +41,8 @@
     RuntimeMaxUse=256M
     MaxRetentionSec=1month
   '';
+  # Prevent hung services or containers from stalling shutdown/reboot for 90s.
+  systemd.settings.Manager = {
+    DefaultTimeoutStopSec = "15s";
+  };
 }

@@ -29,12 +29,12 @@ if [[ -o interactive ]]; then
   zstyle ':completion:*:descriptions' format '%F{cyan}%d%f'
 fi
 if (( $+commands[eza] )); then
-  alias ls='eza -al --group-directories-first'
-  alias la='eza -a --group-directories-first'
-  alias ll='eza -l --group-directories-first'
-  alias lt='eza --tree --level=2 --group-directories-first'
-  alias lta='eza -aT --group-directories-first'
-  alias ldot="eza -a | grep '^[.]'"
+  alias ls='eza -al --icons=auto --group-directories-first'
+  alias la='eza -a --icons=auto --group-directories-first'
+  alias ll='eza -l --icons=auto --group-directories-first'
+  alias lt='eza --tree --level=2 --icons=auto --group-directories-first'
+  alias lta='eza -aT --icons=auto --group-directories-first'
+  alias ldot="eza -a --icons=auto | grep '^[.]'"
 else
   alias ll='ls -lah'
 fi
@@ -68,7 +68,7 @@ copy() {
 }
 
 # CachyOS Fish's 'done' behavior without an additional Zsh plugin.
-# Report long-running interactive commands only when desktop notifications exist.
+# Report long-running non-interactive commands when desktop notifications exist.
 if [[ -o interactive && ( -n ${WAYLAND_DISPLAY:-} || -n ${DISPLAY:-} ) ]] &&
    (( $+commands[notify-send] )); then
   zmodload zsh/datetime
@@ -85,9 +85,17 @@ if [[ -o interactive && ( -n ${WAYLAND_DISPLAY:-} || -n ${DISPLAY:-} ) ]] &&
     local -F elapsed=$(( EPOCHREALTIME - _cachy_command_started ))
     _cachy_command_started=0
     (( elapsed >= 10 )) || return 0
-    local status='Finished'
-    (( exit_code == 0 )) || status='Failed'
-    notify-send -u low -- 'Terminal command' "${_cachy_command_name}: ${status} (${elapsed%.*}s)" >/dev/null 2>&1
+    case "$_cachy_command_name" in
+      nvim|vim|vi|nano|less|man|btop|htop|top|lazygit|ssh|mosh|tmux|watch|claude|fg|bg|fzf)
+        return 0
+        ;;
+    esac
+    local state='Finished' urgency='low'
+    if (( exit_code != 0 )); then
+      state='Failed'
+      urgency='normal'
+    fi
+    notify-send -u "$urgency" -- 'Terminal command' "${_cachy_command_name}: ${state} (${elapsed%.*}s)" >/dev/null 2>&1 &|
     return 0
   }
   add-zsh-hook preexec _cachy_notify_start

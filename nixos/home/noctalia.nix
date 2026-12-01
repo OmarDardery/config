@@ -14,6 +14,7 @@
             "gtk3"
             "gtk4"
             "kcolorscheme"
+            "btop"
           ];
           community_ids = [ ];
           user = {

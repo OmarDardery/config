@@ -7,19 +7,23 @@ or Arabic input. Power actions are available from the session menu.
 Open `Mod+O` and type to launch applications directly from the overview.
 
 The desktop follows macOS conventions: a translucent menu bar at the top (⌘
-menu/Spotlight and the focused app on the left, Now Playing in the middle while
-media plays, then privacy dots, tray, keyboard layout, volume, Bluetooth, Wi-Fi,
-battery, notifications, Control Center and the clock on the right), a magnifying dock at the
-bottom (Launchpad, then Luciole, Zen, Discord, Zed, Kitty, Writer and Steam,
-followed by other running apps) with running-app dots (it hides while windows are
-open; move the pointer to the bottom edge to reveal it), and translucent title bars with
-minimize/maximize/close buttons on the right. Click a focused app in the
-dock to minimize it. Super+Space and the dock's grid button open the same app
-grid (type to search). Clicking the Wi-Fi, Bluetooth or volume icon opens
-Control Center; clicking the clock opens notifications. KDE Connect sits in the
-menu-bar tray. An empty workspace shows clock, weather and calendar widgets. Rest the pointer in the top-left corner, or swipe up with four
-fingers, for Mission Control (overview); swipe with three fingers between
-workspaces. Two-finger click opens context menus.
+menu/Spotlight and the focused app—or `Desktop` on an empty workspace—on the
+left, Now Playing in the middle while media plays, then privacy dots, tray,
+keyboard layout, volume, Bluetooth, Wi-Fi, battery, notifications, Control
+Center and the clock on the right), a magnifying dock at the bottom (Launchpad,
+then Luciole, Zen, Discord, Zed, Kitty, Writer and Steam, followed by other
+running apps) with running-app dots (it hides while windows are open; move the
+pointer to the bottom edge to reveal it), and translucent title bars with
+minimize/maximize/close buttons on the right (close-only on modal dialogs).
+Click a focused app in the dock to minimize it. Super+Space and the dock's grid
+button open the same app grid (type to search apps, actions, or calculations).
+Clicking the Wi-Fi, Bluetooth or volume icon opens Control Center; clicking the
+clock opens notifications. KDE Connect sits in the menu-bar tray. Luciole opens
+in Column (Miller) view with Quick Look (`Space`) and `Ctrl+1`/`2`/`3` for
+Grid/List/Column views. An empty workspace shows clock, weather and calendar
+widgets. Rest the pointer in the top-left corner, or swipe up with four fingers,
+for Mission Control (overview); swipe with three fingers between workspaces.
+Two-finger click opens context menus.
 
 ## Apps and shell
 
@@ -64,8 +68,8 @@ horizontal strip. Only floating windows can be minimized.
 | Super + right-drag | Resize from anywhere on a window |
 | Double-click title bar / double Super + right-click | Maximize or restore |
 | Drag to edge or corner | Snap to half or quarter of the available screen |
-| Mod+F / Mod+Ctrl+F | Fullscreen |
-| Mod+Shift+F | Maximize or restore |
+| Mod+F | Maximize or restore |
+| Mod+Shift+F / Mod+Ctrl+F | Fullscreen |
 | Mod+Ctrl+M | Maximize to the screen edges |
 | Mod+H / Mod+M / Mod+Alt+M | Hide (minimize) / minimize / restore last minimized |
 | Mod+Minus/Equal | Decrease/increase width 5% |

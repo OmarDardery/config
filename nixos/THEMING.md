@@ -5,12 +5,21 @@ layout, blur, borders and animation settings. Home Manager writes their base
 configs; Noctalia writes runtime state and rendered palette files itself.
 
 The desktop is styled after macOS. `home/noctalia-settings.nix` sets the
-edge-to-edge translucent top menu bar, the floating magnifying dock, the
-Spotlight-style launcher and the icon app switcher. `home/umbriel.nix` sets
-floating (stacking) windows by default, centered, translucent title bars with
-red/yellow/green buttons on the right (button colors are fixed; bar and text
-colors follow the palette through `assets/templates/umbriel/title-bar.toml`), vibrant blur, deep soft shadows, the top-left Mission Control hot
-corner and 160% laptop scaling. GTK and the shell use Inter.
+edge-to-edge translucent top menu bar (with a `"Desktop"` anchor on empty
+workspaces and compact `US`/`AR` layout labels), the floating magnifying dock
+with subtle icon shadows, the Spotlight-style launcher (including app actions),
+automatic sunset-to-sunrise Night Shift, clipboard auto-paste, and the icon app
+switcher. `home/umbriel.nix` sets floating (stacking) windows by default,
+centered, translucent title bars with red/yellow/green buttons on the right
+(close-only on modal dialogs; button colors are fixed while bar and text colors
+follow the palette through `assets/templates/umbriel/title-bar.toml`), vibrant
+blur, deep soft shadows, palm-rejecting tap-and-drag trackpad input, the
+top-left Mission Control hot corner and 160% laptop scaling. `home/luciole.nix`
+configures Luciole as a translucent Finder-style file manager in Column
+(Miller) view with Quick Look (`Space`), side preview, status bar, and
+`ffmpegthumbnailer` video previews. GTK, Qt/Fontconfig and the shell default to
+Inter and JetBrainsMono, paired with `WhiteSur-dark` icons and the `macOS`
+cursor across both desktop and login screen.
 
 The dock uses smart auto-hide: it shows on an empty desktop, hides while windows
 are open (they keep the full height) and reveals at the bottom edge. The login
@@ -28,8 +37,8 @@ Missing files on the first start use native defaults. Select a wallpaper in
 Noctalia to render them; no startup service seeds or rewrites settings. Bundled
 wallpapers are available under `~/.local/share/noctalia/wallpaper-samples/`.
 
-GTK and KDE color schemes use Noctalia's built-in templates. Starship uses the
-shared static configuration. Editors, browser and Steam
+GTK, KDE and `btop` color schemes use Noctalia's built-in templates. Starship uses
+the shared static configuration. Editors, browser and Steam
 use their ordinary themes. There are no custom theme extensions, browser-profile
 rewriters, plugin patches or application theme installers.
 
@@ -43,6 +52,7 @@ Validate using the versions installed by the flake:
 ```sh
 umbriel config validate -c ~/.config/umbriel/config.toml
 noctalia config validate ~/.config/noctalia/config.toml
+luciole config validate ~/.config/luciole/config.toml
 ```
 
 ## Documentation review (2026-11-03)
@@ -55,10 +65,10 @@ sets, are refreshed in `flake.lock`; the host Nixpkgs input stays unchanged.
 Umbriel now tracks upstream through its lock instead of an immovable URL commit,
 so `up` can refresh it too.
 
-Dwindle remains the initial layout. Stacking replaces scrolling in the layout
-shortcuts on NixOS and native Linux. Title bars respect application decoration
-preferences, and stacking supports edge/corner drop zones. Noctalia's upstream
-Umbriel palette template supplies matching title-bar colors.
+On NixOS, stacking is the initial layout with scrolling available via `Super+D`
+(standalone non-NixOS defaults to dwindle). Title bars respect application
+decoration preferences, and stacking supports edge/corner drop zones. Noctalia's
+upstream Umbriel palette template supplies matching title-bar colors.
 
 Noctalia Greeter uses greetd with the same Umbriel session. Appearance Auto-Sync
 is enabled for the NixOS desktop, with a narrowly authorized Polkit helper for

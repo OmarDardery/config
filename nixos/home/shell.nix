@@ -52,8 +52,8 @@
       syntaxHighlighting.enable = true;
       history = {
         path = "${config.home.homeDirectory}/.zsh_history";
-        size = 10000;
-        save = 10000;
+        size = 50000;
+        save = 50000;
         share = true;
         ignoreAllDups = true;
         extended = true;
@@ -64,11 +64,21 @@
       settings = builtins.fromTOML (builtins.readFile ../../non-nixos/dotfiles/starship.toml);
     };
     zoxide.enable = true;
-    fzf.enable = true;
+    fzf = {
+      enable = true;
+      defaultCommand = "fd --type f --hidden --strip-cwd-prefix --exclude .git";
+      fileWidgetCommand = "fd --type f --hidden --strip-cwd-prefix --exclude .git";
+      changeDirWidgetCommand = "fd --type d --hidden --strip-cwd-prefix --exclude .git";
+      defaultOptions = [
+        "--height=45%"
+        "--layout=reverse"
+        "--border"
+      ];
+    };
     eza = {
       enable = true;
-      icons = "auto";
-      extraOptions = [ "--group-directories-first" ];
+      # Shared eza aliases with --icons=auto live in non-nixos/dotfiles/zsh/common.zsh.
+      enableZshIntegration = false;
     };
     bat.enable = true;
     btop.enable = true;

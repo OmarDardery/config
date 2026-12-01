@@ -34,6 +34,8 @@ in
       buffer_font_family = "JetBrainsMono Nerd Font";
       buffer_font_size = 14;
       ui_font_family = "Inter";
+      ui_font_size = 14;
+      scrollbar.show = "auto";
       theme = {
         mode = "system";
         light = "One Light";

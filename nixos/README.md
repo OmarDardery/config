@@ -47,8 +47,8 @@ switching, so there is no second pre-build or custom activation service.
 Fish-like Zsh behavior is provided by Home Manager: ghost-text suggestions from
 history and command/path completions (Right Arrow or Ctrl+Space to accept),
 fuzzy Tab selection, Ctrl+R history search, Ctrl+T file search, Alt+C
-directory search, prefix-based Up/Down history, and `!!`/`!$ expansion
-on Space. Commands running 10 seconds or longer trigger a low-urgency
+directory search, prefix-based Up/Down history, and `!!`/`!$` expansion
+on Space. Non-interactive commands running 10 seconds or longer trigger a
 desktop notification when `notify-send` and a graphical session are available.
 Starship now shows Nix shell and Git context in a compact prompt, with user/host on SSH.
 The shared shell helpers add `failed` and `ufailed` status commands,
@@ -74,7 +74,7 @@ reported failed unit is the thing to diagnose; removing systemd would break the 
 
 Noctalia Greeter now provides graphical login via greetd, using the pinned
 upstream greeter flake (Nixpkgs 26.05 does not yet include the module).
-The greeter defaults to Umbriel, uses the Bibata cursor and unlocks GNOME Keyring
+The greeter defaults to Umbriel, uses the macOS cursor and unlocks GNOME Keyring
 through greetd PAM. Noctalia can synchronize colors/wallpaper to the greeter;
 only the dedicated appearance-sync helper is authorized without a password.
 Xorg and XWayland stay disabled; applications requiring X11 compatibility
@@ -112,9 +112,11 @@ OrcaSlicer, Discord and ProtonPlus use the declared Flathub installation. Existi
 apps/data are preserved and configured apps update during activation. The font
 mount remains for sandbox compatibility.
 
-The kernel scheduler and power-profiles-daemon handle normal power management.
-Choose power profiles through Noctalia or `powerprofilesctl`; there is no extra
-scheduler daemon or script that changes profiles when the power source changes.
+The kernel scheduler, zram swap and power-profiles-daemon handle normal power
+management; on the ASUS TUF A14, `power-policy` (`system/power.nix`) switches
+power profiles and panel refresh rates on AC plug/unplug and GameMode events
+(see [PERFORMANCE.md](PERFORMANCE.md)). Manual selections in Noctalia persist
+until the next power-source or game transition.
 CachyOS latest is selected in `system/performance.nix`; the ASUS NVIDIA
 driver pin stays in its hardware profile. The installed boot
 target and state versions are captured once in `local-system.json`; updates do

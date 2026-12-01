@@ -1,5 +1,6 @@
 # Native login sessions and portals; application packages live in system/applications/.
 {
+  lib,
   pkgs,
   inputs,
   ...
@@ -18,7 +19,7 @@
 
   # Umbriel is the sole Wayland desktop session.
   services.xserver.enable = false;
-  programs.xwayland.enable = pkgs.lib.mkForce false;
+  programs.xwayland.enable = lib.mkForce false;
   services.udisks2.enable = true;
   services.gnome.at-spi2-core.enable = true;
   services.gnome.gcr-ssh-agent.enable = true;
@@ -41,12 +42,15 @@
     HandleLidSwitchDocked = "ignore";
   };
 
-  # One desktop audio stack, including PulseAudio clients.
+  # One desktop audio stack, including PulseAudio and 32-bit Steam/Proton ALSA clients.
   security.rtkit.enable = true;
   services.pulseaudio.enable = false;
   services.pipewire = {
     enable = true;
-    alsa.enable = true;
+    alsa = {
+      enable = true;
+      support32Bit = true;
+    };
     pulse.enable = true;
   };
 

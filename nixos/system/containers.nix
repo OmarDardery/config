@@ -13,6 +13,10 @@
     virtualisation.docker = {
       enable = true;
       enableOnBoot = true;
+      autoPrune = {
+        enable = true;
+        dates = "weekly";
+      };
       daemon.settings.builder.gc = {
         enabled = true;
         defaultKeepStorage = "15GB";

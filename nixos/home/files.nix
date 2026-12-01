@@ -1,6 +1,6 @@
-{ ... }:
+{ lib, ... }:
 let
-  browser = "zen.desktop";
+  assign = app: types: lib.genAttrs types (_: [ app ]);
 in
 {
   xdg.userDirs = {
@@ -10,27 +10,53 @@ in
   };
   xdg.mimeApps = {
     enable = true;
-    defaultApplications = {
-      "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
-      "text/html" = [ browser ];
-      "application/xhtml+xml" = [ browser ];
-      "x-scheme-handler/http" = [ browser ];
-      "x-scheme-handler/https" = [ browser ];
-      "application/pdf" = [ "org.gnome.Papers.desktop" ];
-      "application/zip" = [ "org.gnome.FileRoller.desktop" ];
-      "application/x-7z-compressed" = [ "org.gnome.FileRoller.desktop" ];
-      "application/x-tar" = [ "org.gnome.FileRoller.desktop" ];
-      "application/gzip" = [ "org.gnome.FileRoller.desktop" ];
-      "image/png" = [ "imv.desktop" ];
-      "image/jpeg" = [ "imv.desktop" ];
-      "image/webp" = [ "imv.desktop" ];
-      "image/gif" = [ "imv.desktop" ];
-      "video/mp4" = [ "mpv.desktop" ];
-      "video/x-matroska" = [ "mpv.desktop" ];
-      "video/webm" = [ "mpv.desktop" ];
-      "audio/mpeg" = [ "mpv.desktop" ];
-      "audio/flac" = [ "mpv.desktop" ];
-      "text/plain" = [ "dev.zed.Zed.desktop" ];
-    };
+    defaultApplications =
+      assign "dev.noctalia.luciole.desktop" [ "inode/directory" ]
+      // assign "zen.desktop" [
+        "text/html"
+        "application/xhtml+xml"
+        "x-scheme-handler/http"
+        "x-scheme-handler/https"
+      ]
+      // assign "org.gnome.Papers.desktop" [ "application/pdf" ]
+      // assign "org.gnome.FileRoller.desktop" [
+        "application/zip"
+        "application/x-7z-compressed"
+        "application/x-tar"
+        "application/gzip"
+        "application/x-xz"
+        "application/zstd"
+        "application/x-bzip2"
+        "application/x-compressed-tar"
+      ]
+      // assign "imv.desktop" [
+        "image/png"
+        "image/jpeg"
+        "image/webp"
+        "image/gif"
+        "image/avif"
+        "image/svg+xml"
+        "image/bmp"
+        "image/tiff"
+      ]
+      // assign "mpv.desktop" [
+        "video/mp4"
+        "video/x-matroska"
+        "video/webm"
+        "video/quicktime"
+        "audio/mpeg"
+        "audio/flac"
+        "audio/ogg"
+        "audio/mp4"
+        "audio/wav"
+        "audio/opus"
+      ]
+      // assign "dev.zed.Zed.desktop" [ "text/plain" ];
   };
+  # Hardware-accelerated Wayland video playback (keeps video decode on AMD VCN).
+  xdg.configFile."mpv/mpv.conf".text = ''
+    vo=gpu-next
+    hwdec=auto-safe
+    gpu-context=wayland
+  '';
 }
