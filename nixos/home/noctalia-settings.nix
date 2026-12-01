@@ -40,6 +40,7 @@ in
     enable_volume_sounds = false;
     enable_screenshot_sounds = false;
     sound_volume = 0.25;
+    spectrum_frame_rate = 30;
   };
   # macOS-style menu bar: edge-to-edge, translucent, at the top.
   bar.default = {
@@ -48,14 +49,14 @@ in
     auto_hide = false;
     smart_auto_hide = false;
 
-    thickness = 28;
+    thickness = 30;
     margin_edge = 0;
     margin_ends = 0;
-    padding = 10;
-    widget_spacing = 4;
+    padding = 14;
+    widget_spacing = 8;
     radius = 0;
     concave_edge_corners = false;
-    background_opacity = 0.55;
+    background_opacity = 0.58;
     compositor_blur = true;
     border_width = 0.0;
     shadow = false;
@@ -106,36 +107,47 @@ in
     enabled = true;
     unit = "metric";
   };
-  # macOS Sonoma-style widget column on the laptop panel (logical 1600x1000),
-  # visible on an empty workspace.
+  # macOS Sonoma-style widget grid on the laptop panel (logical 1600x1000),
+  # aligned to x=32..396 so widgets never collide and the wallpaper stays open.
   desktop_widgets =
     let
       card = {
         background = true;
         background_color = "surface";
-        background_opacity = 0.45;
-        background_radius = 22.0;
+        background_opacity = 0.52;
+        background_radius = 24.0;
         background_padding = 14.0;
         shadow = true;
       };
-      widget = type: cx: cy: settings: {
-        inherit type cx cy settings;
+      widget = type: cx: cy: box_width: box_height: settings: {
+        inherit
+          type
+          cx
+          cy
+          box_width
+          box_height
+          settings
+          ;
         output = display.laptopModel;
-        box_width = 0.0;
-        box_height = 0.0;
         rotation = 0.0;
       };
     in
     {
       enabled = true;
       schema_version = 2;
+      grid = {
+        visible = true;
+        cell_size = 16;
+        major_interval = 4;
+      };
       widget_order = [
         "desktop-clock"
         "desktop-weather"
         "desktop-calendar"
+        "desktop-media"
       ];
       widget = {
-        desktop-clock = widget "clock" 150.0 160.0 (
+        desktop-clock = widget "clock" 114.0 148.0 164.0 164.0 (
           card
           // {
             clock_style = "analog";
@@ -143,19 +155,30 @@ in
             show_seconds = false;
           }
         );
-        desktop-weather = widget "weather" 150.0 340.0 (
+        desktop-weather = widget "weather" 304.0 148.0 184.0 184.0 (
           card
           // {
             show_forecast = true;
-            forecast_days = 3;
+            forecast_days = 2;
           }
         );
         # The calendar draws no text shadow.
-        desktop-calendar = widget "calendar" 190.0 580.0 (
+        desktop-calendar = widget "calendar" 214.0 460.0 364.0 392.0 (
           builtins.removeAttrs card [ "shadow" ]
           // {
             show_events = false;
             show_week_numbers = false;
+          }
+        );
+        # Appears cleanly below the calendar only while media is playing.
+        desktop-media = widget "media_player" 214.0 736.0 364.0 116.0 (
+          card
+          // {
+            layout = "horizontal";
+            hide_when_no_media = true;
+            album_art_background = true;
+            album_art_blur = 28;
+            audio_visualizer = true;
           }
         );
       };
@@ -168,12 +191,12 @@ in
     magnification = true;
     magnification_scale = 1.6;
     item_spacing = 6;
-    main_axis_padding = 10;
+    main_axis_padding = 12;
     # Room for magnified icons.
     cross_axis_padding = 8;
-    margin_edge = 8;
-    radius = 20;
-    background_opacity = 0.5;
+    margin_edge = 10;
+    radius = 22;
+    background_opacity = 0.54;
     compositor_blur = true;
     border = "outline_variant";
     border_width = 1.0;
@@ -195,11 +218,12 @@ in
     # Launchpad first, as on macOS.
     launcher_position = "start";
     launcher_icon = "grid-dots";
-    # Grouped by task: files | web, chat | development | office | games.
+    # Grouped by task: files | web, chat | notes | development | office | games.
     pinned = [
       "dev.noctalia.luciole"
       "zen"
       "com.discordapp.Discord"
+      "com.github.xournalpp.xournalpp"
       "dev.zed.Zed"
       "kitty"
       "libreoffice-writer"
@@ -217,6 +241,8 @@ in
     max_visible = 2;
     position = "top_right";
     layer = "top";
+    newest_on_edge = true;
+    keep_dismissed_in_history = false;
     history_retention_hours = 72;
     background_opacity = 0.92;
     offset_x = 12;

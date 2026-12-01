@@ -7,9 +7,11 @@
       (callPackage ../../../non-nixos/pkgs/zen-browser.nix { zenInput = inputs.zen-browser; })
       imagemagick
       ffmpegthumbnailer
+      satty
+      hyprpicker
       (writeShellApplication {
         name = "screenshot-desktop";
-        runtimeInputs = with pkgs; [ grim slurp wl-clipboard coreutils ];
+        runtimeInputs = with pkgs; [ grim slurp satty wl-clipboard coreutils ];
         text = builtins.readFile ../../scripts/screenshot.sh;
       })
       gnome-disk-utility

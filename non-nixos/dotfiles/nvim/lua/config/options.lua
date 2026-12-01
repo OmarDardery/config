@@ -1,2 +1,13 @@
 vim.opt.scrolloff = 8
+vim.opt.sidescrolloff = 8
 vim.opt.inccommand = "split"
+vim.opt.clipboard = "unnamedplus"
+vim.opt.undofile = true
+vim.opt.confirm = true
+vim.opt.relativenumber = true
+vim.opt.number = true
+vim.opt.cursorline = true
+vim.opt.wrap = false
+vim.opt.splitright = true
+vim.opt.splitbelow = true
+vim.opt.updatetime = 200

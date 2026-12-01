@@ -2,7 +2,7 @@
 add_newline = true
 command_timeout = 500
 scan_timeout = 50
-format = "$username$hostname$directory$git_branch$git_status$nix_shell$cmd_duration$line_break$character"
+format = "$username$hostname$directory$git_branch$git_status$nix_shell$jobs$cmd_duration$line_break$character"
 
 [username]
 show_always = false
@@ -19,9 +19,17 @@ error_symbol = "[❯](bold red)"
 [directory]
 truncation_length = 3
 truncate_to_repo = true
+read_only = " 󰌾"
 
 [git_branch]
 format = " on [$branch]($style)"
+
+[git_status]
+format = '([ \[$all_status$ahead_behind\]]($style))'
+
+[jobs]
+symbol = "✦"
+format = " [$symbol$number]($style)"
 
 [nix_shell]
 disabled = false

@@ -1,6 +1,8 @@
 {
+  lib,
   pkgs,
   inputs,
+  isLaptop,
   ...
 }:
 {
@@ -12,6 +14,13 @@
     # updates arrive with `up`.
     pkgs.claude-code
   ];
+
+  # Declarative XP-Pen Deco mini7 profile (LinuxArtistMode, 16:10 locked aspect
+  # ratio, pressure/tilt, and 8 express keys).
+  xdg.configFile."OpenTabletDriver/settings.json" = lib.mkIf isLaptop {
+    source = ../assets/tablet-settings.json;
+    onChange = "${pkgs.systemd}/bin/systemctl --user try-restart opentabletdriver.service || true";
+  };
 
   services.mpris-proxy.enable = true;
   services.kdeconnect = {

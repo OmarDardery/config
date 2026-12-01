@@ -127,9 +127,10 @@ including their discovery services, are disabled until
 `workstation.printing.enable = true;` is selected.
 Backups are enabled when the personal storage disk is configured.
 
-OpenTabletDriver manages tablet settings through its GUI. The optional preset
-is `assets/tablet-settings.json`; it is not repeatedly merged into your live
-settings. Xournal++ manages its own pen-button preferences too.
+OpenTabletDriver manages the XP-Pen Deco mini7 declaratively via Home Manager
+(`assets/tablet-settings.json` linked to `~/.config/OpenTabletDriver/settings.json`
+with `opentabletdriver.service` auto-reload on change). Xournal++ manages its own
+pen-button preferences.
 
 ## Recovery
 

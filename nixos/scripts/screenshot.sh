@@ -1,15 +1,20 @@
 # Simple Wayland capture, independent of Noctalia's screenshot UI.
 mode="${1:-region}"
 case "$mode" in
-  region|fullscreen) ;;
-  *) printf 'Usage: screenshot-desktop [region|fullscreen]\n' >&2; exit 2 ;;
+  region|fullscreen|annotate) ;;
+  *) printf 'Usage: screenshot-desktop [region|fullscreen|annotate]\n' >&2; exit 2 ;;
 esac
 
 directory="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
 mkdir -p -- "$directory"
 file="$directory/screenshot_$(date +%Y%m%d_%H%M%S_%N)-$mode.png"
 
-if [[ "$mode" == region ]]; then
+if [[ "$mode" == annotate ]]; then
+  geometry="$(slurp)" || exit 0
+  [[ -n "$geometry" ]] || exit 0
+  grim -g "$geometry" - | satty --filename - --output-filename "$file" --copy-command wl-copy --early-exit
+  exit 0
+elif [[ "$mode" == region ]]; then
   geometry="$(slurp)" || exit 0
   [[ -n "$geometry" ]] || exit 0
   grim -g "$geometry" "$file"

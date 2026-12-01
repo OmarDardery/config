@@ -121,6 +121,18 @@ assert home.gtk.iconTheme.name == "WhiteSur-dark";
 assert builtins.head os.fonts.fontconfig.defaultFonts.sansSerif == "Inter";
 assert home.programs.noctalia.settings.nightlight.enabled;
 assert home.programs.umbriel.settings.keybinds."Mod+F".action == "window-toggle-maximize";
+assert home.programs.umbriel.settings.input.tablet.map_to_focused_output;
+assert home.programs.noctalia.settings.desktop_widgets.widget ? desktop-media;
+assert home.programs.noctalia.settings.bar.default.widget_spacing >= 8;
+assert home.programs.btop.settings.color_theme == "noctalia";
+assert home.programs.neovim.withPython3 && home.xdg.configFile ? "nvim/lua/plugins/jupyter.lua";
+assert builtins.all (
+  p:
+  let
+    n = flake.inputs.nixpkgs.lib.getName p;
+  in
+  n != "rnote" && n != "krita"
+) os.environment.systemPackages;
 assert os.systemd.oomd.enable && os.systemd.oomd.enableUserSlices;
 assert os.boot.kernel.sysctl."net.ipv4.tcp_congestion_control" == "bbr";
 assert os.networking.networkmanager.wifi.powersave == true;
@@ -131,6 +143,7 @@ assert
   || (
     builtins.elem "amd_pstate=active" os.boot.kernelParams
     && os.environment.sessionVariables.LIBVA_DRIVER_NAME == "radeonsi"
+    && home.xdg.configFile ? "OpenTabletDriver/settings.json"
   );
 assert
   home.programs.kitty.settings.shell

@@ -51,7 +51,9 @@ in
         "audio/wav"
         "audio/opus"
       ]
-      // assign "dev.zed.Zed.desktop" [ "text/plain" ];
+      // assign "dev.zed.Zed.desktop" [ "text/plain" ]
+      // assign "com.github.xournalpp.xournalpp.desktop" [ "application/x-xopp" ]
+      // assign "gimp.desktop" [ "image/x-xcf" ];
   };
   # Hardware-accelerated Wayland video playback (keeps video decode on AMD VCN).
   xdg.configFile."mpv/mpv.conf".text = ''

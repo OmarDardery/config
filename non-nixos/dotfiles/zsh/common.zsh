@@ -52,6 +52,48 @@ alias untar='tar -xvf'
 alias history='fc -l -E 1'
 alias psmem='ps auxf | sort -nr -k 4'
 alias psmem10='ps auxf | sort -nr -k 4 | head -10'
+if (( $+commands[wl-copy] )); then
+  alias pbcopy='wl-copy'
+  alias pbpaste='wl-paste'
+fi
+if (( $+commands[trash-put] )); then
+  alias tp='trash-put'
+fi
+mkcd() {
+  if (( $# != 1 )); then
+    print -u2 'Usage: mkcd DIR'
+    return 2
+  fi
+  mkdir -p -- "$1" && cd -- "$1"
+}
+open() {
+  local target="${1:-.}"
+  if (( $+commands[xdg-open] )); then
+    xdg-open "$target" >/dev/null 2>&1 &|
+  else
+    print -u2 'open: xdg-open not found'
+    return 1
+  fi
+}
+extract() {
+  if (( $# != 1 )) || [[ ! -f "$1" ]]; then
+    print -u2 'Usage: extract ARCHIVE'
+    return 2
+  fi
+  case "$1" in
+    *.tar.bz2|*.tbz2) tar -xjf "$1" ;;
+    *.tar.gz|*.tgz) tar -xzf "$1" ;;
+    *.tar.xz|*.txz) tar -xJf "$1" ;;
+    *.tar.zst|*.tzst) tar --zstd -xf "$1" ;;
+    *.tar) tar -xf "$1" ;;
+    *.zip) unzip -- "$1" ;;
+    *.7z) 7zz x -- "$1" ;;
+    *.gz) gunzip -- "$1" ;;
+    *.bz2) bunzip2 -- "$1" ;;
+    *.xz) unxz -- "$1" ;;
+    *) print -u2 "extract: unsupported format: $1"; return 1 ;;
+  esac
+}
 backup() {
   if (( $# != 1 )); then
     print -u2 'Usage: backup FILE'

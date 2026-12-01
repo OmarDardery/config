@@ -23,6 +23,7 @@
       "starship.toml".source = ../dotfiles/starship.toml;
       "nvim/init.lua".source = ../dotfiles/nvim/init.lua;
       "nvim/lua/config/options.lua".source = ../dotfiles/nvim/lua/config/options.lua;
+      "nvim/lua/config/keymaps.lua".source = ../dotfiles/nvim/lua/config/keymaps.lua;
       "nvim/lua/plugins/tools.lua".source = ../dotfiles/nvim/lua/plugins/tools.lua;
       "VSCodium/User/settings.json".source = ../dotfiles/VSCodium/User/settings.json;
       "noctalia-greeter/greeter.toml".source = ../dotfiles/noctalia-greeter/greeter.toml;

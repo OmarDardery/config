@@ -33,6 +33,8 @@ Two-finger click opens context menus.
 | Mod+grave / Mod+Ctrl+Return | Terminal / calculator scratchpad |
 | Mod+Ctrl+P / Mod+Ctrl+Shift+P | Start / end presentation mode |
 | Mod+I / Mod+Ctrl+E | Zed / edit the Nix configuration tree |
+| Mod+Shift+X | Xournal++ (notes & PDF annotation) |
+| Mod+Shift+C | Color picker (`hyprpicker`, copies hex to clipboard) |
 | Mod+Space | Spotlight: app launcher, search and calculator |
 | Mod+Tab / Alt+Tab | App switcher (most recent first); release the modifier to activate |
 | Mod+A / Mod+Ctrl+S | Control center / Noctalia settings |
@@ -95,6 +97,7 @@ Mouse resizing and snapping are built into Umbriel.
 | Shortcut | Action |
 | --- | --- |
 | Print / Mod+Shift+S / Mod+Shift+4 | Capture region with grim/slurp, save to Pictures/Screenshots and copy |
+| Mod+Shift+A | Capture region and open in Satty for pen/stylus annotation, save and copy |
 | Shift+Print / Mod+Shift+3 | Capture full desktop with grim, save and copy |
 | Ctrl+Print | Capture focused window through Noctalia |
 | Alt+Print / Mod+Shift+5 | Open Noctalia screenshot annotator |
@@ -104,9 +107,12 @@ those three numbers; Mod+Ctrl+3/4/5 still move a window there.
 
 ## XP-Pen Deco mini7
 
-The optional `assets/tablet-settings.json` preset has these express keys, in
-OpenTabletDriver’s order. Import or configure it manually; rebuilds do not modify
-your live tablet settings:
+The XP-Pen Deco mini7 is configured declaratively via Home Manager
+(`~/.config/OpenTabletDriver/settings.json` from `assets/tablet-settings.json`,
+automatically reloading `opentabletdriver.service` on changes) with
+`LinuxArtistMode`, 16:10 aspect-ratio lock, pressure/tilt, and Umbriel's
+`map_to_focused_output = true` so dual monitors never stretch pen input.
+Xournal++ opens maximized for a full writing canvas:
 
 | Keys | Action |
 | --- | --- |
@@ -115,8 +121,7 @@ your live tablet settings:
 | 5 / 6 | Paste / copy |
 | 7 / 8 | Undo / redo (`Ctrl+Z` / `Ctrl+Shift+Z`) |
 
-Set pen-button actions in OpenTabletDriver and Xournal++ Preferences → Stylus.
-Those preferences are managed by the applications themselves.
+Set pen-button actions in Xournal++ Preferences → Stylus.
 
 ## Kitty
 
@@ -141,9 +146,20 @@ Kitty's command palette exposes remaining built-in actions. Settings and
 shortcuts live in `../non-nixos/dotfiles/kitty/kitty.conf`, with NixOS integration
 in `home/kitty.nix`. Colours come from Noctalia's generated palette.
 
-## Editors
+## Editors and Jupyter Notebooks
 
-Zed and LazyVim both start with Nix support (nixd, nixfmt) and ordinary built-in
-themes. Zed runs in vim mode; its command palette is Ctrl+Shift+P. Use LazyVim's
-built-in which-key menu for navigation; install language tools and extensions as needed.
-Notebook and custom AI/debugger shortcuts are no longer part of this config.
+Zed runs in vim mode with Nix support (`nixd`, `nixfmt`); its command palette is
+`Ctrl+Shift+P`. Neovim (LazyVim) uses a transparent TokyoNight theme over
+Kitty's Noctalia backdrop, Treesitter, Nix-supplied LSPs/formatters (`nixd`,
+`basedpyright`, `ruff`, `lua_ls`, `bashls`, `taplo`, `marksman`), and built-in
+Jupyter Notebook support (`jupytext.nvim` opens `.ipynb` as `# %%` Python cells,
+`molten-nvim` runs kernels, and `image.nvim` renders plots inline in Kitty):
+
+| Shortcut | Action |
+| --- | --- |
+| `<leader>ji` / `<leader>jS` | Initialize (`python3` or active venv) / stop Jupyter kernel |
+| `<leader>jc` / `<leader>jl` / `<leader>jv` | Run `# %%` cell / line / visual selection |
+| `<leader>jr` / `<leader>jR` | Re-run current cell / all cells |
+| `<leader>jo` / `<leader>jh` / `<leader>js` | Focus / hide / show cell output popup |
+| `<leader>jd` / `<leader>jx` | Delete output / interrupt running kernel |
+| `]j` / `[j` | Jump to next / previous `# %%` cell |

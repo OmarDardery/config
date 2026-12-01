@@ -12,6 +12,7 @@
     ripgrep
     fd
     tealdeer
+    trash-cli
     libnotify # notify-send, for long-command completion alerts
   ];
   home.shellAliases = {
@@ -81,7 +82,15 @@
       enableZshIntegration = false;
     };
     bat.enable = true;
-    btop.enable = true;
+    btop = {
+      enable = true;
+      settings = {
+        color_theme = "noctalia";
+        theme_background = false;
+        vim_keys = true;
+        rounded_corners = true;
+      };
+    };
     lazygit.enable = true;
     direnv = {
       enable = true;

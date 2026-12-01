@@ -2,7 +2,6 @@ vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 -- Store plugin state outside these dotfiles.
 vim.g.lazyvim_json = vim.fn.stdpath("data") .. "/lazyvim-minimal.json"
-vim.g.loaded_python3_provider = 0
 vim.g.loaded_ruby_provider = 0
 vim.g.loaded_perl_provider = 0
 vim.g.loaded_node_provider = 0
@@ -39,7 +38,7 @@ vim.opt.rtp:prepend(path)
 require("lazy").setup({
   lockfile = vim.fn.stdpath("state") .. "/lazy-lock.json",
   spec = {
-    { "LazyVim/LazyVim", import = "lazyvim.plugins", opts = { colorscheme = "habamax" } },
+    { "LazyVim/LazyVim", import = "lazyvim.plugins", opts = { colorscheme = "tokyonight" } },
     { import = "plugins" },
   },
   checker = { enabled = false },

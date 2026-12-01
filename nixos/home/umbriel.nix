@@ -78,6 +78,12 @@ in
           size = config.home.pointerCursor.size;
           hide_when_typing = true;
         };
+        # Confine the graphic tablet to whichever display has focus so dual-monitor
+        # setups never stretch pen aspect ratio.
+        tablet = {
+          enabled = true;
+          map_to_focused_output = true;
+        };
       };
       workspaces = {
         back_and_forth = true;
@@ -224,6 +230,8 @@ in
         "Mod+B" = spawn "zen";
         "Mod+E" = spawn "luciole";
         "Mod+I" = spawn "zeditor";
+        "Mod+Shift+X" = spawn "xournalpp";
+        "Mod+Shift+C" = spawn "hyprpicker -a";
         "Mod+Ctrl+E" = spawn "kitty nvim ${lib.escapeShellArg profile.configRepo}";
         "Mod+Shift+D" = spawn "nwg-displays";
         "Mod+grave" = once "scratchpad-toggle terminal";
@@ -258,6 +266,7 @@ in
 
         "Print" = spawn "screenshot-desktop region";
         "Mod+Shift+S" = spawn "screenshot-desktop region";
+        "Mod+Shift+A" = spawn "screenshot-desktop annotate";
         "Shift+Print" = spawn "screenshot-desktop fullscreen";
         "Ctrl+Print" = noctalia "screenshot-window";
         "Alt+Print" = noctalia "screenshot-annotate";
@@ -404,6 +413,23 @@ in
         {
           match.app_id = "^(kitty|scratchpad-terminal|dev\\.noctalia\\.luciole)$";
           blur_optimized = false;
+        }
+        {
+          match.app_id = "^com\\.github\\.xournalpp\\.xournalpp$";
+          default_maximize = true;
+        }
+        {
+          match.app_id = "^(OpenTabletDriver|opentabletdriver)";
+          default_floating = true;
+          default_floating_size_px = {
+            width = 960;
+            height = 640;
+          };
+        }
+        {
+          match.app_id = "^com\\.gabm\\.satty$";
+          default_floating = true;
+          default_focused = true;
         }
         {
           match.app_id = "^zen";
