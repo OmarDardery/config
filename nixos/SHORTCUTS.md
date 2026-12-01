@@ -107,21 +107,25 @@ those three numbers; Mod+Ctrl+3/4/5 still move a window there.
 
 ## XP-Pen Deco mini7
 
-The XP-Pen Deco mini7 is configured declaratively via Home Manager
-(`~/.config/OpenTabletDriver/settings.json` from `assets/tablet-settings.json`,
-automatically reloading `opentabletdriver.service` on changes) with
-`LinuxArtistMode`, 16:10 aspect-ratio lock, pressure/tilt, and Umbriel's
-`map_to_focused_output = true` so dual monitors never stretch pen input.
-Xournal++ opens maximized for a full writing canvas:
+The XP-Pen Deco mini7 (all revisions: original, V2, and W V2) is configured
+declaratively via Home Manager (`home/tablet.nix` ->
+`~/.config/OpenTabletDriver/settings.json`, automatically reloading
+`opentabletdriver.service` on changes) with `LinuxArtistMode`, 16:10
+aspect-ratio lock, pressure/tilt, and Umbriel's `map_to_focused_output = true`
+so dual monitors never stretch pen input. Xournal++ opens maximized and its
+stylus barrel buttons are seeded automatically:
 
-| Keys | Action |
+| Control | Action |
 | --- | --- |
-| 1 / 2 | Zoom in / out (`Ctrl+Equal` / `Ctrl+Minus`) |
-| 3 / 4 | Up / down |
-| 5 / 6 | Paste / copy |
-| 7 / 8 | Undo / redo (`Ctrl+Z` / `Ctrl+Shift+Z`) |
+| Pen lower button (`BTN_STYLUS`) | Hold to erase in Xournal++ (Right-click in non-tablet apps) |
+| Pen upper button (`BTN_STYLUS2`) | Hold to pan / hand tool in Xournal++ (Middle-click in non-tablet apps) |
+| Key 1 / 2 | Undo / redo (`Ctrl+Z` / `Ctrl+Shift+Z`) |
+| Key 3 / 4 | Pen / eraser tool in Xournal++ (`Ctrl+Shift+P` / `Ctrl+Shift+E`) |
+| Key 5 / 6 | Highlighter / region select in Xournal++ (`Ctrl+Shift+H` / `Ctrl+Shift+G`) |
+| Key 7 / 8 | Zoom in / out (`Ctrl+Equal` / `Ctrl+Minus`) |
 
-Set pen-button actions in Xournal++ Preferences → Stylus.
+You can customize pen-button actions any time in Xournal++ Preferences -> Stylus;
+custom choices are preserved across rebuilds.
 
 ## Kitty
 

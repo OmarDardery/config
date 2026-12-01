@@ -175,5 +175,66 @@ sleep 0.2
             self.assertTrue(any('-u normal -- Terminal command cargo: Failed' in l for l in lines), lines)
 
 
+class XournalppTabletButtonsTest(unittest.TestCase):
+    def run_patcher(self, settings_path: Path) -> subprocess.CompletedProcess:
+        script = ROOT / 'nixos/scripts/xournalpp-tablet-buttons.py'
+        return subprocess.run(
+            ['python3', str(script), str(settings_path)],
+            capture_output=True,
+            text=True,
+        )
+
+    def test_creates_settings_with_stylus_defaults(self):
+        import xml.etree.ElementTree as ET
+
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Path(tmp) / 'xournalpp/settings.xml'
+            res = self.run_patcher(settings)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            root = ET.parse(settings).getroot()
+            self.assertEqual(root.tag, 'settings')
+            btn = root.find("./data[@name='buttonConfig']")
+            self.assertIsNotNone(btn)
+            self.assertEqual(btn.find("./data[@name='stylus']/attribute[@name='tool']").attrib['value'], 'eraser')
+            self.assertEqual(btn.find("./data[@name='stylus']/attribute[@name='eraserMode']").attrib['value'], 'none')
+            self.assertEqual(btn.find("./data[@name='stylus2']/attribute[@name='tool']").attrib['value'], 'hand')
+            self.assertEqual(btn.find("./data[@name='eraser']/attribute[@name='tool']").attrib['value'], 'eraser')
+
+    def test_updates_none_defaults_and_preserves_custom_preferences(self):
+        import xml.etree.ElementTree as ET
+
+        with tempfile.TemporaryDirectory() as tmp:
+            settings = Path(tmp) / 'settings.xml'
+            settings.write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<settings>\n'
+                '  <property name="pressureSensitivity" value="true"/>\n'
+                '  <data name="buttonConfig">\n'
+                '    <data name="stylus">\n'
+                '      <attribute name="tool" type="string" value="none"/>\n'
+                '    </data>\n'
+                '    <data name="stylus2">\n'
+                '      <attribute name="tool" type="string" value="selectRegion"/>\n'
+                '    </data>\n'
+                '  </data>\n'
+                '</settings>\n'
+            )
+            res = self.run_patcher(settings)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            root = ET.parse(settings).getroot()
+            # Existing unrelated property stays intact.
+            self.assertEqual(root.find("./property[@name='pressureSensitivity']").attrib['value'], 'true')
+            btn = root.find("./data[@name='buttonConfig']")
+            # "none" was upgraded to eraser; custom "selectRegion" was preserved.
+            self.assertEqual(btn.find("./data[@name='stylus']/attribute[@name='tool']").attrib['value'], 'eraser')
+            self.assertEqual(btn.find("./data[@name='stylus2']/attribute[@name='tool']").attrib['value'], 'selectRegion')
+
+            # Second run is a no-op (does not rewrite mtime).
+            mtime = settings.stat().st_mtime_ns
+            res2 = self.run_patcher(settings)
+            self.assertEqual(res2.returncode, 0, res2.stderr)
+            self.assertEqual(settings.stat().st_mtime_ns, mtime)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

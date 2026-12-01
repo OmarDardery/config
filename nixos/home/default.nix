@@ -16,6 +16,7 @@
     ./files.nix
     ./luciole.nix
     ./noctalia.nix
+    ./tablet.nix
     ./umbriel.nix
     ./kitty.nix
   ];

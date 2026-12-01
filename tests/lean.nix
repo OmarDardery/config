@@ -141,9 +141,28 @@ assert home.xdg.configFile ? "mpv/mpv.conf";
 assert
   flake.lib.deployment.hardwareProfile != "asus-tuf-a14"
   || (
+    let
+      otd = builtins.fromJSON home.xdg.configFile."OpenTabletDriver/settings.json".text;
+      names = map (p: p.Tablet) otd.Profiles;
+    in
     builtins.elem "amd_pstate=active" os.boot.kernelParams
     && os.environment.sessionVariables.LIBVA_DRIVER_NAME == "radeonsi"
     && home.xdg.configFile ? "OpenTabletDriver/settings.json"
+    && home.home.activation ? configureXournalpp
+    && builtins.all (n: builtins.elem n names) [
+      "XP-Pen Deco mini7"
+      "XP-Pen Deco mini7 V2"
+      "XP-Pen Deco mini7W V2"
+    ]
+    && builtins.all (
+      p:
+      p.AbsoluteModeSettings.Display.Width == 1600
+      && p.AbsoluteModeSettings.Display.Height == 1000
+      && builtins.length p.Bindings.PenButtons == 2
+      && builtins.length p.Bindings.AuxButtons == 8
+      && (builtins.head p.Bindings.PenButtons).Path
+        == "OpenTabletDriver.Desktop.Binding.LinuxArtistMode.LinuxArtistModeButtonBinding"
+    ) otd.Profiles
   );
 assert
   home.programs.kitty.settings.shell

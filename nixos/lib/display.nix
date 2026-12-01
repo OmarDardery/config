@@ -8,6 +8,7 @@ rec {
   laptopHeight = 1600;
   laptopScale = 1.6;
   laptopLogicalWidth = builtins.ceil (laptopWidth / laptopScale);
+  laptopLogicalHeight = builtins.ceil (laptopHeight / laptopScale);
   laptopRefreshAC = 165;
   laptopRefreshBattery = 60;
 }
