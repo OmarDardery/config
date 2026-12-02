@@ -49,7 +49,7 @@ assert os.workstation.engineering.enable && os.workstation.diagnostics.enable;
 assert os.programs.gamemode.enable;
 assert
   flake.lib.deployment.hardwareProfile != "generic" || !os.hardware.nvidia.prime.offload.enable;
-assert home.programs.umbriel.settings.layout.mode == "stacking";
+assert home.programs.umbriel.settings.layout.mode == "scrolling";
 assert
   flake.lib.deployment.hardwareProfile != "asus-tuf-a14"
   || (os.hardware.nvidia.powerManagement.finegrained && os.systemd.user.services ? power-policy);
@@ -71,7 +71,7 @@ assert builtins.length home.programs.umbriel.settings.include.optional.files == 
 assert home.programs.umbriel.settings.hot_corners.top_left.action == "overview-toggle";
 assert
   home.programs.umbriel.settings.keybinds."Mod+D".action
-  == "workspace-set-layout toggle stacking scrolling";
+  == "workspace-set-layout toggle scrolling stacking";
 assert home.programs.noctalia.settings.shell.greeter_sync.auto_sync;
 assert home.programs.zed-editor.enable && home.programs.neovim.enable;
 assert !home.programs.vscodium.enable;

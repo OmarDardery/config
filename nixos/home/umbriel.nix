@@ -112,8 +112,8 @@ in
         action = "overview-toggle";
       };
       layout = {
-        # Free-floating windows like macOS; Super+D switches to niri-like scrolling.
-        mode = "stacking";
+        # Niri-like horizontal scrolling strip by default; Super+D toggles stacking.
+        mode = "scrolling";
         gap = 10;
         extent_presets = [
           0.33333
@@ -349,9 +349,9 @@ in
         "Mod+Ctrl+Space" = once "scratchpad-toggle stash";
         "Mod+Alt+Space" = once "window-restore-from-scratchpad stash";
         "Mod+Alt+Tab" = once "scratchpad-focus-next stash";
-        "Mod+Alt+1" = once "workspace-set-layout stacking";
-        "Mod+Alt+2" = once "workspace-set-layout scrolling";
-        "Mod+D" = once "workspace-set-layout toggle stacking scrolling";
+        "Mod+Alt+1" = once "workspace-set-layout scrolling";
+        "Mod+Alt+2" = once "workspace-set-layout stacking";
+        "Mod+D" = once "workspace-set-layout toggle scrolling stacking";
         "Mod+Escape" = (once "shortcuts-inhibit-toggle") // {
           allow_when_inhibited = true;
         };

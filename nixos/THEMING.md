@@ -9,7 +9,7 @@ edge-to-edge translucent top menu bar (with a `"Desktop"` anchor on empty
 workspaces and compact `US`/`AR` layout labels), the floating magnifying dock
 with subtle icon shadows, the Spotlight-style launcher (including app actions),
 automatic sunset-to-sunrise Night Shift, clipboard auto-paste, and the icon app
-switcher. `home/umbriel.nix` sets floating (stacking) windows by default,
+switcher. `home/umbriel.nix` sets niri-like horizontal scrolling by default,
 centered, translucent title bars with red/yellow/green buttons on the right
 (close-only on modal dialogs; button colors are fixed while bar and text colors
 follow the palette through `assets/templates/umbriel/title-bar.toml`), vibrant
@@ -65,7 +65,7 @@ sets, are refreshed in `flake.lock`; the host Nixpkgs input stays unchanged.
 Umbriel now tracks upstream through its lock instead of an immovable URL commit,
 so `up` can refresh it too.
 
-On NixOS, stacking is the initial layout with scrolling available via `Super+D`
+On NixOS, scrolling is the initial layout with stacking available via `Super+D`
 (standalone non-NixOS defaults to dwindle). Title bars respect application
 decoration preferences, and stacking supports edge/corner drop zones. Noctalia's
 upstream Umbriel palette template supplies matching title-bar colors.

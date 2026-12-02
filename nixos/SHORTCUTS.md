@@ -76,8 +76,8 @@ horizontal strip. Only floating windows can be minimized.
 | Mod+H / Mod+M / Mod+Alt+M | Hide (minimize) / minimize / restore last minimized |
 | Mod+Minus/Equal | Decrease/increase width 5% |
 | Mod+Shift+Minus/Equal | Decrease/increase height 5% |
-| Mod+Alt+1 / Mod+Alt+2 | Stacking / scrolling |
-| Mod+D | Toggle stacking and scrolling |
+| Mod+Alt+1 / Mod+Alt+2 | Scrolling / stacking |
+| Mod+D | Toggle scrolling and stacking |
 | Mod+Left/Right, Mod+L | Focus horizontal neighbor |
 | Mod+J/K | Focus vertical neighbor |
 | Mod+Alt+Left/Right | Focus tabs |

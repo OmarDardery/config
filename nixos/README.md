@@ -84,8 +84,8 @@ Reboot after applying the display-manager change; do not restart
 `display-manager.service` from inside the desktop session. If the greeter fails,
 switch to a TTY and choose the prior NixOS generation from the boot menu.
 
-Umbriel starts Noctalia directly. Stacking (floating, macOS-style) is the
-default layout, with Super+D switching to niri-like scrolling. Focus changes on
+Umbriel starts Noctalia directly. Niri-like horizontal scrolling is the
+default layout, with Super+D switching to free-floating stacking. Focus changes on
 click, not on hover. Stacking supports
 edge/corner resizing and modifier-dragging. KDE Connect runs without Plasma, with discovery and transfer firewall
 ports opened by its NixOS module. Noctalia handles its own runtime state,
