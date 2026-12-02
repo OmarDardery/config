@@ -35,10 +35,19 @@ appimageTools.wrapType2 {
   extraPkgs =
     pkgs: with pkgs; [
       alsa-lib
+      bzip2
+      cabextract
       cacert
+      coreutils
       curl
+      file
+      findutils
       gamemode
+      gawk
       gmp
+      gnugrep
+      gnused
+      gnutar
       gnutls
       gst_all_1.gst-libav
       gst_all_1.gst-plugins-bad
@@ -46,6 +55,7 @@ appimageTools.wrapType2 {
       gst_all_1.gst-plugins-good
       gst_all_1.gst-plugins-ugly
       gst_all_1.gstreamer
+      gzip
       krb5
       libdrm
       libglvnd
@@ -65,10 +75,16 @@ appimageTools.wrapType2 {
       openssl
       p11-kit
       pipewire
+      procps
+      python3
+      rsync
       SDL2
       systemd
+      unzip
+      util-linux
       vulkan-loader
       wayland
+      xz
     ];
 
   multiPkgs =
@@ -81,10 +97,14 @@ appimageTools.wrapType2 {
       libdrm
       libglvnd
       libpulseaudio
+      libxcrypt
+      libxml2
       mesa
       openssl
       p11-kit
+      sqlite
       vulkan-loader
+      zstd
     ]);
 
   extraInstallCommands = ''
