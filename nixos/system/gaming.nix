@@ -13,10 +13,10 @@ let
         python3
         systemd
       ];
-    extraProfile = ''
-      # XWayland stays disabled on Umbriel, so default Proton/GE-Proton to native Wayland.
-      export PROTON_ENABLE_WAYLAND="''${PROTON_ENABLE_WAYLAND:-1}"
-    '';
+    # XWayland stays disabled on Umbriel, so default Proton/GE-Proton to native Wayland.
+    extraEnv = {
+      PROTON_ENABLE_WAYLAND = "1";
+    };
   };
 in
 {
