@@ -96,5 +96,5 @@ These use temporary profiles/hardware and never activate a home or system. Nativ
 `nix flake check --no-build` also evaluates home generations for both architectures.
 
 [NixOS guide](nixos/README.md) · [Standalone guide](non-nixos/README.md) ·
-[Manual Nix apps](nixos/APPS.md) · [Shortcuts](nixos/SHORTCUTS.md) ·
+[EAC Linux v2](nixos/EAC.md) · [Manual Nix apps](nixos/APPS.md) · [Shortcuts](nixos/SHORTCUTS.md) ·
 [Theming](nixos/THEMING.md) · [Backups](nixos/BACKUPS.md)

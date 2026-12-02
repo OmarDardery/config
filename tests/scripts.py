@@ -236,5 +236,169 @@ class XournalppTabletButtonsTest(unittest.TestCase):
             self.assertEqual(settings.stat().st_mtime_ns, mtime)
 
 
+EAC_STUB = r'''
+import json, os, pathlib, sys
+name = pathlib.Path(sys.argv[0]).name
+args = sys.argv[1:]
+root = pathlib.Path(os.environ['TEST_ROOT'])
+with (root / 'events').open('a') as f:
+    f.write(json.dumps([name, *args]) + '\n')
+
+if name == 'sbctl':
+    if 'status' in args:
+        print(f"Installed:\t✓ sbctl is installed")
+        print(f"Setup Mode:\t{os.environ.get('STUB_SETUP_MODE', 'Disabled')}")
+        print(f"Secure Boot:\t{os.environ.get('STUB_SECURE_BOOT', 'Enabled')}")
+    elif 'export-enrolled-keys' in args:
+        out_dir = pathlib.Path(args[args.index('--dir') + 1]) / 'DB'
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if os.environ.get('STUB_CA_ENROLLED', '1') == '1':
+            (out_dir / 'cachyos.der').write_bytes(pathlib.Path(os.environ['EAC_CA_DER']).read_bytes())
+    elif 'list-files' in args:
+        print(os.environ.get('STUB_SBCTL_FILES', ''))
+    elif 'create-keys' in args:
+        kdir = pathlib.Path(os.environ['EAC_SBCTL_DB_KEY']).parent
+        kdir.mkdir(parents=True, exist_ok=True)
+        pathlib.Path(os.environ['EAC_SBCTL_DB_KEY']).write_text('dummy-key')
+        pathlib.Path(os.environ['EAC_SBCTL_DB_CERT']).write_text('dummy-cert')
+elif name == 'sbverify':
+    target = args[-1]
+    if '--list' in args:
+        count = int(os.environ.get('STUB_SIG_COUNT', '1'))
+        for i in range(1, count + 1):
+            print(f'signature {i}')
+    elif '--cert' in args:
+        cert = args[args.index('--cert') + 1]
+        is_cachy = 'nixos-eac' in target or 'systemd-bootx64' in target or 'BOOTX64' in target or 'cachyos-eac' in target
+        if cert == os.environ['EAC_CA']:
+            sys.exit(0 if is_cachy else 1)
+        sys.exit(1)
+elif name == 'sbsign':
+    pass
+elif name == 'tpm2_eventlog':
+    der_hex = pathlib.Path(os.environ['EAC_CA_DER']).read_bytes().hex()
+    print('EventNum: 1')
+    print('EventType: EV_EFI_VARIABLE_AUTHORITY')
+    print(f'VariableData: "{"00" * 16}{der_hex}"')
+elif name == 'systemctl':
+    if args[:1] == ['list-unit-files']:
+        print('easyanticheat_eos.socket enabled')
+    elif args[:1] == ['is-active']:
+        print('active')
+'''
+
+
+class EacScriptsTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.bin = self.root / 'bin'
+        self.bin.mkdir()
+        for cmd in ['sbctl', 'sbverify', 'sbsign', 'tpm2_eventlog', 'systemctl']:
+            p = self.bin / cmd
+            p.write_text(f'#!{sys.executable}\n' + EAC_STUB)
+            p.chmod(0o755)
+        self.esp = self.root / 'boot'
+        for rel in [
+            'EFI/systemd/systemd-bootx64.efi',
+            'EFI/BOOT/BOOTX64.EFI',
+            'EFI/nixos-eac/vmlinuz',
+            'EFI/nixos-eac/initrd',
+            'EFI/nixos/normal-bzImage.efi',
+            'EFI/nixos/cachyos-eac-bzImage.efi',
+            'loader/entries/nixos-eac.conf',
+        ]:
+            p = self.esp / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text('stub')
+        self.ca_crt = self.root / 'cachyos-eac-ca.crt'
+        self.ca_der = self.root / 'cachyos-eac-ca.der'
+        self.ca_crt.write_text('stub-pem')
+        self.ca_der.write_bytes(b'stub-der-bytes')
+
+        self.sys_root = self.root / 'sys'
+        self.proc_root = self.root / 'proc'
+        for rel, content in [
+            ('class/tpm/tpm0/tpm_version_major', '2\n'),
+            ('class/tpm/tpm0/pcr-sha256/0', '00\n'),
+            ('kernel/security/lockdown', 'none [integrity] confidentiality\n'),
+            ('kernel/security/lsm', 'landlock,lockdown,yama,integrity,bpf\n'),
+            ('module/module/parameters/sig_enforce', 'Y\n'),
+            ('kernel/btf/vmlinux', 'btf'),
+            ('kernel/iommu_groups/0/type', 'DMA-FQ\n'),
+            ('kernel/security/tpm0/binary_bios_measurements', 'log'),
+        ]:
+            p = self.sys_root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(content)
+        (self.proc_root / 'sys/kernel').mkdir(parents=True)
+        (self.proc_root / 'sys/kernel/kexec_load_disabled').write_text('1\n')
+        self.cmdline = self.proc_root / 'cmdline'
+        self.cmdline.write_text(
+            'init=/nix/store/x/init lockdown=integrity lsm=landlock,lockdown,yama,integrity,bpf '
+            'iommu.passthrough=0 intel_iommu=on amd_iommu=on module.sig_enforce=1 '
+            'sysctl.kernel.kexec_load_disabled=1\n'
+        )
+        self.cpuinfo = self.proc_root / 'cpuinfo'
+        self.cpuinfo.write_text('vendor_id\t: AuthenticAMD\n')
+
+        self.env = dict(
+            os.environ,
+            TEST_ROOT=str(self.root),
+            PATH=f'{self.bin}:/usr/bin:/bin',
+            EAC_ALLOW_NONROOT='1',
+            EAC_ESP=str(self.esp),
+            EAC_CA=str(self.ca_crt),
+            EAC_CA_DER=str(self.ca_der),
+            EAC_SYS_ROOT=str(self.sys_root),
+            EAC_PROC_ROOT=str(self.proc_root),
+            EAC_PROC_CMDLINE=str(self.cmdline),
+            EAC_PROC_CPUINFO=str(self.cpuinfo),
+            EAC_SBCTL_CUSTOM_DB=str(self.root / 'sbctl/custom/db/cachyos-eac-ca.der'),
+            EAC_SBCTL_DB_KEY=str(self.root / 'sbctl/db/db.key'),
+            EAC_SBCTL_DB_CERT=str(self.root / 'sbctl/db/db.pem'),
+        )
+
+    def run_eac_script(self, script_name, *args, extra_env=None):
+        env = dict(self.env, **(extra_env or {}))
+        return subprocess.run(
+            ['bash', str(ROOT / 'nixos/scripts' / script_name), *args],
+            env=env, capture_output=True, text=True,
+        )
+
+    def test_eac_status_passes_on_valid_eac_boot(self):
+        res = self.run_eac_script('eac-status.sh', extra_env={'EAC_UNAME_R': '7.3.5-2-cachyos-eac'})
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn('All checks passed', res.stdout)
+        self.assertIn('Measured boot (PCR 7) verified by CachyOS EAC CA', res.stdout)
+
+    def test_eac_status_reports_boot_files_ready_on_normal_kernel(self):
+        res = self.run_eac_script('eac-status.sh', extra_env={'EAC_UNAME_R': '7.3.5-cachyos'})
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn('Boot files are ready', res.stdout)
+
+    def test_eac_boot_once_dry_run_verifies_and_prints_reboot(self):
+        res = self.run_eac_script('eac-boot-once.sh', '--dry-run')
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn('systemctl reboot --boot-loader-entry=nixos-eac.conf', res.stdout)
+
+    def test_eac_boot_once_rejects_double_signed_binary(self):
+        res = self.run_eac_script('eac-boot-once.sh', '--dry-run', extra_env={'STUB_SIG_COUNT': '2'})
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn('has 2 signatures', res.stderr)
+
+    def test_eac_enroll_ca_setup_mode_enrolls_without_firmware_builtin_and_skips_cachyos(self):
+        res = self.run_eac_script(
+            'eac-enroll-ca.sh', '--execute',
+            extra_env={'STUB_SETUP_MODE': 'Enabled', 'STUB_SECURE_BOOT': 'Disabled', 'STUB_CA_ENROLLED': '0'},
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        events = [json.loads(line) for line in (self.root / 'events').read_text().splitlines()]
+        self.assertIn(['sbctl', 'enroll-keys', '--microsoft', '--custom'], events)
+        signed = [e[-1] for e in events if e[0] == 'sbsign']
+        self.assertEqual(signed, [str(self.esp / 'EFI/nixos/normal-bzImage.efi')])
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -9,7 +9,7 @@ rm -f "$work/nixos/hardware-configuration.nix" "$work/nixos/local-profile.nix" "
 cp .github/ci-hardware.nix "$work/nixos/hardware-configuration.nix"
 flake="path:$work"
 nix build "$flake" --no-link --no-write-lock-file
-bash -n nixos/scripts/screenshot.sh nixos/scripts/power-policy.sh scripts/apply.sh scripts/copy-hardware.sh scripts/doctor.sh
+bash -n nixos/scripts/screenshot.sh nixos/scripts/power-policy.sh nixos/scripts/eac-status.sh nixos/scripts/eac-boot-once.sh nixos/scripts/eac-enroll-ca.sh scripts/apply.sh scripts/copy-hardware.sh scripts/doctor.sh
 nix run "$flake" -- --help
 nix run "$flake#nixos-apply" -- --help
 nix flake check "$flake" --all-systems --no-build --no-write-lock-file
@@ -21,8 +21,9 @@ nix eval --impure --json --expr "import ./tests/lean.nix { flake = builtins.getF
 nix eval --impure --json --expr "import ./tests/features.nix { flake = builtins.getFlake \"$flake\"; }"
 printf '%s\n' '{ hardwareProfile = "asus-tuf-a14"; }' > "$work/nixos/local-profile.nix"
 nix eval --impure --json --expr "import ./tests/lean.nix { flake = builtins.getFlake \"$flake\"; }"
-# Evaluate the NVIDIA module against the CachyOS kernel before any host activation.
+# Evaluate the NVIDIA module against both the normal and EAC CachyOS kernels before any host activation.
 nix eval --raw --no-write-lock-file "$flake#nixosConfigurations.nixos.config.hardware.nvidia.package.drvPath" >/dev/null
+nix eval --raw --no-write-lock-file "$flake#nixosConfigurations.nixos.config.specialisation.eac.configuration.system.build.toplevel.drvPath" >/dev/null
 cat > "$work/nixos/local-profile.nix" <<EOF
 { username = "ciuser"; homeDirectory = "/srv/ciuser"; configRepo = "$work"; }
 EOF

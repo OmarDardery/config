@@ -8,6 +8,7 @@
     ./performance.nix
     ./power.nix
     ./gaming.nix
+    ./eac.nix
     ./engineering.nix
     ./containers.nix
     ./printing.nix

@@ -11,6 +11,7 @@ let
             lib.genAttrs
               [
                 "gaming"
+                "eac"
                 "engineering"
                 "containers"
                 "printing"
@@ -29,6 +30,8 @@ let
   groups = os.users.users.${flake.lib.deployment.username}.extraGroups;
 in
 assert !os.programs.steam.enable && !os.programs.gamemode.enable;
+assert !os.workstation.eac.enable && !(os.specialisation ? eac);
+assert !(os.environment.etc ? "cachyos-eac/cachyos-eac-ca.crt");
 assert !os.virtualisation.docker.enable;
 assert !os.services.printing.enable && !os.services.ipp-usb.enable;
 assert !os.services.avahi.enable && !os.hardware.sane.enable;
@@ -50,6 +53,9 @@ assert builtins.all (name: !(builtins.elem name names)) [
   "lshw"
   "nmap"
   "nvme-cli"
+  "eac-status"
+  "eac-boot-once"
+  "eac-enroll-ca"
 ];
 assert builtins.all (name: !(builtins.elem name groups)) [
   "docker"

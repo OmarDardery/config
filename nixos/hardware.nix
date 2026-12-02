@@ -37,15 +37,16 @@
 
     # NVIDIA driver and PRIME offload policy.
     nvidia = {
-      # Version/hashes from NixOS/nixpkgs@a73abadb83fd64aee8abce72cc56811a178c1905.
+      # Pinned to 620.73.04 so userspace matches CachyOS's prebuilt signed
+      # linux-cachyos-eac-nvidia-open module as well as the latest CachyOS kernel.
       # Build the system before changing this kernel/driver pair.
       package = config.boot.kernelPackages.nvidiaPackages.mkDriver {
-        version = "615.78.08";
-        sha256_64bit = "sha256-Pj9t3cLudnoIGFMAr3vjyyhuznZpjS3eNSRZl4LQf/4=";
-        sha256_aarch64 = "sha256-UHYBE1AYHoGgMfD9AS/jX+S+N8eCDWUft6qolK9Eejc=";
-        openSha256 = "sha256-HBINiOjL0ZJLIAJeNIBYHBnwgUXtNwPPtnFpAI1YwF4=";
-        settingsSha256 = "sha256-inDRpG02sdDgHmlqgu/DsgK8OFdOt1fZIYyXdhlGC/c=";
-        persistencedSha256 = "sha256-RzeR6Ldct6MUxjnXRyThdh5Y3jjMehTVg85MtwuWNX4=";
+        version = "620.73.04";
+        sha256_64bit = "sha256-tfLi1dqENbMlOTBAFbib9+si/grsjNaQW3puip+bjxs=";
+        sha256_aarch64 = "sha256-45QZFS3Hs9hN4tKRrfmripADVpZQqksB7pAEZaS+XkA=";
+        openSha256 = "sha256-+GPU2bXC/QWZTt0eH3dTvI0bMAta1GCdU2WFI4E4LWE=";
+        settingsSha256 = "sha256-Wrv0F7Eo9X/0Xv5DclI9aIe3FcRtbu9okQJuWBjL8es=";
+        persistencedSha256 = "sha256-QOndl1q7veD5aB6AfEe0/K2QHR8+ftLsei/aQrUCN3Q=";
       };
       # Enable modesetting for Wayland and PRIME offload.
       modesetting.enable = true;

@@ -28,7 +28,14 @@
   services.gnome.gnome-keyring.enable = true;
   services.gvfs.enable = true;
   # Luciole needs GVfs for Trash and remote folders; it renders its own thumbnails.
-  programs.luciole.enable = true;
+  # Upstream sets Meson werror=true, which trips GCC 16's false-positive
+  # -Werror=maybe-uninitialized inside std::expected/std::shared_ptr.
+  programs.luciole = {
+    enable = true;
+    package = inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (prev: {
+      mesonFlags = (prev.mesonFlags or [ ]) ++ [ "-Dwerror=false" ];
+    });
+  };
 
   services.upower.enable = true;
   services.fwupd.enable = true;

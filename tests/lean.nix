@@ -170,6 +170,41 @@ assert
 assert
   home.programs.zed-editor.userSettings.terminal.shell.with_arguments.program
   == "${os.users.users.${flake.lib.deployment.username}.shell}/bin/zsh";
+assert os.workstation.eac.enable;
+assert os.specialisation ? eac;
+assert
+  let
+    eac = os.specialisation.eac.configuration;
+    sysNames = map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages;
+  in
+  flake.inputs.nixpkgs.lib.hasPrefix "linux-cachyos-eac" (
+    flake.inputs.nixpkgs.lib.getName eac.boot.kernelPackages.kernel
+  )
+  && builtins.all (p: builtins.elem p eac.boot.kernelParams) [
+    "lockdown=integrity"
+    "lsm=landlock,lockdown,yama,integrity,bpf"
+    "iommu.passthrough=0"
+    "intel_iommu=on"
+    "amd_iommu=on"
+    "module.sig_enforce=1"
+    "sysctl.kernel.kexec_load_disabled=1"
+  ]
+  && !eac.hardware.xpadneo.enable
+  && os.environment.etc ? "cachyos-eac/cachyos-eac-ca.crt"
+  && os.environment.etc ? "cachyos-eac/cachyos-eac-ca.der"
+  && builtins.all (n: builtins.elem n sysNames) [
+    "eac-status"
+    "eac-boot-once"
+    "eac-enroll-ca"
+  ]
+  && (
+    flake.lib.deployment.hardwareProfile != "asus-tuf-a14"
+    || (
+      os.hardware.nvidia.package.version == "620.73.04"
+      && eac.hardware.nvidia.package.open.pname == "linux-cachyos-eac-nvidia-open"
+      && eac.hardware.nvidia.package.open.version == os.hardware.nvidia.package.version
+    )
+  );
 
 {
   system = os.system.build.toplevel.drvPath;
