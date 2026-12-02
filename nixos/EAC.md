@@ -76,7 +76,13 @@ On every `nixos-rebuild switch` / `boot` (for `systemd-boot` hosts):
    Every check should report `[ OK ]` (an `[WARN]` about the AMD iGPU bypassing
    IOMMU in identity mode is normal kernel behavior).
 
-## Epic's `easyanticheat_eos` systemd service
+## Epic Games Launcher and `easyanticheat_eos`
+
+`system/gaming.nix` packages the official native Epic Games Launcher AppImage
+(`nixos/pkgs/epic-games-launcher.nix`, `0.125.0`) inside an FHS environment
+with `PROTON_ENABLE_WAYLAND=1` (since XWayland is disabled on Umbriel). The
+unofficial Flathub Flatpak breaks Proton via the document portal
+(`xdg-desktop-portal#1812`) and isolates EAC Linux v2 from host systemd/TPM.
 
 `system/eac.nix` adds `systemd` (`libsystemd.so.0`) and `libstdc++.so.6` to
 `programs.nix-ld.libraries` and creates the FHS directories and

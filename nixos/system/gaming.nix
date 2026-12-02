@@ -6,8 +6,11 @@
   isLaptop,
   ...
 }:
+let
+  epicGamesLauncher = pkgs.callPackage ../pkgs/epic-games-launcher.nix { };
+in
 {
-  options.workstation.gaming.enable = lib.mkEnableOption "Steam and GameMode";
+  options.workstation.gaming.enable = lib.mkEnableOption "Steam, Epic Games Launcher and GameMode";
 
   config = lib.mkIf config.workstation.gaming.enable {
     programs.steam = {
@@ -19,6 +22,7 @@
       };
     };
     programs.gamemode.enable = true;
+    environment.systemPackages = [ epicGamesLauncher ];
     services.flatpak.packages = [ "com.vysp3r.ProtonPlus" ];
     users.users.${profile.username}.extraGroups = [ "gamemode" ];
   };

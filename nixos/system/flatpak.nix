@@ -5,7 +5,6 @@
   services.flatpak = {
     enable = true;
     packages = [
-      "com.epicgames.launcher"
       "com.discordapp.Discord"
     ];
     remotes = [

@@ -41,12 +41,13 @@ assert !(os.services.restic.backups ? home);
 assert !(os.systemd.services ? restic-home-password);
 assert !(os.systemd.services ? tailscaled);
 assert !(os.networking.firewall.interfaces ? tailscale0);
-assert map (p: p.appId) os.services.flatpak.packages == [ "com.epicgames.launcher" "com.discordapp.Discord" ];
+assert map (p: p.appId) os.services.flatpak.packages == [ "com.discordapp.Discord" ];
 assert !os.services.desktopManager.plasma6.enable;
 assert !os.services.xserver.enable && !os.programs.xwayland.enable;
 assert os.programs.luciole.enable;
 assert os.programs.kdeconnect.enable;
 assert builtins.all (name: !(builtins.elem name names)) [
+  "epic-games-launcher"
   "freecad"
   "platformio-core"
   "simple-scan"

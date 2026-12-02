@@ -10,9 +10,10 @@ assert os.systemd.services ? flatpak-managed-install;
 assert os.services.flatpak.enable;
 assert !os.services.flatpak.uninstallUnmanaged;
 assert builtins.all (id: builtins.elem id (map (p: p.appId) os.services.flatpak.packages)) [
-  "com.epicgames.launcher"
   "com.discordapp.Discord"
 ];
+assert !(builtins.elem "com.epicgames.launcher" (map (p: p.appId) os.services.flatpak.packages));
+assert builtins.elem "epic-games-launcher" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages);
 assert !(builtins.elem "discord" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages));
 assert !os.services.scx.enable;
 assert os.services.displayManager.noctalia-greeter.enable;
