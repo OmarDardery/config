@@ -136,7 +136,7 @@ assert builtins.all (
 ) os.environment.systemPackages;
 assert os.systemd.oomd.enable && os.systemd.oomd.enableUserSlices;
 assert os.boot.kernel.sysctl."net.ipv4.tcp_congestion_control" == "bbr";
-assert os.networking.networkmanager.wifi.powersave == true;
+assert !os.networking.networkmanager.wifi.powersave;
 assert os.services.resolved.enable;
 assert home.xdg.configFile ? "mpv/mpv.conf";
 assert
