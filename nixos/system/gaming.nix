@@ -31,7 +31,15 @@ in
         };
       };
     };
-    programs.gamemode.enable = true;
+    programs.gamemode = {
+      enable = true;
+      settings.general = {
+        # Raise game priority and let GameMode grant SCHED_ISO when it helps.
+        renice = 10;
+        softrealtime = "auto";
+        inhibit_screensaver = 1;
+      };
+    };
     environment.systemPackages = [ heroic ];
     services.flatpak.packages = [ "com.vysp3r.ProtonPlus" ];
     users.users.${profile.username}.extraGroups = [ "gamemode" ];

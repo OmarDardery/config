@@ -2,8 +2,12 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
+let
+  cachyosEac = pkgs.callPackage ./pkgs/cachyos-eac.nix { };
+in
 {
   boot = {
     # Hardware-autonomous AMD P-State EPP (paired with power-profiles-daemon)
@@ -13,8 +17,15 @@
       "nmi_watchdog=0"
     ];
     # Power down the idle HDA audio codec/controller when silent (~0.5-1.5 W saved).
+    # Wi-Fi: disable PCIe ASPM / firmware power save on the MediaTek and
+    # Realtek cards these laptops ship with; both cause latency spikes and
+    # beacon loss under load. Options for absent drivers are ignored.
     extraModprobeConfig = ''
       options snd_hda_intel power_save=1 power_save_controller=Y
+      options mt7921e disable_aspm=1
+      options mt7925e disable_aspm=1
+      options rtw89_pci disable_aspm_l1=1 disable_aspm_l1ss=1
+      options rtw89_core disable_ps_mode=1
     '';
   };
 
@@ -37,17 +48,11 @@
 
     # NVIDIA driver and PRIME offload policy.
     nvidia = {
-      # Pinned to 620.73.04 so userspace matches CachyOS's prebuilt signed
-      # linux-cachyos-eac-nvidia-open module as well as the latest CachyOS kernel.
-      # Build the system before changing this kernel/driver pair.
-      package = config.boot.kernelPackages.nvidiaPackages.mkDriver {
-        version = "620.73.04";
-        sha256_64bit = "sha256-tfLi1dqENbMlOTBAFbib9+si/grsjNaQW3puip+bjxs=";
-        sha256_aarch64 = "sha256-45QZFS3Hs9hN4tKRrfmripADVpZQqksB7pAEZaS+XkA=";
-        openSha256 = "sha256-+GPU2bXC/QWZTt0eH3dTvI0bMAta1GCdU2WFI4E4LWE=";
-        settingsSha256 = "sha256-Wrv0F7Eo9X/0Xv5DclI9aIe3FcRtbu9okQJuWBjL8es=";
-        persistencedSha256 = "sha256-QOndl1q7veD5aB6AfEe0/K2QHR8+ftLsei/aQrUCN3Q=";
-      };
+      # Always CachyOS's tested kernel/driver pair: the userspace version and
+      # hashes come from pkgs/cachyos-eac.json (refreshed by `nix run .#eac-update`),
+      # matching the signed linux-cachyos-eac-nvidia-open module. The normal
+      # CachyOS kernel builds the same release's open module from source.
+      package = config.boot.kernelPackages.nvidiaPackages.mkDriver cachyosEac.nvidiaDriverArgs;
       # Enable modesetting for Wayland and PRIME offload.
       modesetting.enable = true;
 
@@ -78,10 +83,13 @@
   };
 
   # Enforce the 80% battery charge cap and enable kernel-managed PCI runtime PM
-  # so idle PCIe controllers allow deep AMD package sleep states.
+  # so idle PCIe controllers allow deep AMD package sleep states. Network
+  # controllers (PCI class 0x02xxxx) stay powered: runtime suspend on the Wi-Fi
+  # card causes packet loss and ping spikes.
   services.udev.extraRules = ''
     ACTION=="add|change", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", TEST=="charge_control_end_threshold", ATTR{charge_control_end_threshold}="80"
-    ACTION=="add", SUBSYSTEM=="pci", TEST=="power/control", ATTR{power/control}="auto"
+    ACTION=="add", SUBSYSTEM=="pci", ATTR{class}!="0x02*", TEST=="power/control", ATTR{power/control}="auto"
+    ACTION=="add", SUBSYSTEM=="pci", ATTR{class}=="0x02*", TEST=="power/control", ATTR{power/control}="on"
   '';
 
   # Keep the iGPU first in the PRIME driver list.

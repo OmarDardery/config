@@ -21,6 +21,8 @@
       dnsutils
       iperf3
       ethtool
+      iw
+      wavemon
     ];
   };
 }

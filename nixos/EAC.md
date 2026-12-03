@@ -1,8 +1,10 @@
 # Easy Anti-Cheat Linux v2 (Fortnite)
 
 `nixos/system/eac.nix` adds an `eac` NixOS specialisation that boots CachyOS's
-prebuilt, CachyOS-signed `linux-cachyos-eac` kernel (`7.3.5-2`) and matching
-signed NVIDIA open modules (`620.73.04`) through CachyOS-signed `systemd-boot`.
+prebuilt, CachyOS-signed `linux-cachyos-eac` kernel and matching signed NVIDIA
+open modules through CachyOS-signed `systemd-boot`. Versions are not hand-pinned:
+`pkgs/cachyos-eac.json` tracks whatever CachyOS currently publishes (see
+[Staying current](#staying-current)).
 
 Your normal boot stays on `linux-cachyos-latest` (with `xpadneo` and unlocked
 kernel defaults). Boot into `NixOS (EAC)` only when playing Fortnite or other
@@ -104,19 +106,32 @@ If the first Fortnite launch still fails with
 2. Copy the binary to a local path outside Git (for example
    `/var/lib/easyanticheat_eos/EasyAntiCheat_EOS_Setup`), set
    `workstation.eac.serviceBinary = /var/lib/easyanticheat_eos/EasyAntiCheat_EOS_Setup;`
-   in `nixos/configuration.nix` (or a local module), and rebuild. NixOS will
-   patch the binary with `autoPatchelfHook` and declare the native
-   `easyanticheat_eos.socket` and `easyanticheat_eos.service` units.
+   in `nixos/configuration.nix` (or a local module), and rebuild. NixOS installs
+   the binary **unmodified** (nix-ld provides its loader and `libsystemd`) and
+   declares the native `easyanticheat_eos.socket` and `easyanticheat_eos.service`
+   units. After a failed start, run
+   `sudo systemctl reset-failed easyanticheat_eos.service easyanticheat_eos.socket`.
 
-## Updating CachyOS EAC binary pins
+## Launching Fortnite
 
-CachyOS's repository keeps only the latest build of `linux-cachyos-eac`. When a
-fetch fails, update the versions and SRI hashes in `nixos/pkgs/cachyos-eac.nix`
-from `https://mirror.cachyos.org/repo/x86_64/cachyos/` (`linux-cachyos-eac`,
-`linux-cachyos-eac-nvidia-open`, `systemd-boot-cachyos-signed`,
-`cachyos-eac-signing-key`). If `linux-cachyos-eac-nvidia-open` moves to a newer
-NVIDIA driver version, update `hardware.nvidia.package` in `nixos/hardware.nix`
-to match (an evaluation assertion enforces version parity).
+In Heroic, open Fortnite's settings and enable **Use GameMode** (performance
+profile, 165 Hz, CPU priority) and **Use Dedicated Graphics Card** (renders on the
+NVIDIA dGPU through PRIME offload instead of the AMD iGPU).
+
+## Staying current
+
+CachyOS's mirror keeps only the latest `linux-cachyos-eac` build, so a fixed pin
+stops downloading within days. `config-apply` therefore runs `eac-update` before
+every build: it reads `cachyos.db` and rewrites `nixos/pkgs/cachyos-eac.json`
+with the current kernel, signed `nvidia-open` module, signed `systemd-boot`,
+CA, and the exact `nvidia-utils` version that module was built against. The
+same NVIDIA release drives `hardware.nvidia.package` on both the normal and EAC
+kernels, so the kernel/driver pair is always the one CachyOS ships and tests.
+
+- Manual refresh: `nix run .#eac-update` from the repository root.
+- Skip for one apply: `config-apply --no-eac-update`.
+- If the mirror is unreachable, the committed JSON is used. Commit the updated
+  JSON so other checkouts build the same pair.
 
 To disable the EAC specialisation entirely, set `workstation.eac.enable = false;`
 in `nixos/configuration.nix`.

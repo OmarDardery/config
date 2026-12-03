@@ -77,11 +77,28 @@
                 --no-write-lock-file path:${./non-nixos} -- "$@"
             '';
           };
+          # Refresh nixos/pkgs/cachyos-eac.json to CachyOS's current signed EAC
+          # kernel and its paired NVIDIA driver. Run from the repository root.
+          eacUpdate = pkgs.writeShellApplication {
+            name = "eac-update";
+            runtimeInputs = [
+              pkgs.python3
+              pkgs.zstd
+              pkgs.nix
+            ];
+            text = ''
+              [[ -f nixos/scripts/eac-update.py ]] || { echo 'eac-update: run from the config repository root' >&2; exit 1; }
+              exec python3 -I nixos/scripts/eac-update.py "$@"
+            '';
+          };
         in
         {
           default = apply;
         }
-        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") { nixos-apply = nixosApply; }
+        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          nixos-apply = nixosApply;
+          eac-update = eacUpdate;
+        }
       );
     in
     {

@@ -27,8 +27,10 @@ elif name == 'nix':
             if os.environ.get('TEST_CAPTURE_FAIL'): sys.exit(44)
             print(json.dumps({'stateVersion':'25.11', 'homeStateVersion':'25.05', 'bootLoader':{'grub': {'enable': True, 'device': '/dev/test'}}}))
         elif 'hardwareProfile' in ' '.join(args): print('generic')
+        elif 'workstation.eac.enable' in ' '.join(args): print(os.environ.get('TEST_EAC','false'))
         else: print('nixos')
     elif 'update' in args and os.environ.get('TEST_UPDATE_FAIL'): sys.exit(43)
+    elif 'run' in args and os.environ.get('TEST_EAC_UPDATE_FAIL'): sys.exit(45)
     elif 'build' in args:
         if os.environ.get('TEST_BUILD_FAIL'): sys.exit(42)
 elif name == 'sudo':
@@ -143,6 +145,21 @@ class Deployment(unittest.TestCase):
         self.marker.touch(); self.env['TEST_UPDATE_FAIL']='1'
         self.assertEqual(self.apply('--update',success=False).returncode,43)
         self.assertFalse(self.builds()); self.assertFalse(self.events('sudo'))
+
+    def eac_updates(self): return [c for c in self.events('nix') if 'run' in c and any(a.endswith('#eac-update') for a in c)]
+
+    def test_eac_pins_follow_cachyos_before_switch(self):
+        self.marker.touch(); self.env['TEST_EAC']='true'; self.apply()
+        self.assertEqual(len(self.eac_updates()),1); self.assertTrue(self.events('sudo'))
+
+    def test_eac_refresh_failure_keeps_committed_pins(self):
+        self.marker.touch(); self.env['TEST_EAC']='true'; self.env['TEST_EAC_UPDATE_FAIL']='1'
+        self.assertIn('committed ones', self.apply().stderr); self.assertTrue(self.events('sudo'))
+
+    def test_eac_refresh_skipped_when_disabled_or_opted_out(self):
+        self.marker.touch(); self.apply()
+        self.env['TEST_EAC']='true'; self.apply('--no-eac-update')
+        self.assertFalse(self.eac_updates())
 
     def test_switch_failure_is_reported(self):
         self.marker.touch(); self.env['TEST_SWITCH_FAIL']='1'

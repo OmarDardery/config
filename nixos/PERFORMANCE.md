@@ -16,8 +16,16 @@ of freezing. There is no sched-ext daemon.
   schedulers for NVMe and SATA/USB SSDs.
 - **Networking** (`system/performance.nix`, `system/networking.nix`): TCP BBR +
   FQ pacing (`net.ipv4.tcp_congestion_control=bbr`, `net.core.default_qdisc=fq`,
-  TCP Fast Open), NetworkManager Wi-Fi power saving, and local `systemd-resolved`
-  DNS caching (with mDNS/LLMNR off so it never conflicts with Avahi).
+  TCP Fast Open) and local `systemd-resolved` DNS caching (with mDNS/LLMNR off
+  so it never conflicts with Avahi).
+- **Wi-Fi latency** (`system/networking.nix`, `hardware.nix`): 802.11 power save
+  is off, PCIe ASPM / firmware power save is disabled for `mt7921e`, `mt7925e`
+  and `rtw89`, and network controllers are excluded from PCI runtime PM. These
+  are the usual causes of ping spikes and packet loss in games (about 0.5-1 W
+  on battery). If spikes persist, set `workstation.network.iwd = true;` to
+  switch NetworkManager to iwd. `config-doctor` reports Wi-Fi power-save state.
+  Fortnite traffic is UDP, so BBR/FQ cannot help it; queueing delay on a busy
+  link (bufferbloat) is fixed with CAKE/SQM on the router.
 - **Shutdown & Nix** (`system/base.nix`, `system/nix.nix`): `DefaultTimeoutStopSec=15s`
   prevents hung units from stalling reboots, `/tmp` cleans on boot, Nix builds
   run with `max-jobs=2` / `cores=4` at reduced scheduling priority, and weekly GC
@@ -34,6 +42,9 @@ percentage ticks so manual Noctalia choices persist and idle wakeups stay low):
 | AC | balanced | 165 Hz |
 | Battery | power-saver | 60 Hz |
 | Game running under `gamemoderun` | performance | 165 Hz |
+
+GameMode also renices games (`renice = 10`), allows `SCHED_ISO` soft real-time
+scheduling and inhibits the screensaver.
 
 Hardware-level power savers in `hardware.nix`:
 - **CPU**: `amd_pstate=active` enables hardware-autonomous EPP driven directly

@@ -118,8 +118,9 @@ power profiles and panel refresh rates on AC plug/unplug and GameMode events
 (see [PERFORMANCE.md](PERFORMANCE.md)). Manual selections in Noctalia persist
 until the next power-source or game transition.
 CachyOS latest is selected in `system/performance.nix`; the ASUS NVIDIA
-driver pin (`620.73.04`) stays in its hardware profile and matches CachyOS's
-prebuilt signed `linux-cachyos-eac-nvidia-open` module. An `eac` specialisation
+driver follows `pkgs/cachyos-eac.json`, which `config-apply` refreshes from
+CachyOS so it always matches the prebuilt signed
+`linux-cachyos-eac-nvidia-open` module. An `eac` specialisation
 (`system/eac.nix`, see [EAC.md](EAC.md)) provides a CachyOS-signed
 `linux-cachyos-eac` boot entry for Easy Anti-Cheat Linux v2 (Fortnite) while
 keeping normal boots on `linux-cachyos-latest`. The installed boot

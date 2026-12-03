@@ -116,4 +116,14 @@ if command -v zramctl >/dev/null 2>&1; then
     printf '\nzram:\n%s\n' "$zram_out"
   fi
 fi
+printf '\nWi-Fi:\n'
+for wdev in /sys/class/net/*/wireless; do
+  [[ -d "$wdev" ]] || continue
+  iface=${wdev%/wireless}; iface=${iface##*/}
+  driver=$(basename "$(readlink -f "/sys/class/net/$iface/device/driver" 2>/dev/null)" 2>/dev/null || echo '?')
+  pci_pm=$(cat "/sys/class/net/$iface/device/power/control" 2>/dev/null || echo '?')
+  ps='?'
+  command -v iw >/dev/null 2>&1 && ps=$(iw dev "$iface" get power_save 2>/dev/null | awk '{print $NF}')
+  printf '%s (%s): power save %s, PCI runtime PM %s (expected: off, on)\n' "$iface" "$driver" "${ps:-?}" "$pci_pm"
+done
 printf '\nUse journalctl -b -p err for errors and previous boot entries for comparisons.\n'

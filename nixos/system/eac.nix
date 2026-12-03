@@ -54,24 +54,16 @@ let
     text = builtins.readFile ../scripts/eac-enroll-ca.sh;
   };
 
-  patchedEacService =
+  # Epic's helper is installed byte-for-byte (no patchelf/strip) so its own
+  # integrity checks still pass; nix-ld supplies the ELF interpreter and
+  # libsystemd.so.0 / libstdc++.so.6 at runtime.
+  eacService =
     if cfg.serviceBinary == null then
       null
     else
-      pkgs.stdenv.mkDerivation {
-        pname = "easyanticheat-eos";
-        version = "local";
-        src = cfg.serviceBinary;
-        dontUnpack = true;
-        nativeBuildInputs = [ pkgs.autoPatchelfHook ];
-        buildInputs = [
-          pkgs.systemd
-          pkgs.stdenv.cc.cc.lib
-        ];
-        installPhase = ''
-          install -Dm755 "$src" "$out/bin/easyanticheat_eos"
-        '';
-      };
+      pkgs.runCommand "easyanticheat-eos" { } ''
+        install -Dm755 ${cfg.serviceBinary} "$out/bin/easyanticheat_eos"
+      '';
 in
 {
   options.workstation.eac = {
@@ -82,8 +74,8 @@ in
       default = null;
       description = ''
         Optional path to a locally captured EasyAntiCheat_EOS_Setup binary.
-        When set, patches it against NixOS systemd and declares the native
-        easyanticheat_eos socket and service (fallback if Epic's self-installer
+        When set, installs it unmodified (run through nix-ld) and declares the
+        native easyanticheat_eos socket and service (fallback if Epic's self-installer
         fails with error 13).
       '';
     };
@@ -244,7 +236,7 @@ in
         ];
       }
 
-      (lib.mkIf (patchedEacService != null) {
+      (lib.mkIf (eacService != null) {
         systemd.sockets.easyanticheat_eos = {
           description = "Easy Anti-Cheat (Epic Online Services) activation socket";
           documentation = [ "https://easy.ac" ];
@@ -259,18 +251,23 @@ in
           startLimitIntervalSec = 10;
           startLimitBurst = 20;
           serviceConfig = {
-            ExecStart = "${patchedEacService}/bin/easyanticheat_eos";
+            ExecStart = "${eacService}/bin/easyanticheat_eos";
             Type = "notify";
             NotifyAccess = "main";
             NonBlocking = "yes";
             TimeoutStartSec = 10;
-            Environment = [ "EAC_MODE_SERVICE=1" ];
+            Environment = [
+              "EAC_MODE_SERVICE=1"
+              # systemd services do not inherit the session's nix-ld variables.
+              "NIX_LD=/run/current-system/sw/share/nix-ld/lib/ld.so"
+              "NIX_LD_LIBRARY_PATH=/run/current-system/sw/share/nix-ld/lib"
+            ];
           };
         };
 
         systemd.tmpfiles.rules =
           [
-            "L+ /usr/local/bin/easyanticheat_eos - - - - ${patchedEacService}/bin/easyanticheat_eos"
+            "L+ /usr/local/bin/easyanticheat_eos - - - - ${eacService}/bin/easyanticheat_eos"
           ]
           ++ map (uid: "f /var/lib/easyanticheat_eos/authorizedusers/${toString uid} 0644 root root -") cfg.authorizedUids;
       })

@@ -1,0 +1,27 @@
+{
+  "kernel": {
+    "hash": "sha256-F0tSYYjsobYz0JxiVoXHLpS7inQElZCSAFJGyK2CUT8=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-7.3.7-2-x86_64.pkg.tar.zst",
+    "version": "7.3.7-2"
+  },
+  "nvidia": {
+    "openSha256": "sha256-pMAfJikevW482raBJdRBfqMwP9tJemA2znTVJRumPCo=",
+    "sha256_64bit": "sha256-fk2KHmkMo9S5vVZQ0ZRQuGTvlw600Kizp038uEOV5TQ=",
+    "version": "620.85.02"
+  },
+  "nvidiaOpen": {
+    "hash": "sha256-K5WPBDH6ugFvrt+4iJLL7zlsbMYRgE/7s3mRcXM63Fs=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-nvidia-open-7.3.7-2-x86_64.pkg.tar.zst",
+    "version": "7.3.7-2"
+  },
+  "signingKey": {
+    "hash": "sha256-qnr47+0KwggYoPxCMiFQckI3arqzJJusQVJN3ztLxI0=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos-eac-signing-key-1-2-any.pkg.tar.zst",
+    "version": "1-2"
+  },
+  "systemdBoot": {
+    "hash": "sha256-VVOov5qZydkkFEFOmRT7A1YIrr8AnDea8NNnJXqt/KY=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/systemd-boot-cachyos-signed-262.2_1-1-x86_64.pkg.tar.zst",
+    "version": "262.2_1-1"
+  }
+}
