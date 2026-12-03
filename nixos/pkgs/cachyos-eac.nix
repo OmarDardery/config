@@ -18,12 +18,12 @@
   kmod,
 }:
 let
-  kernelVersion = "7.3.5";
+  kernelVersion = "7.3.7";
   kernelRelease = "2";
   release = "${kernelVersion}-${kernelRelease}";
   modDirVersion = "${release}-cachyos-eac";
   baseVersion = lib.head (lib.splitString "-rc" kernelVersion);
-  nvidiaVersion = "620.73.04";
+  nvidiaVersion = "620.85.02";
   systemdBootVersion = "262.2_1-1";
   signingKeyVersion = "1-2";
   caFingerprint = "2decb6430e3ad1221a4e6fd32000297f13be51dc76ab76f41f26fe44c5e836ad";
@@ -74,7 +74,7 @@ let
       };
     });
 
-  # Known kernel configuration flags from linux-cachyos-eac 7.3.5-2 (extracted
+  # Known kernel configuration flags from linux-cachyos-eac 7.3.7-2 (extracted
   # via scripts/extract-ikconfig) used by NixOS modules at evaluation time
   # without triggering IFD.
   kernelConfig = {
@@ -135,7 +135,7 @@ in
         pname = "linux-cachyos-eac";
         version = kernelVersion;
         description = "Prebuilt, CachyOS-signed kernel for Easy Anti-Cheat Linux v2";
-        src = fetchPackage "linux-cachyos-eac-${release}-x86_64" "sha256-i5PoJSXsbmdX1rHY+yLGG0cJ+7YjmuqZEX6d+ZIHi/k=";
+        src = fetchPackage "linux-cachyos-eac-${release}-x86_64" "sha256-HaysBwvCtayF9a+DnS55XQ5j3snZNchDGXFCc5f33Vg=";
         extraBuildInputs = [ kmod ];
         installPhase = ''
           runHook preInstall
@@ -183,7 +183,7 @@ in
     pname = "linux-cachyos-eac-nvidia-open";
     version = nvidiaVersion;
     description = "Prebuilt, CachyOS-signed NVIDIA open kernel modules for linux-cachyos-eac";
-    src = fetchPackage "linux-cachyos-eac-nvidia-open-${release}-x86_64" "sha256-HiU8372EjQTFLmm78gefNkCI6oF5v3FtxU/+POnTZb4=";
+    src = fetchPackage "linux-cachyos-eac-nvidia-open-${release}-x86_64" "sha256-HNThw9tamHVjliRUVFL1Tj2ygt66h65daqxw6HcUS5I=";
     installPhase = ''
       runHook preInstall
       mkdir -p "$out/lib/modules"
