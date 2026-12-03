@@ -68,8 +68,8 @@
     fzf = {
       enable = true;
       defaultCommand = "fd --type f --hidden --strip-cwd-prefix --exclude .git";
-      fileWidgetCommand = "fd --type f --hidden --strip-cwd-prefix --exclude .git";
-      changeDirWidgetCommand = "fd --type d --hidden --strip-cwd-prefix --exclude .git";
+      fileWidget.command = "fd --type f --hidden --strip-cwd-prefix --exclude .git";
+      changeDirWidget.command = "fd --type d --hidden --strip-cwd-prefix --exclude .git";
       defaultOptions = [
         "--height=45%"
         "--layout=reverse"

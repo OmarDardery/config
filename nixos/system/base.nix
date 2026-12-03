@@ -36,11 +36,11 @@
     layout = "us";
     variant = "";
   };
-  services.journald.extraConfig = ''
-    SystemMaxUse=1G
-    RuntimeMaxUse=256M
-    MaxRetentionSec=1month
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = "1G";
+    RuntimeMaxUse = "256M";
+    MaxRetentionSec = "1month";
+  };
   # Prevent hung services or containers from stalling shutdown/reboot for 90s.
   systemd.settings.Manager = {
     DefaultTimeoutStopSec = "15s";

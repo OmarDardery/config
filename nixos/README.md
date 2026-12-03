@@ -73,7 +73,7 @@ reported failed unit is the thing to diagnose; removing systemd would break the 
 ## Desktop and apps
 
 Noctalia Greeter now provides graphical login via greetd, using the pinned
-upstream greeter flake (Nixpkgs 26.05 does not yet include the module).
+upstream greeter flake (newer than the module Nixpkgs 26.11 ships).
 The greeter defaults to Umbriel, uses the macOS cursor and unlocks GNOME Keyring
 through greetd PAM. Noctalia can synchronize colors/wallpaper to the greeter;
 only the dedicated appearance-sync helper is authorized without a password.

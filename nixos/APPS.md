@@ -7,16 +7,16 @@ your normal user, without sudo. The apps persist across system rebuilds and
 remain managed independently of the system generation.
 
 Browse available packages at [NixOS Search](https://search.nixos.org/packages).
-Select the 26.05 channel to match the examples. Or search from the terminal:
+Select the 26.11 channel to match the examples. Or search from the terminal:
 
 ```sh
-nix search github:NixOS/nixpkgs/nixos-26.05 audacity
+nix search github:NixOS/nixpkgs/nixos-26.11 audacity
 ```
 
 For example, install Audacity outside your system configuration:
 
 ```sh
-nix profile add github:NixOS/nixpkgs/nixos-26.05#audacity
+nix profile add github:NixOS/nixpkgs/nixos-26.11#audacity
 ```
 
 `nix profile install` is an alias for `add` and works on older Nix releases too.
@@ -62,8 +62,8 @@ Garbage collection only removes store paths no longer referenced by any retained
 profile/system generation or another garbage-collection root. It does not delete
 application preferences from your home directory. Do not manually delete `/nix/store`.
 
-For a one-off command, use `nix run github:NixOS/nixpkgs/nixos-26.05#hello` or
-`nix shell github:NixOS/nixpkgs/nixos-26.05#hello`. These do not add profile entries.
+For a one-off command, use `nix run github:NixOS/nixpkgs/nixos-26.11#hello` or
+`nix shell github:NixOS/nixpkgs/nixos-26.11#hello`. These do not add profile entries.
 For project tools, use that project's `shell.nix` and `nix-shell`.
 
 Profiles install application packages, not NixOS service configuration. Drivers,

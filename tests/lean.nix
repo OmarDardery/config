@@ -15,7 +15,7 @@ assert builtins.all (id: builtins.elem id (map (p: p.appId) os.services.flatpak.
 assert !(builtins.elem "com.epicgames.launcher" (map (p: p.appId) os.services.flatpak.packages));
 assert builtins.elem "heroic" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages);
 assert !(builtins.elem "discord" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages));
-assert !os.services.scx.enable;
+assert !(os.services.scx-loader.enable or false);
 assert os.services.displayManager.noctalia-greeter.enable;
 assert os.services.displayManager.noctalia-greeter.settings.session.default == "umbriel";
 assert os.services.displayManager.noctalia-greeter.settings.user.default == flake.lib.deployment.username;
