@@ -1,8 +1,8 @@
 # Easy Anti-Cheat Linux v2 (Fortnite)
 
 `nixos/system/eac.nix` adds an `eac` NixOS specialisation that boots CachyOS's
-prebuilt, CachyOS-signed `linux-cachyos-eac` kernel (`7.3.7-2`) and matching
-signed NVIDIA open modules (`620.85.02`) through CachyOS-signed `systemd-boot`.
+prebuilt, CachyOS-signed `linux-cachyos-eac` kernel (`7.3.5-2`) and matching
+signed NVIDIA open modules (`620.73.04`) through CachyOS-signed `systemd-boot`.
 
 Your normal boot stays on `linux-cachyos-latest` (with `xpadneo` and unlocked
 kernel defaults). Boot into `NixOS (EAC)` only when playing Fortnite or other

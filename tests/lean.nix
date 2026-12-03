@@ -201,7 +201,7 @@ assert
   && (
     flake.lib.deployment.hardwareProfile != "asus-tuf-a14"
     || (
-      os.hardware.nvidia.package.version == "620.85.02"
+      os.hardware.nvidia.package.version == "620.73.04"
       && eac.hardware.nvidia.package.open.pname == "linux-cachyos-eac-nvidia-open"
       && eac.hardware.nvidia.package.open.version == os.hardware.nvidia.package.version
     )
