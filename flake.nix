@@ -2,6 +2,10 @@
   description = "NixOS desktop and standalone Linux home configuration";
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    # Heroic + Legendary from the last 26.05 revision that loaded the Epic
+    # library; 26.11's Heroic 2.22.4 / Legendary 0.21.1 reports "Cannot get
+    # game info". Pinned by revision so `nix flake update` leaves it alone.
+    nixpkgs-heroic.url = "github:NixOS/nixpkgs/f1e5c356f35d07e7b71a6b5e6c9338e0b029e0c0";
     nix-flatpak.url = "github:gmodena/nix-flatpak";
     # Release branch contains kernels already built and published to the cache.
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
