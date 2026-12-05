@@ -150,6 +150,9 @@ in
           cp -a "$modules" "$out/lib/modules/${modDirVersion}"
           # Generate modules.dep/modules.alias without touching any .ko.zst file.
           depmod -b "$out" "${modDirVersion}"
+          # nixpkgs' module aggregator merges per-module kmodigest certificates
+          # into modules.cer; CachyOS modules carry real signatures instead.
+          : > "$out/lib/modules/${modDirVersion}/modules.cer"
           runHook postInstall
         '';
         passthru = _: {
@@ -202,6 +205,10 @@ in
       runHook preInstall
       mkdir -p "$out/lib/modules"
       cp -a "usr/lib/modules/${modDirVersion}" "$out/lib/modules/${modDirVersion}"
+      # Empty kmodigest certificates for nixpkgs' module aggregator (see kernel).
+      find "$out/lib/modules" -name '*.ko*' -print0 | while IFS= read -r -d "" m; do
+        : > "''${m%%.ko*}.ko.cer"
+      done
       runHook postInstall
     '';
   };
