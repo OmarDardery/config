@@ -7,7 +7,17 @@
   ...
 }:
 let
+  # Legendary 0.21.x `info` (what Heroic runs for every Epic game) raises
+  # KeyError when Epic's catalog entry lacks creationDate, which Heroic shows as
+  # "Cannot get game info". Fall back to no grant date instead of crashing.
+  legendary = pkgs.legendary-gl.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace legendary/cli.py --replace-fail \
+        'game.metadata["creationDate"]' 'game.metadata.get("creationDate")'
+    '';
+  });
   heroic = pkgs.heroic.override {
+    heroic-unwrapped = pkgs.heroic-unwrapped.override { legendary-gl = legendary; };
     extraPkgs =
       p: with p; [
         python3

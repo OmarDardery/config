@@ -80,7 +80,7 @@ On every `nixos-rebuild switch` / `boot` (for `systemd-boot` hosts):
 
 ## Heroic Games Launcher and `easyanticheat_eos`
 
-`system/gaming.nix` installs `pkgs.heroic` (Nixpkgs' native FHS-wrapped Heroic
+`system/gaming.nix` installs `pkgs.heroic` with a one-line Legendary fix for "Cannot get game info" (Nixpkgs' native FHS-wrapped Heroic
 Games Launcher with `umu-launcher`, `python3`, `systemd` and
 `PROTON_ENABLE_WAYLAND=1` since XWayland is disabled on Umbriel). Avoid the
 unofficial Flathub `com.epicgames.launcher` Flatpak, which breaks Proton via
