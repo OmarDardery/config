@@ -1,8 +1,8 @@
 {
   "kernel": {
-    "hash": "sha256-F0tSYYjsobYz0JxiVoXHLpS7inQElZCSAFJGyK2CUT8=",
-    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-7.3.7-2-x86_64.pkg.tar.zst",
-    "version": "7.3.7-2"
+    "hash": "sha256-HwFpVfMGTW0ui8KSYP62ps7hXAXOqGVqk1t1kNNNTMM=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-7.3.7-3-x86_64.pkg.tar.zst",
+    "version": "7.3.7-3"
   },
   "nvidia": {
     "openSha256": "sha256-pMAfJikevW482raBJdRBfqMwP9tJemA2znTVJRumPCo=",
@@ -10,9 +10,9 @@
     "version": "620.85.02"
   },
   "nvidiaOpen": {
-    "hash": "sha256-K5WPBDH6ugFvrt+4iJLL7zlsbMYRgE/7s3mRcXM63Fs=",
-    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-nvidia-open-7.3.7-2-x86_64.pkg.tar.zst",
-    "version": "7.3.7-2"
+    "hash": "sha256-3/l5p9AWC3tlnOW2xQ3ph7cXsAZ+ZGPOTxk/2hcqjfA=",
+    "url": "https://mirror.cachyos.org/repo/x86_64/cachyos/linux-cachyos-eac-nvidia-open-7.3.7-3-x86_64.pkg.tar.zst",
+    "version": "7.3.7-3"
   },
   "signingKey": {
     "hash": "sha256-qnr47+0KwggYoPxCMiFQckI3arqzJJusQVJN3ztLxI0=",
