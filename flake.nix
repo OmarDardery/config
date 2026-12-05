@@ -26,6 +26,11 @@
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "noctalia/nixpkgs";
     };
+    # Official Epic Games Launcher (AppImage), packaged in this repository.
+    epic-games-launcher = {
+      url = "path:./flakes/epic-games-launcher";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -98,6 +103,8 @@
         // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
           nixos-apply = nixosApply;
           eac-update = eacUpdate;
+          inherit (inputs.epic-games-launcher.packages.${system}) epic-games-launcher;
+          epic-games-launcher-update = inputs.epic-games-launcher.packages.${system}.update;
         }
       );
     in

@@ -47,7 +47,7 @@ assert !os.services.xserver.enable && !os.programs.xwayland.enable;
 assert os.programs.luciole.enable;
 assert os.programs.kdeconnect.enable;
 assert builtins.all (name: !(builtins.elem name names)) [
-  "heroic"
+  "epic-games-launcher"
   "freecad"
   "platformio-core"
   "simple-scan"

@@ -232,6 +232,7 @@ in
           "d /usr/lib 0755 root root -"
           "d /usr/lib/systemd 0755 root root -"
           "d /usr/lib/systemd/system 0755 root root -"
+          "d /usr/lib/systemd/system/sockets.target.d 0755 root root -"
           "d /usr/lib/tmpfiles.d 0755 root root -"
           "d /usr/libexec 0755 root root -"
           "d /usr/local/bin 0755 root root -"

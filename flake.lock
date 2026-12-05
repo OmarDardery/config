@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "epic-games-launcher": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./flakes/epic-games-launcher",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flakes/epic-games-launcher",
+        "type": "path"
+      },
+      "parent": []
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -247,6 +263,7 @@
     },
     "root": {
       "inputs": {
+        "epic-games-launcher": "epic-games-launcher",
         "home-manager": "home-manager",
         "luciole": "luciole",
         "nix-cachyos-kernel": "nix-cachyos-kernel",

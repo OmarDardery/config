@@ -82,14 +82,16 @@ On every `nixos-rebuild switch` / `boot` (for `systemd-boot` hosts):
    identity groups to DMA translation at boot. A `[FAIL] IOMMU is bypassed by`
    line names the device and how to fix it.
 
-## Heroic Games Launcher and `easyanticheat_eos`
+## Epic Games Launcher and `easyanticheat_eos`
 
-`system/gaming.nix` installs `pkgs.heroic` with a one-line Legendary fix for "Cannot get game info" (Nixpkgs' native FHS-wrapped Heroic
-Games Launcher with `umu-launcher`, `python3`, `systemd` and
-`PROTON_ENABLE_WAYLAND=1` since XWayland is disabled on Umbriel). Avoid the
-unofficial Flathub `com.epicgames.launcher` Flatpak, which breaks Proton via
-the document portal (`xdg-desktop-portal#1812`) and sandboxes EAC away from
-host systemd/TPM.
+`system/gaming.nix` enables the official Epic Games Launcher, packaged in
+[`flakes/epic-games-launcher`](../flakes/epic-games-launcher) from Epic's AppImage
+and run in Steam's FHS runtime (shared `/tmp`, `python3` for GE-Proton,
+`PROTON_ENABLE_WAYLAND=1` because XWayland is disabled on Umbriel). On the
+laptop, `DXVK_FILTER_DEVICE_NAME`/`VKD3D_FILTER_DEVICE_NAME=NVIDIA` render games
+on the dGPU while the launcher's UI stays on the iGPU. Avoid the unofficial
+Flathub `com.epicgames.launcher` Flatpak, which sandboxes EAC away from host
+systemd/TPM.
 
 `system/eac.nix` adds `systemd` (`libsystemd.so.0`) and `libstdc++.so.6` to
 `programs.nix-ld.libraries` and creates the FHS directories and
@@ -118,14 +120,21 @@ If the first Fortnite launch still fails with
 
 ## Launching Fortnite
 
-In Heroic, open Fortnite's settings and enable **Use GameMode** (performance
-profile, 165 Hz, CPU priority) and **Use Dedicated Graphics Card** (renders on the
-NVIDIA dGPU through PRIME offload instead of the AMD iGPU).
+1. Boot `NixOS (EAC)` (`sudo eac-boot-once`) and check `sudo eac-status`.
+2. Start **Epic Games Launcher**, sign in, install Fortnite. The launcher
+   downloads GE-Proton itself.
+3. On first launch, approve the polkit password prompt: Epic installs the
+   `easyanticheat_eos` service.
+4. In Fortnite, set **Rendering Mode → DirectX 12**; Performance mode has been
+   reported to hang NVIDIA laptop GPUs under Proton.
+5. Optional: start the launcher with `gamemoderun epic-games-launcher` for the
+   performance profile and 165 Hz while it runs.
 
 ## Staying current
 
 CachyOS's mirror keeps only the latest `linux-cachyos-eac` build, so a fixed pin
-stops downloading within days. `config-apply` therefore runs `eac-update` before
+stops downloading within days (Epic likewise serves only its newest launcher
+AppImage, tracked in `flakes/epic-games-launcher/pins.json`). `config-apply` therefore runs `eac-update` before
 every build: it reads `cachyos.db` and rewrites `nixos/pkgs/cachyos-eac.json`
 with the current kernel, signed `nvidia-open` module, signed `systemd-boot`,
 CA, and the exact `nvidia-utils` version that module was built against. The
@@ -133,7 +142,7 @@ same NVIDIA release drives `hardware.nvidia.package` on both the normal and EAC
 kernels, so the kernel/driver pair is always the one CachyOS ships and tests.
 
 - Manual refresh: `nix run .#eac-update` from the repository root.
-- Skip for one apply: `config-apply --no-eac-update`.
+- Skip for one apply: `config-apply --no-pin-update`.
 - If the mirror is unreachable, the committed JSON is used. Commit the updated
   JSON so other checkouts build the same pair.
 

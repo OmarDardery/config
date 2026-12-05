@@ -2,38 +2,16 @@
   config,
   lib,
   pkgs,
+  inputs,
   profile,
   isLaptop,
   ...
 }:
-let
-  # Legendary (Heroic's Epic backend) fixes, until upstream handles them:
-  # - A single app's failing Epic API call (e.g. HTTP 503 on Fortnite's manifest)
-  #   aborts the whole library refresh, so Heroic shows "Cannot get game info"
-  #   for every game. Log a warning and continue instead.
-  # - `info` raises KeyError when Epic's catalog entry lacks creationDate.
-  legendary = pkgs.legendary-gl.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ [ ../pkgs/legendary-tolerate-api-errors.patch ];
-    postPatch = (old.postPatch or "") + ''
-      substituteInPlace legendary/cli.py --replace-fail \
-        'game.metadata["creationDate"]' 'game.metadata.get("creationDate")'
-    '';
-  });
-  heroic = pkgs.heroic.override {
-    heroic-unwrapped = pkgs.heroic-unwrapped.override { legendary-gl = legendary; };
-    extraPkgs =
-      p: with p; [
-        python3
-        systemd
-      ];
-    # XWayland stays disabled on Umbriel, so default Proton/GE-Proton to native Wayland.
-    extraEnv = {
-      PROTON_ENABLE_WAYLAND = "1";
-    };
-  };
-in
 {
-  options.workstation.gaming.enable = lib.mkEnableOption "Steam, Heroic Games Launcher and GameMode";
+  # Official Epic Games Launcher from Epic's AppImage (flakes/epic-games-launcher).
+  imports = [ inputs.epic-games-launcher.nixosModules.default ];
+
+  options.workstation.gaming.enable = lib.mkEnableOption "Steam, the Epic Games Launcher and GameMode";
 
   config = lib.mkIf config.workstation.gaming.enable {
     programs.steam = {
@@ -53,7 +31,19 @@ in
         inhibit_screensaver = 1;
       };
     };
-    environment.systemPackages = [ heroic ];
+    programs.epic-games-launcher = {
+      enable = true;
+      extraEnv = {
+        # XWayland stays disabled on Umbriel, so GE-Proton uses native Wayland.
+        PROTON_ENABLE_WAYLAND = "1";
+      }
+      // lib.optionalAttrs isLaptop {
+        # Render D3D11 (DXVK) and D3D12 (VKD3D-Proton) games on the NVIDIA dGPU,
+        # while the launcher's own WebKit UI stays on the AMD iGPU.
+        DXVK_FILTER_DEVICE_NAME = "NVIDIA";
+        VKD3D_FILTER_DEVICE_NAME = "NVIDIA";
+      };
+    };
     services.flatpak.packages = [ "com.vysp3r.ProtonPlus" ];
     users.users.${profile.username}.extraGroups = [ "gamemode" ];
   };

@@ -8,7 +8,7 @@ hardware=
 build_only=false
 boot_only=false
 update_inputs=false
-eac_update=true
+pin_update=true
 repository_selected=false
 nixflags=(--extra-experimental-features 'nix-command flakes')
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
@@ -21,7 +21,7 @@ Build and apply NixOS with integrated Home Manager. Requires NixOS.
   --host NAME     NixOS configuration (default: profile.nix hostName)
   --hardware NAME generic or asus-tuf-a14 (default: detect the TUF A14)
   --update        Update flake inputs before building (used by up)
-  --no-eac-update Keep nixos/pkgs/cachyos-eac.json instead of tracking CachyOS
+  --no-pin-update Keep the committed CachyOS EAC and Epic Games Launcher pins
   --build-only    Build without switching the running system
   --boot-only     Install a boot generation without switching the running system
   -h, --help      Show help
@@ -44,7 +44,7 @@ while (($#)); do
       esac
       shift 2 ;;
     --update) update_inputs=true; shift ;;
-    --no-eac-update) eac_update=false; shift ;;
+    --no-pin-update|--no-eac-update) pin_update=false; shift ;;
     --build-only) build_only=true; shift ;;
     --boot-only) boot_only=true; shift ;;
     --activate) shift ;; # Compatibility with the previous bootstrap command.
@@ -146,12 +146,18 @@ mv -fT -- "$temporary" "$repo_dir/nixos/local-profile.nix"
 if [[ "$update_inputs" == true ]]; then nix "${nixflags[@]}" flake update --flake "$flake"; fi
 [[ -n "$host" ]] || host=$(nix "${nixflags[@]}" eval --no-write-lock-file --raw "$flake#lib.deployment.hostName")
 [[ "$host" =~ ^[A-Za-z0-9_-]+$ ]] || die 'invalid configured host name'
-# CachyOS publishes only its latest signed EAC kernel; follow it (and its paired
-# NVIDIA driver) instead of a hand-pinned version. Offline: keep the last pins.
-if [[ "$eac_update" == true ]] \
-  && [[ $(nix "${nixflags[@]}" eval --no-write-lock-file "$flake#nixosConfigurations.$host.config.workstation.eac.enable") == true ]]; then
-  (cd -- "$repo_dir" && nix "${nixflags[@]}" run --no-write-lock-file "$flake#eac-update") \
-    || printf 'Warning: could not refresh CachyOS EAC pins; using the committed ones.\n' >&2
+# CachyOS and Epic publish only their latest signed EAC kernel and launcher
+# AppImage; follow them instead of hand-pinned versions. Offline: keep the pins.
+enabled() { [[ $(nix "${nixflags[@]}" eval --no-write-lock-file "$flake#nixosConfigurations.$host.config.$1") == true ]]; }
+if [[ "$pin_update" == true ]]; then
+  if enabled workstation.eac.enable; then
+    (cd -- "$repo_dir" && nix "${nixflags[@]}" run --no-write-lock-file "$flake#eac-update") \
+      || printf 'Warning: could not refresh CachyOS EAC pins; using the committed ones.\n' >&2
+  fi
+  if enabled programs.epic-games-launcher.enable; then
+    (cd -- "$repo_dir/flakes/epic-games-launcher" && nix "${nixflags[@]}" run --no-write-lock-file "$flake#epic-games-launcher-update") \
+      || printf 'Warning: could not refresh the Epic Games Launcher pin; using the committed one.\n' >&2
+  fi
 fi
 target="$flake#nixosConfigurations.$host.config.system.build.toplevel"
 printf 'Building NixOS system %s for %s...\n' "$host" "$username"

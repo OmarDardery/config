@@ -13,7 +13,8 @@ assert builtins.all (id: builtins.elem id (map (p: p.appId) os.services.flatpak.
   "com.discordapp.Discord"
 ];
 assert !(builtins.elem "com.epicgames.launcher" (map (p: p.appId) os.services.flatpak.packages));
-assert builtins.elem "heroic" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages);
+assert os.programs.epic-games-launcher.enable;
+assert builtins.elem "epic-games-launcher" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages);
 assert !(builtins.elem "discord" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages));
 assert !(os.services.scx-loader.enable or false);
 assert os.services.displayManager.noctalia-greeter.enable;
