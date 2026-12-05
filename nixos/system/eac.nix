@@ -120,6 +120,25 @@ in
 
           boot.kernel.sysctl."kernel.kexec_load_disabled" = 1;
 
+          # EAC v2 rejects any non-GPU device whose IOMMU group is in identity
+          # (bypass) mode. The kernel puts PASID-capable devices such as the
+          # Ryzen AI NPU (amdxdna) there by default. Keep the NPU unbound (games
+          # do not use it) and switch every driverless, non-GPU identity group
+          # to DMA translation before the desktop starts.
+          boot.blacklistedKernelModules = [ "amdxdna" ];
+          systemd.services.eac-iommu-translate = {
+            description = "Enable IOMMU DMA translation for identity-mapped devices (EAC v2)";
+            wantedBy = [ "sysinit.target" ];
+            after = [ "systemd-udev-trigger.service" ];
+            before = [ "display-manager.service" ];
+            unitConfig.DefaultDependencies = false;
+            serviceConfig = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+            };
+            script = builtins.readFile ../scripts/eac-iommu-translate.sh;
+          };
+
           # Unsigned out-of-tree modules cannot load under module.sig_enforce=1.
           hardware.xpadneo.enable = lib.mkForce false;
 

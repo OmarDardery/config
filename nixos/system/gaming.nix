@@ -7,10 +7,13 @@
   ...
 }:
 let
-  # Legendary 0.21.x `info` (what Heroic runs for every Epic game) raises
-  # KeyError when Epic's catalog entry lacks creationDate, which Heroic shows as
-  # "Cannot get game info". Fall back to no grant date instead of crashing.
+  # Legendary (Heroic's Epic backend) fixes, until upstream handles them:
+  # - A single app's failing Epic API call (e.g. HTTP 503 on Fortnite's manifest)
+  #   aborts the whole library refresh, so Heroic shows "Cannot get game info"
+  #   for every game. Log a warning and continue instead.
+  # - `info` raises KeyError when Epic's catalog entry lacks creationDate.
   legendary = pkgs.legendary-gl.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ../pkgs/legendary-tolerate-api-errors.patch ];
     postPatch = (old.postPatch or "") + ''
       substituteInPlace legendary/cli.py --replace-fail \
         'game.metadata["creationDate"]' 'game.metadata.get("creationDate")'

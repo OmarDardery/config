@@ -254,6 +254,13 @@ check_iommu() {
 
   for devs in "${others[@]}"; do
     fail "IOMMU is bypassed by $devs"
+    for dev in $devs; do
+      if [[ -e "$SYS_ROOT/bus/pci/devices/$dev/driver" ]]; then
+        hint "$dev uses driver $(basename "$(readlink -f "$SYS_ROOT/bus/pci/devices/$dev/driver")"); blacklist it in the eac specialisation so eac-iommu-translate can switch it to DMA."
+      else
+        hint "$dev has no driver; check: systemctl status eac-iommu-translate"
+      fi
+    done
   done
   if [[ "${#others[@]}" -eq 0 ]]; then
     ok "IOMMU is enabled (DMA translation active)"

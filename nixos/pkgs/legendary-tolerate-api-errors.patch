@@ -1,0 +1,35 @@
+diff --git a/legendary/core.py b/legendary/core.py
+index 6e27a52..50d65b4 100644
+--- a/legendary/core.py
++++ b/legendary/core.py
+@@ -579,16 +579,25 @@ class LegendaryCore:
+             sidecar = None
+             if update_sidecar:
+                 self.log.debug(f'Updating sidecar information for {app_name}...')
+-                manifest_api_response = self.egs.get_game_manifest(namespace, catalog_item_id, app_name)
+-                # sidecar data is a JSON object encoded as a string for some reason
+-                manifest_info = manifest_api_response['elements'][0]
++                try:
++                    manifest_api_response = self.egs.get_game_manifest(namespace, catalog_item_id, app_name)
++                    # sidecar data is a JSON object encoded as a string for some reason
++                    manifest_info = manifest_api_response['elements'][0]
++                except Exception as e:
++                    # One app's failing manifest endpoint (e.g. HTTP 503) must not abort the whole library refresh.
++                    self.log.warning(f'Could not update sidecar for {app_name}: {e!r}')
++                    manifest_info = {}
+                 if 'sidecar' in manifest_info:
+                     sidecar_json = json.loads(manifest_info['sidecar']['config'])
+                     sidecar = Sidecar(config=sidecar_json, rev=manifest_info['sidecar']['rvn'])
+ 
+             self.log.debug(f'Updating achievement information for {app_name}...')
+-            achievements_api_response = self.egs.get_game_achievements(namespace)
+-            achievements = Achievements.from_egs_json(achievements_api_response)
++            try:
++                achievements_api_response = self.egs.get_game_achievements(namespace)
++                achievements = Achievements.from_egs_json(achievements_api_response)
++            except Exception as e:
++                self.log.warning(f'Could not update achievements for {app_name}: {e!r}')
++                achievements = None
+ 
+             game = Game(app_name=app_name, app_title=eg_meta['title'], metadata=eg_meta, asset_infos=assets[app_name],
+                         sidecar=sidecar, achievements=achievements)

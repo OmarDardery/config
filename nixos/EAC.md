@@ -76,7 +76,11 @@ On every `nixos-rebuild switch` / `boot` (for `systemd-boot` hosts):
    ```
 
    Every check should report `[ OK ]` (an `[WARN]` about the AMD iGPU bypassing
-   IOMMU in identity mode is normal kernel behavior).
+   IOMMU in identity mode is normal kernel behavior). Other identity-mapped
+   devices fail EAC, so the `eac` boot keeps the Ryzen AI NPU driver
+   (`amdxdna`) unloaded and `eac-iommu-translate.service` switches driverless
+   identity groups to DMA translation at boot. A `[FAIL] IOMMU is bypassed by`
+   line names the device and how to fix it.
 
 ## Heroic Games Launcher and `easyanticheat_eos`
 
