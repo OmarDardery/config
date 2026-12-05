@@ -2,19 +2,12 @@
   config,
   lib,
   pkgs,
-  inputs,
   profile,
   isLaptop,
   ...
 }:
 let
-  # See the nixpkgs-heroic input in flake.nix: keep the last Heroic/Legendary
-  # pair that loaded the Epic library. Drop this once 26.11's Heroic works.
-  heroicPkgs = import inputs.nixpkgs-heroic {
-    inherit (pkgs.stdenv.hostPlatform) system;
-    config = import ../package-policy.nix;
-  };
-  heroic = heroicPkgs.heroic.override {
+  heroic = pkgs.heroic.override {
     extraPkgs =
       p: with p; [
         python3
