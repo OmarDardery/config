@@ -67,7 +67,7 @@ softness = 28
 "Mod+Down" = "workspace-next"
 "Mod+T" = { action = "spawn kitty", repeat = false }
 "Mod+I" = { action = "spawn codium", repeat = false }
-"Mod+B" = { action = "spawn zen", repeat = false }
+"Mod+B" = { action = "spawn brave-origin", repeat = false }
 "Mod+E" = { action = "spawn thunar", repeat = false }
 "Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
 "Mod+A" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }

@@ -28,7 +28,6 @@ in
       default = [
         "com.github.xournalpp.xournalpp"
         "org.libreoffice.LibreOffice"
-        "app.zen_browser.zen"
         "org.gnome.Papers"
         "org.gnome.FileRoller"
         "org.keepassxc.KeePassXC"

@@ -6,7 +6,6 @@
     enable = true;
     packages = [
       "com.discordapp.Discord"
-      "app.zen_browser.zen"
     ];
     remotes = [
       {

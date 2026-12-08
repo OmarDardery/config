@@ -12,7 +12,7 @@ in
     enable = true;
     defaultApplications =
       assign "dev.noctalia.luciole.desktop" [ "inode/directory" ]
-      // assign "app.zen_browser.zen.desktop" [
+      // assign "brave-origin.desktop" [
         "text/html"
         "application/xhtml+xml"
         "x-scheme-handler/http"
