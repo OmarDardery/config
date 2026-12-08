@@ -7,7 +7,7 @@ or Arabic input. Power actions are available from the session menu.
 Open `Mod+O` and type to launch applications directly from the overview.
 
 The desktop follows macOS conventions: a translucent menu bar at the top (⌘
-menu/Spotlight, workspace dots and the focused app—or `Desktop` on an empty
+menu/Spotlight and the focused app—or `Desktop` on an empty
 workspace—on the left; a taskbar in the middle with Luciole, Brave Origin, Discord,
 Xournal++, Zed, Kitty, Writer and Steam pinned, followed by other running apps;
 then Now Playing while media plays, privacy dots, tray, keyboard layout,

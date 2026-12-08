@@ -63,12 +63,11 @@ in
     hover_highlight = true;
     capsule = false;
 
-    # Menu, workspaces and focused app | pinned and running apps | Now
+    # Menu and focused app | pinned and running apps | Now
     # Playing (only while media plays), transient indicators, persistent
     # status, Control Center and the clock at the far right.
     start = [
       "launcher"
-      "workspaces"
       "active_window"
     ];
     center = [ "taskbar" ];
@@ -380,12 +379,6 @@ in
   };
   widget = {
     launcher.glyph = "command";
-    # Minimal workspace dots; the focused workspace stretches into a pill.
-    workspaces = {
-      style = "minimal";
-      show_labels = false;
-      hide_when_empty = false;
-    };
     # Replaces the dock. Grouped by task: files | web, chat | notes |
     # development | office | games; other running apps follow.
     taskbar = {
