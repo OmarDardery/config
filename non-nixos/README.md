@@ -9,9 +9,14 @@ nix --extra-experimental-features 'nix-command flakes' run github:OmarDardery/co
 Home Manager manages user dotfiles, the Bibata cursor and user Flatpaks.
 Shared Zsh completion, navigation and helpers are installed at
 `~/.config/zsh/common.zsh` and sourced by the managed `.zshrc`. The
-application list is in `home/flatpak.nix`: Zen, Xournal++, LibreOffice, Steam,
+application list is in `home/flatpak.nix`: Xournal++, LibreOffice, Steam,
 ProtonPlus, OrcaSlicer, Discord, Papers, File Roller and KeePassXC
 (availability varies by architecture).
+
+The browser is Brave Origin, which is not on Flathub. Install the `brave-origin`
+package from Brave's official repository (apt, dnf, zypper or AUR
+`brave-origin-bin`) by following https://brave.com/origin/linux/. Mod+B runs
+`brave-origin`.
 Flatpaks install under the current user; no sudo is used during activation.
 The distro supplies Neovim, VSCodium, Zsh, Starship, Kitty, Thunar, the compositor,
 Flatpak and drivers. Home Manager manages their dotfiles without installing the

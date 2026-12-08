@@ -4,9 +4,8 @@
     (import ../../../non-nixos/packages.nix { inherit pkgs; }).desktop
     ++ (with pkgs; [
       inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-      # Zen comes from Flathub (system/flatpak.nix): its GitHub release had no
-      # binary cache and crawled during `up`. Keep `zen` as the launch command.
-      (writeShellScriptBin "zen" ''exec flatpak run app.zen_browser.zen "$@"'')
+      # nixpkgs build (MPL-2.0), served from cache.nixos.org; launch: brave-origin.
+      brave-origin
       imagemagick
       ffmpegthumbnailer
       satty
@@ -30,7 +29,7 @@
     ]);
 
   environment.sessionVariables = {
-    BROWSER = "zen";
+    BROWSER = "brave-origin";
     TERMINAL = "kitty";
     # GTK3 preserves output selection for Impress presentations over HDMI.
     SAL_USE_VCLPLUGIN = "gtk3";

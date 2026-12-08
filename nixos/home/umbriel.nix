@@ -227,7 +227,7 @@ in
         "Mod+Shift+Escape" = once "cheatsheet-open";
         "Mod+T" = spawn "kitty";
         "Mod+Shift+F23" = spawn "kitty";
-        "Mod+B" = spawn "zen";
+        "Mod+B" = spawn "brave-origin";
         "Mod+E" = spawn "luciole";
         "Mod+I" = spawn "zeditor";
         "Mod+Shift+X" = spawn "xournalpp";
@@ -432,7 +432,7 @@ in
           default_focused = true;
         }
         {
-          match.app_id = "^(zen|app\\.zen_browser\\.zen)";
+          match.app_id = "^(brave-origin|com\\.brave\\.Origin)";
           shadow = false;
         }
         # Retain Umbriel's shell and share-picker placement rules.

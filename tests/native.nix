@@ -21,5 +21,6 @@ assert !(builtins.elem pkgs.starship h.home.packages);
 assert !(builtins.elem pkgs.kitty h.home.packages);
 assert !(builtins.elem pkgs.gitMinimal h.home.packages);
 assert !h.programs.neovim.enable && !h.programs.vscodium.enable;
-assert builtins.all (id: builtins.elem id ids) [ "app.zen_browser.zen" "org.libreoffice.LibreOffice" "com.github.xournalpp.xournalpp" ];
+assert builtins.all (id: builtins.elem id ids) [ "org.libreoffice.LibreOffice" "com.github.xournalpp.xournalpp" ];
+assert !(builtins.elem "app.zen_browser.zen" ids);
 { activation = h.home.activationPackage.drvPath; }

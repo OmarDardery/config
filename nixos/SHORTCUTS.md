@@ -8,7 +8,7 @@ Open `Mod+O` and type to launch applications directly from the overview.
 
 The desktop follows macOS conventions: a translucent menu bar at the top (⌘
 menu/Spotlight, workspace dots and the focused app—or `Desktop` on an empty
-workspace—on the left; a taskbar in the middle with Luciole, Zen, Discord,
+workspace—on the left; a taskbar in the middle with Luciole, Brave Origin, Discord,
 Xournal++, Zed, Kitty, Writer and Steam pinned, followed by other running apps;
 then Now Playing while media plays, privacy dots, tray, keyboard layout,
 volume, Bluetooth, Wi-Fi, battery, notifications, Control Center and the clock
@@ -28,7 +28,7 @@ Two-finger click opens context menus.
 
 | Shortcut | Action |
 | --- | --- |
-| Mod+T / Mod+B / Mod+E | Kitty / Zen / Luciole |
+| Mod+T / Mod+B / Mod+E | Kitty / Brave Origin / Luciole |
 | Mod+grave / Mod+Ctrl+Return | Terminal / calculator scratchpad |
 | Mod+Ctrl+P / Mod+Ctrl+Shift+P | Start / end presentation mode |
 | Mod+I / Mod+Ctrl+E | Zed / edit the Nix configuration tree |

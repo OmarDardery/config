@@ -43,8 +43,9 @@ assert !(os.systemd.services ? tailscaled);
 assert !(os.networking.firewall.interfaces ? tailscale0);
 assert map (p: p.appId) os.services.flatpak.packages == [
   "com.discordapp.Discord"
-  "app.zen_browser.zen"
 ];
+assert builtins.elem "brave-origin" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages);
+assert os.environment.sessionVariables.BROWSER == "brave-origin";
 assert !os.services.desktopManager.plasma6.enable;
 assert !os.services.xserver.enable && !os.programs.xwayland.enable;
 assert os.programs.luciole.enable;

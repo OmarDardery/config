@@ -391,7 +391,7 @@ in
     taskbar = {
       pinned = [
         "dev.noctalia.luciole"
-        "app.zen_browser.zen"
+        "brave-origin"
         "com.discordapp.Discord"
         "com.github.xournalpp.xournalpp"
         "dev.zed.Zed"

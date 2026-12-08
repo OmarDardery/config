@@ -11,8 +11,8 @@ assert os.services.flatpak.enable;
 assert !os.services.flatpak.uninstallUnmanaged;
 assert builtins.all (id: builtins.elem id (map (p: p.appId) os.services.flatpak.packages)) [
   "com.discordapp.Discord"
-  "app.zen_browser.zen"
 ];
+assert !(builtins.elem "app.zen_browser.zen" (map (p: p.appId) os.services.flatpak.packages));
 assert !(builtins.elem "com.epicgames.launcher" (map (p: p.appId) os.services.flatpak.packages));
 assert os.programs.epic-games-launcher.enable;
 assert builtins.elem "epic-games-launcher" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages);
