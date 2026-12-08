@@ -101,6 +101,8 @@ assert builtins.all (
   p: flake.inputs.nixpkgs.lib.getName p != "logisim-evolution"
 ) os.environment.systemPackages;
 assert home.home.shellAliases.up == "config-apply --update";
+assert home.home.shellAliases.build == "config-apply";
+assert !(home.home.shellAliases ? rebuild) && !(home.home.shellAliases ? nbuild);
 assert !(home.home.shellAliases ? update);
 assert !(flake.packages.x86_64-linux ? update);
 assert !(flake.apps.x86_64-linux ? update);

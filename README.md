@@ -25,7 +25,7 @@ Configured files are backed up before Home Manager takes ownership.
 
 | Command | Action |
 | --- | --- |
-| `config-apply` / `rebuild` | Apply the local checkout |
+| `build` / `config-apply` | Apply the local checkout with the locked versions |
 | `up` | Update the active flake's lockfile, then apply |
 | `config-apply --build-only` | Build without activating or installing host prerequisites |
 | `config-apply --boot-only` (NixOS) | Install next boot generation without activating it yet |

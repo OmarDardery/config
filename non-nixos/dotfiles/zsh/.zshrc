@@ -26,8 +26,8 @@ else
 fi
 unset _zcompdump
 
+alias build=config-apply
 alias up='config-apply --update'
-alias rebuild=config-apply
 # Share completion, navigation and aliases with NixOS.
 [[ ! -r ${XDG_CONFIG_HOME:-$HOME/.config}/zsh/common.zsh ]] ||
   source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/common.zsh"

@@ -53,7 +53,7 @@ in
     margin_edge = 0;
     margin_ends = 0;
     padding = 14;
-    widget_spacing = 6;
+    widget_spacing = 8;
     radius = 0;
     concave_edge_corners = false;
     background_opacity = 0.58;
