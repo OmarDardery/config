@@ -4,7 +4,9 @@
     (import ../../../non-nixos/packages.nix { inherit pkgs; }).desktop
     ++ (with pkgs; [
       inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-      (callPackage ../../../non-nixos/pkgs/zen-browser.nix { zenInput = inputs.zen-browser; })
+      # Zen comes from Flathub (system/flatpak.nix): its GitHub release had no
+      # binary cache and crawled during `up`. Keep `zen` as the launch command.
+      (writeShellScriptBin "zen" ''exec flatpak run app.zen_browser.zen "$@"'')
       imagemagick
       ffmpegthumbnailer
       satty

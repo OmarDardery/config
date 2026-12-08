@@ -159,19 +159,41 @@ if [[ "$pin_update" == true ]]; then
       || printf 'Warning: could not refresh the Epic Games Launcher pin; using the committed one.\n' >&2
   fi
 fi
+# A broken binary cache (HTTP 5xx) makes Nix retry every lookup with long
+# backoffs. Probe the configured caches once and skip unhealthy ones this run;
+# paths they would have supplied are built locally instead.
+cache_flags=()
+healthy=()
+dropped=false
+read -ra caches <<<"$(nix "${nixflags[@]}" config show substituters 2>/dev/null || true)"
+for cache in "${caches[@]}"; do
+  # A missing narinfo answers 404 on a healthy cache.
+  status=$(curl -sS -o /dev/null -w '%{http_code}' --connect-timeout 5 --max-time 8 \
+    "${cache%/}/00000000000000000000000000000000.narinfo" 2>/dev/null || true)
+  if [[ "$status" == 200 || "$status" == 404 ]]; then
+    healthy+=("$cache")
+  else
+    printf 'Warning: skipping binary cache %s (HTTP %s); its paths will build locally.\n' "$cache" "${status:-000}" >&2
+    dropped=true
+  fi
+done
+# If nothing answers (offline), keep the configured list untouched.
+if [[ "$dropped" == true && ${#healthy[@]} -gt 0 ]]; then
+  cache_flags=(--option substituters "${healthy[*]}")
+fi
 target="$flake#nixosConfigurations.$host.config.system.build.toplevel"
 printf 'Building NixOS system %s for %s...\n' "$host" "$username"
 if [[ "$build_only" == true ]]; then
-  nix "${nixflags[@]}" build --no-write-lock-file --no-link "$target"
+  nix "${nixflags[@]}" build "${cache_flags[@]}" --no-write-lock-file --no-link "$target"
   printf 'Build succeeded. Nothing activated.\n'
 else
   command -v sudo >/dev/null || die 'sudo is required to activate NixOS'
   # nixos-rebuild builds before switching; no separate pre-build is needed.
   if [[ "$boot_only" == true ]]; then
-    sudo nixos-rebuild boot --flake "$flake#$host" --option experimental-features 'nix-command flakes' --no-write-lock-file
+    sudo nixos-rebuild boot --flake "$flake#$host" --option experimental-features 'nix-command flakes' "${cache_flags[@]}" --no-write-lock-file
     printf '%s\n' 'Boot generation installed; reboot when ready. Current session remains untouched.'
   else
-    sudo nixos-rebuild switch --flake "$flake#$host" --option experimental-features 'nix-command flakes' --no-write-lock-file
+    sudo nixos-rebuild switch --flake "$flake#$host" --option experimental-features 'nix-command flakes' "${cache_flags[@]}" --no-write-lock-file
   fi
 fi
 printf 'Checkout: %s\n' "$repo_dir"

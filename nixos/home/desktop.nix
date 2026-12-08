@@ -8,10 +8,12 @@
   # package from the system's stable Nixpkgs.
   home.packages = [
     inputs.noctalia.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.winboat
-    # Claude Code CLI (`claude`); the package disables its self-updater, so
-    # updates arrive with `up`.
-    pkgs.claude-code
   ];
+  # Claude Code (`claude`) comes from Anthropic's native installer, which
+  # self-updates in the background. It is unfree, so Nix caches never hold it
+  # and every version bump blocked `up` on a slow origin download. nix-ld
+  # (system/base.nix) supplies its loader; ~/.local/bin is on PATH via
+  # shell.nix. Install: see nixos/APPS.md.
 
   services.mpris-proxy.enable = true;
   services.kdeconnect = {

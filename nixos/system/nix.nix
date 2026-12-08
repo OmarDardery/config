@@ -33,6 +33,10 @@ in
       ];
       warn-dirty = false;
       connect-timeout = 5;
+      # Give up on a failing cache after one retry (default 5, with backoffs
+      # up to a minute each) and on transfers that stop sending data.
+      download-attempts = 2;
+      stalled-download-timeout = 60;
       fallback = true;
 
       # Independent Noctalia input pins preserve binary-cache compatibility.
