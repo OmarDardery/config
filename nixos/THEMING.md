@@ -5,7 +5,7 @@ layout, blur, borders and animation settings. Home Manager writes their base
 configs; Noctalia writes runtime state and rendered palette files itself.
 
 The desktop is styled after macOS. `home/noctalia-settings.nix` sets the
-edge-to-edge translucent top menu bar (with workspace dots, a `"Desktop"`
+edge-to-edge translucent top menu bar (with a `"Desktop"`
 anchor on empty workspaces, a centred taskbar of pinned and running apps and
 compact `US`/`AR` layout labels), the Spotlight-style launcher (including app actions),
 automatic sunset-to-sunrise Night Shift, clipboard auto-paste, and the icon app
