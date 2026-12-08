@@ -59,9 +59,8 @@ shells retain aliases from the previous generation. The aliases use checkout-bou
 
 | Command | Action |
 | --- | --- |
-| `up` | Update local flake inputs, then rebuild |
-| `rebuild`, `config-apply` | Apply local settings without updating inputs |
-| `nbuild` | Build without activating |
+| `build`, `config-apply` | Apply local settings with the locked versions (never touches `flake.lock`) |
+| `up` | Update flake inputs (`flake.lock`), then apply |
 | `config-apply --boot-only` | Install a boot generation safely without switching the current session |
 | `config-doctor` | Report read-only post-boot hardware and service status |
 | `cnf`, `cconf` | Edit or enter the checkout |
