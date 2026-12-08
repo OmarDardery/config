@@ -22,6 +22,18 @@ nix profile add github:NixOS/nixpkgs/nixos-26.11#audacity
 `nix profile install` is an alias for `add` and works on older Nix releases too.
 The branch reference tracks stable package updates; a fixed commit stays pinned.
 
+## Claude Code
+
+Claude Code is not in the system config: it is unfree, so no Nix cache holds it,
+and each new version stalled `up` on a slow download. Install it once with
+Anthropic's native installer; it updates itself in the background and lands in
+`~/.local/bin` (already on PATH). nix-ld lets the binary run on NixOS.
+
+```sh
+curl -fsSL https://claude.ai/install.sh | bash
+claude doctor
+```
+
 ## Browse, update and remove installed apps
 
 ```sh

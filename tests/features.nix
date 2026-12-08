@@ -41,7 +41,10 @@ assert !(os.services.restic.backups ? home);
 assert !(os.systemd.services ? restic-home-password);
 assert !(os.systemd.services ? tailscaled);
 assert !(os.networking.firewall.interfaces ? tailscale0);
-assert map (p: p.appId) os.services.flatpak.packages == [ "com.discordapp.Discord" ];
+assert map (p: p.appId) os.services.flatpak.packages == [
+  "com.discordapp.Discord"
+  "app.zen_browser.zen"
+];
 assert !os.services.desktopManager.plasma6.enable;
 assert !os.services.xserver.enable && !os.programs.xwayland.enable;
 assert os.programs.luciole.enable;

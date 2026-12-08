@@ -6,10 +6,6 @@
     # Release branch contains kernels already built and published to the cache.
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
-    zen-browser = {
-      url = "github:youwen5/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Keep the cache branch and independent nixpkgs pin to match cached builds.
     # Cache settings live in system/nix.nix.
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
@@ -64,6 +60,7 @@
               pkgs.coreutils
               pkgs.util-linux
               pkgs.jq
+              pkgs.curl
             ];
             text = builtins.readFile ./scripts/apply.sh;
           };

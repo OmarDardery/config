@@ -432,7 +432,7 @@ in
           default_focused = true;
         }
         {
-          match.app_id = "^zen";
+          match.app_id = "^(zen|app\\.zen_browser\\.zen)";
           shadow = false;
         }
         # Retain Umbriel's shell and share-picker placement rules.

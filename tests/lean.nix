@@ -11,6 +11,7 @@ assert os.services.flatpak.enable;
 assert !os.services.flatpak.uninstallUnmanaged;
 assert builtins.all (id: builtins.elem id (map (p: p.appId) os.services.flatpak.packages)) [
   "com.discordapp.Discord"
+  "app.zen_browser.zen"
 ];
 assert !(builtins.elem "com.epicgames.launcher" (map (p: p.appId) os.services.flatpak.packages));
 assert os.programs.epic-games-launcher.enable;
@@ -66,7 +67,7 @@ assert home.programs.umbriel.settings.keybinds."Shift+Print".action == "spawn sc
 assert home.programs.umbriel.settings.appearance.title_bar.mode == "on";
 assert home.programs.umbriel.settings.appearance.title_bar.button_position == "right";
 assert home.services.kdeconnect.indicator;
-assert builtins.elem "claude-code" (map flake.inputs.nixpkgs.lib.getName home.home.packages);
+assert !builtins.elem "claude-code" (map flake.inputs.nixpkgs.lib.getName home.home.packages);
 assert home.programs.noctalia.settings.desktop_widgets.enabled;
 assert home.programs.noctalia.settings.shell.launcher.app_grid;
 assert builtins.length home.programs.umbriel.settings.include.optional.files == 2;
