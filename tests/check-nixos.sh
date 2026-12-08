@@ -4,7 +4,7 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
-cp -R nixos non-nixos scripts flake.nix flake.lock "$work/"
+cp -R nixos non-nixos scripts flakes flake.nix flake.lock "$work/"
 rm -f "$work/nixos/hardware-configuration.nix" "$work/nixos/local-profile.nix" "$work/nixos/local-system.json" "$work/non-nixos/local-profile.json"
 cp .github/ci-hardware.nix "$work/nixos/hardware-configuration.nix"
 flake="path:$work"

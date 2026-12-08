@@ -1,13 +1,13 @@
 # Desktop appearance
 
-Noctalia owns the wallpaper palette, bar, dock and shell surfaces. Umbriel owns
+Noctalia owns the wallpaper palette, bar and shell surfaces. Umbriel owns
 layout, blur, borders and animation settings. Home Manager writes their base
 configs; Noctalia writes runtime state and rendered palette files itself.
 
 The desktop is styled after macOS. `home/noctalia-settings.nix` sets the
-edge-to-edge translucent top menu bar (with a `"Desktop"` anchor on empty
-workspaces and compact `US`/`AR` layout labels), the floating magnifying dock
-with subtle icon shadows, the Spotlight-style launcher (including app actions),
+edge-to-edge translucent top menu bar (with workspace dots, a `"Desktop"`
+anchor on empty workspaces, a centred taskbar of pinned and running apps and
+compact `US`/`AR` layout labels), the Spotlight-style launcher (including app actions),
 automatic sunset-to-sunrise Night Shift, clipboard auto-paste, and the icon app
 switcher. `home/umbriel.nix` sets niri-like horizontal scrolling by default,
 centered, translucent title bars with red/yellow/green buttons on the right
@@ -21,8 +21,9 @@ configures Luciole as a translucent Finder-style file manager in Column
 Inter and JetBrainsMono, paired with `WhiteSur-dark` icons and the `macOS`
 cursor across both desktop and login screen.
 
-The dock uses smart auto-hide: it shows on an empty desktop, hides while windows
-are open (they keep the full height) and reveals at the bottom edge. The login
+There is no dock (`dock.enabled = false`); the bar's taskbar replaces it, so
+windows always keep the full height. Volume and brightness popups appear at the
+bottom centre, clear of notifications in the top-right corner. The login
 screen (`system/greeter.nix`) and lock screen follow macOS: a large clock at the
 top, heavily frosted wallpaper, a slim password field, no logo or scheme picker,
 and Do Not Disturb while locked. The lock screen layout targets the laptop

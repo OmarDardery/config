@@ -475,7 +475,7 @@ in
       ];
       layer_rule = [
         {
-          match.namespace = "^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd|window-switcher|desktop-widget-[^\"]*)$";
+          match.namespace = "^noctalia-(bar-[^\"]+|notification|panel|attached-panel|osd|window-switcher|desktop-widget-[^\"]*)$";
           blur = true;
           blur_ignore_alpha = 0.1;
           blur_popups = true;
