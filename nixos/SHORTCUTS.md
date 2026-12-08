@@ -7,16 +7,15 @@ or Arabic input. Power actions are available from the session menu.
 Open `Mod+O` and type to launch applications directly from the overview.
 
 The desktop follows macOS conventions: a translucent menu bar at the top (⌘
-menu/Spotlight and the focused app—or `Desktop` on an empty workspace—on the
-left, Now Playing in the middle while media plays, then privacy dots, tray,
-keyboard layout, volume, Bluetooth, Wi-Fi, battery, notifications, Control
-Center and the clock on the right), a magnifying dock at the bottom (Launchpad,
-then Luciole, Zen, Discord, Zed, Kitty, Writer and Steam, followed by other
-running apps) with running-app dots (it hides while windows are open; move the
-pointer to the bottom edge to reveal it), and translucent title bars with
-minimize/maximize/close buttons on the right (close-only on modal dialogs).
-Click a focused app in the dock to minimize it. Super+Space and the dock's grid
-button open the same app grid (type to search apps, actions, or calculations).
+menu/Spotlight, workspace dots and the focused app—or `Desktop` on an empty
+workspace—on the left; a taskbar in the middle with Luciole, Zen, Discord,
+Xournal++, Zed, Kitty, Writer and Steam pinned, followed by other running apps;
+then Now Playing while media plays, privacy dots, tray, keyboard layout,
+volume, Bluetooth, Wi-Fi, battery, notifications, Control Center and the clock
+on the right), and translucent title bars with minimize/maximize/close buttons
+on the right (close-only on modal dialogs). There is no dock. Super+Space and
+the ⌘ button open the same app grid (type to search apps, actions, or
+calculations).
 Clicking the Wi-Fi, Bluetooth or volume icon opens Control Center; clicking the
 clock opens notifications. KDE Connect sits in the menu-bar tray. Luciole opens
 in Column (Miller) view with Quick Look (`Space`) and `Ctrl+1`/`2`/`3` for

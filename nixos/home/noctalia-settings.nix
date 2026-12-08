@@ -49,11 +49,11 @@ in
     auto_hide = false;
     smart_auto_hide = false;
 
-    thickness = 30;
+    thickness = 32;
     margin_edge = 0;
     margin_ends = 0;
     padding = 14;
-    widget_spacing = 8;
+    widget_spacing = 6;
     radius = 0;
     concave_edge_corners = false;
     background_opacity = 0.58;
@@ -63,15 +63,17 @@ in
     hover_highlight = true;
     capsule = false;
 
-    # macOS order: menu and focused app | Now Playing (only while media
-    # plays) | transient indicators, then persistent status, Control Center
-    # and the clock at the far right.
+    # Menu, workspaces and focused app | pinned and running apps | Now
+    # Playing (only while media plays), transient indicators, persistent
+    # status, Control Center and the clock at the far right.
     start = [
       "launcher"
+      "workspaces"
       "active_window"
     ];
-    center = [ "media" ];
+    center = [ "taskbar" ];
     end = [
+      "media"
       "privacy"
       "tray"
       "keyboard_layout"
@@ -183,53 +185,9 @@ in
         );
       };
     };
-  # Floating, magnifying dock with running-app dots and a Launchpad button.
-  dock = {
-    enabled = true;
-    position = "bottom";
-    icon_size = 48;
-    magnification = true;
-    magnification_scale = 1.6;
-    item_spacing = 6;
-    main_axis_padding = 12;
-    # Room for magnified icons.
-    cross_axis_padding = 8;
-    margin_edge = 10;
-    radius = 22;
-    background_opacity = 0.54;
-    compositor_blur = true;
-    border = "outline_variant";
-    border_width = 1.0;
-    shadow = true;
-    icon_shadow = true;
-    show_running = true;
-    show_dots = true;
-    show_instance_count = false;
-    active_scale = 1.0;
-    inactive_scale = 1.0;
-    active_opacity = 1.0;
-    inactive_opacity = 1.0;
-    # Visible on an empty desktop, hidden while windows are open; reveal at
-    # the bottom edge. Windows keep the full height on the 14" panel.
-    auto_hide = false;
-    smart_auto_hide = true;
-    auto_hide_reveal_delay_ms = 150;
-    reserve_space = false;
-    # Launchpad first, as on macOS.
-    launcher_position = "start";
-    launcher_icon = "grid-dots";
-    # Grouped by task: files | web, chat | notes | development | office | games.
-    pinned = [
-      "dev.noctalia.luciole"
-      "zen"
-      "com.discordapp.Discord"
-      "com.github.xournalpp.xournalpp"
-      "dev.zed.Zed"
-      "kitty"
-      "libreoffice-writer"
-      "steam"
-    ];
-  };
+  # No dock: the bar's taskbar holds pinned and running apps. Disabled
+  # explicitly so the upstream default cannot bring it back.
+  dock.enabled = false;
   # Automatic sunset-to-sunrise Night Shift following [location].
   nightlight = {
     enabled = true;
@@ -238,13 +196,13 @@ in
   };
   notification = {
     follow_focused_output = true;
-    max_visible = 2;
+    max_visible = 3;
     position = "top_right";
     layer = "top";
     newest_on_edge = true;
     keep_dismissed_in_history = false;
     history_retention_hours = 72;
-    background_opacity = 0.92;
+    background_opacity = 0.82;
     offset_x = 12;
     offset_y = 12;
     filter.discord = {
@@ -254,10 +212,11 @@ in
       allow_permanent = false;
     };
   };
+  # Bottom-centre HUD, clear of notifications in the top-right corner.
   osd = {
-    position = "top_right";
+    position = "bottom_center";
     hide_delay_ms = 1000;
-    background_opacity = 0.78;
+    background_opacity = 0.82;
   };
   # macOS-style lock screen: frosted wallpaper, large clock at the top and a
   # slim password field low on the laptop panel. Other monitors keep the
@@ -389,8 +348,8 @@ in
       control_center_position = "top_right";
       floating_offset = 12;
     };
-    # One launcher for Spotlight (Super+Space, type to search) and Launchpad
-    # (dock grid button): an app grid with search on top.
+    # One launcher for Spotlight and Launchpad (Super+Space or the bar's
+    # launcher button): an app grid with search on top.
     launcher = {
       layout = "full";
       app_grid = true;
@@ -421,6 +380,34 @@ in
   };
   widget = {
     launcher.glyph = "command";
+    # Minimal workspace dots; the focused workspace stretches into a pill.
+    workspaces = {
+      style = "minimal";
+      show_labels = false;
+      hide_when_empty = false;
+    };
+    # Replaces the dock. Grouped by task: files | web, chat | notes |
+    # development | office | games; other running apps follow.
+    taskbar = {
+      pinned = [
+        "dev.noctalia.luciole"
+        "zen"
+        "com.discordapp.Discord"
+        "com.github.xournalpp.xournalpp"
+        "dev.zed.Zed"
+        "kitty"
+        "libreoffice-writer"
+        "steam"
+      ];
+      show_running = true;
+      pinned_opacity = 0.6;
+      item_spacing = 6;
+      icon_scale = 0.9;
+      show_active_indicator = true;
+      active_indicator_color = "primary";
+      show_window_title = false;
+      focused_output_only = true;
+    };
     active_window = {
       display = "text_only";
       max_length = 260;
