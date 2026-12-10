@@ -23,7 +23,6 @@
   home.username = profile.username;
   home.homeDirectory = profile.homeDirectory;
   home.stateVersion = profile.homeStateVersion;
-  programs.home-manager.enable = false;
   programs.man.enable = false;
   manual.manpages.enable = false;
   xdg.mime.enable = false;

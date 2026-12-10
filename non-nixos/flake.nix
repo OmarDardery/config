@@ -22,7 +22,9 @@
             inherit system;
             config.allowUnfree = true;
           };
-          extraSpecialArgs.profile = profile // { inherit system; };
+          extraSpecialArgs.profile = profile // {
+            inherit system;
+          };
           modules = [ ./home ];
         };
       home = mkHome profile.system;

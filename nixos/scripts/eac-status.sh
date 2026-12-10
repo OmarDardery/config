@@ -335,7 +335,7 @@ summary() {
   elif [[ "$failed" -gt 1 ]]; then
     printf '%d checks failed.\n' "$failed"
   elif [[ "${1:-}" == "boot-files" ]]; then
-    printf 'Boot files are ready. Run sudo eac-boot-once to boot into NixOS (EAC) and verify the running kernel.\n'
+    printf 'Boot files are ready. Reboot into NixOS (EAC) and verify the running kernel.\n'
   elif [[ "$warned" -gt 0 ]]; then
     printf 'All required checks passed (%d warning(s) above).\n' "$warned"
   else

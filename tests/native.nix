@@ -10,7 +10,9 @@ assert !(h.home.activation ? setupHostGraphics);
 assert h.home.pointerCursor.name == "Bibata-Modern-Classic";
 assert !(h.xdg.configFile ? "ly/config.ini");
 assert h.xdg.configFile ? "noctalia-greeter/greeter.toml";
-assert (builtins.fromTOML (builtins.readFile h.xdg.configFile."noctalia-greeter/greeter.toml".source)).session.default == "umbriel";
+assert
+  (builtins.fromTOML (builtins.readFile h.xdg.configFile."noctalia-greeter/greeter.toml".source))
+  .session.default == "umbriel";
 assert h.xdg.configFile ? "nvim/init.lua";
 assert h.xdg.configFile ? "kitty/kitty.conf";
 assert h.xdg.configFile ? "starship.toml";
@@ -21,6 +23,11 @@ assert !(builtins.elem pkgs.starship h.home.packages);
 assert !(builtins.elem pkgs.kitty h.home.packages);
 assert !(builtins.elem pkgs.gitMinimal h.home.packages);
 assert !h.programs.neovim.enable && !h.programs.vscodium.enable;
-assert builtins.all (id: builtins.elem id ids) [ "org.libreoffice.LibreOffice" "com.github.xournalpp.xournalpp" ];
+assert builtins.all (id: builtins.elem id ids) [
+  "org.libreoffice.LibreOffice"
+  "com.github.xournalpp.xournalpp"
+];
 assert !(builtins.elem "app.zen_browser.zen" ids);
-{ activation = h.home.activationPackage.drvPath; }
+{
+  activation = h.home.activationPackage.drvPath;
+}

@@ -13,9 +13,13 @@ kernel via the upstream pinned overlay.
 | `configuration.nix` | Compose the desktop, Home Manager and feature defaults |
 | `profile.nix` | Account and deployment values, with local overrides |
 | `hardware.nix` | ASUS GPU, peripherals and battery policy |
-| `system/default.nix` | Explicit list of system modules |
+| `system/default.nix` | Imports every `.nix` module in `system/` |
 | `system/<feature>.nix` | A feature's option, packages, services and permissions |
-| `system/applications/` | Everyday apps, CLI utilities, fonts and display tools |
+| `system/apps.nix` | Everyday apps, CLI utilities, fonts, display tools and Flatpaks |
+| `system/desktop.nix` | Umbriel session, Noctalia Greeter, portals and audio |
+| `system/networking.nix` | NetworkManager, DNS and Tailscale |
+| `system/dev.nix` | Docker and engineering tools |
+| `system/tools.nix` | Diagnostics and Wireshark |
 | `home/` | User programs and preferences |
 | `../non-nixos/` | Independent native Linux dotfile installer |
 
@@ -23,9 +27,8 @@ Change `workstation.<feature>.enable` in `configuration.nix` to choose bundles.
 Each feature declares its own option beside its implementation and defaults to
 off when imported alone. The desktop entry point enables your usual bundles.
 Diagnostics owns both its tools and MTR; Tailscale owns its VPN and firewall rules.
-Add a system module to `system/default.nix` explicitly; there is no auto-discovery
-or module-generation framework. Keep closely related settings in one file and
-split only when a feature has a separate purpose or switch.
+A new file in `system/` is imported automatically. Keep closely related settings
+in one file and split only when a feature has a separate purpose.
 
 ## Apply and update
 
@@ -106,7 +109,9 @@ language toolchains belong in each project’s own `shell.nix`.
 Steam and GameMode use the normal NixOS modules. There is no Millennium/client
 fork or theme installer. Engineering tools are included by default. FreeCAD and
 PlatformIO use Nix. WinBoat is a Home Manager package from Noctalia's already
-pinned newer Nixpkgs (v0.9.2, Electron 43); Docker stays a system service.
+pinned newer Nixpkgs (v0.9.2, Electron 43); Docker stays a system service,
+socket-activated so the daemon starts on first use rather than at boot.
+Heroic (Nixpkgs) installs Epic, GOG and Amazon games.
 OrcaSlicer, Discord and ProtonPlus use the declared Flathub installation. Existing Flatpak
 apps/data are preserved and configured apps update during activation. The font
 mount remains for sandbox compatibility.
@@ -121,8 +126,9 @@ driver follows `pkgs/cachyos-eac.json`, which `config-apply` refreshes from
 CachyOS so it always matches the prebuilt signed
 `linux-cachyos-eac-nvidia-open` module. An `eac` specialisation
 (`system/eac.nix`, see [EAC.md](EAC.md)) provides a CachyOS-signed
-`linux-cachyos-eac` boot entry for Easy Anti-Cheat Linux v2 (Fortnite) while
-keeping normal boots on `linux-cachyos-latest`. The installed boot
+`linux-cachyos-eac` boot entry for Easy Anti-Cheat Linux v2 (Fortnite). It is
+the default boot entry; normal `linux-cachyos-latest` generations stay in the
+menu and behind `sudo boot-once normal`. The installed boot
 target and state versions are captured once in `local-system.json`; updates do
 not advance state versions. The personal data disk is mounted only when detected.
 Tailscale, Docker and diagnostics are enabled by default. WinBoat no longer
@@ -159,7 +165,7 @@ evaluation cannot test the laptop's displays, tablet or suspend/resume behavior.
 
 Home Manager installs and configures user tools, including the shell integrations,
 Git and Kitty. NixOS owns system services and hardware. Fonts are declared
-once in the system font list. Logisim Evolution is removed. Wireshark (`system/wireshark.nix`) captures
+once in the system font list. Logisim Evolution is removed. Wireshark (`system/tools.nix`) captures
 without sudo for members of the `wireshark` group through a setcap `dumpcap`
 wrapper; log out and back in after the first rebuild. USB capture is off.
 

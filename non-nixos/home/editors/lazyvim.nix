@@ -19,8 +19,6 @@ in
     # Python3 provider powers Molten Jupyter kernels directly inside Neovim.
     withPython3 = true;
     withRuby = false;
-    withNodeJs = false;
-    withPerl = false;
     initLua = "";
     extraPython3Packages =
       ps: with ps; [

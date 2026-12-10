@@ -72,7 +72,7 @@ class CheckIsolation(unittest.TestCase):
         for runner in ['check-nixos.sh', 'check-native.sh']:
             with self.subTest(runner=runner), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-                for directory in ['tests', 'nixos', 'non-nixos', 'scripts', 'flakes', '.github', 'bin']:
+                for directory in ['tests', 'nixos', 'non-nixos', 'scripts', '.github', 'bin']:
                     (root/directory).mkdir()
                 for file in ['flake.nix', 'flake.lock', '.github/ci-hardware.nix']:
                     (root/file).write_text('{}')

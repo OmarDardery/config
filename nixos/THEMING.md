@@ -21,10 +21,10 @@ configures Luciole as a translucent Finder-style file manager in Column
 Inter and JetBrainsMono, paired with `WhiteSur-dark` icons and the `macOS`
 cursor across both desktop and login screen.
 
-There is no dock (`dock.enabled = false`); the bar's taskbar replaces it, so
+There is no dock (Noctalia's default); the bar's taskbar replaces it, so
 windows always keep the full height. Volume and brightness popups appear at the
 bottom centre, clear of notifications in the top-right corner. The login
-screen (`system/greeter.nix`) and lock screen follow macOS: a large clock at the
+screen (`system/desktop.nix`) and lock screen follow macOS: a large clock at the
 top, heavily frosted wallpaper, a slim password field, no logo or scheme picker,
 and Do Not Disturb while locked. The lock screen layout targets the laptop
 panel; other monitors keep Noctalia's default login box. Change wallpaper,

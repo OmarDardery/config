@@ -1,23 +1,9 @@
-{ ... }:
+# Every module in this directory; each `workstation.*` bundle is toggled in configuration.nix.
+{ lib, ... }:
 {
-  imports = [
-    ./backups.nix
-    ./base.nix
-    ./networking.nix
-    ./nix.nix
-    ./performance.nix
-    ./power.nix
-    ./gaming.nix
-    ./eac.nix
-    ./engineering.nix
-    ./containers.nix
-    ./printing.nix
-    ./diagnostics.nix
-    ./tailscale.nix
-    ./wireshark.nix
-    ./flatpak.nix
-    ./desktop.nix
-    ./greeter.nix
-    ./applications
-  ];
+  imports = map (name: ./. + "/${name}") (
+    builtins.filter (name: name != "default.nix" && lib.hasSuffix ".nix" name) (
+      builtins.attrNames (builtins.readDir ./.)
+    )
+  );
 }

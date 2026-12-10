@@ -1,4 +1,9 @@
-{ pkgs, config, lib, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 {
   home.sessionPath = [
     "${config.home.homeDirectory}/.local/bin"
@@ -29,7 +34,10 @@
       autosuggestion = {
         enable = true;
         # Fish-like suggestions from both commands already used and completions.
-        strategy = [ "history" "completion" ];
+        strategy = [
+          "history"
+          "completion"
+        ];
         highlight = "fg=#7c8493";
       };
       # compinit runs at 570; fzf-tab must load before autosuggestions at 700.

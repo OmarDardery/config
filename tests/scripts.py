@@ -378,15 +378,25 @@ class EacScriptsTest(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertIn('Boot files are ready', res.stdout)
 
-    def test_eac_boot_once_dry_run_verifies_and_prints_reboot(self):
-        res = self.run_eac_script('eac-boot-once.sh', '--dry-run')
+    def test_boot_once_eac_dry_run_verifies_and_prints_reboot(self):
+        res = self.run_eac_script('boot-once.sh', 'eac', '--dry-run')
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
         self.assertIn('systemctl reboot --boot-loader-entry=nixos-eac.conf', res.stdout)
 
-    def test_eac_boot_once_rejects_double_signed_binary(self):
-        res = self.run_eac_script('eac-boot-once.sh', '--dry-run', extra_env={'STUB_SIG_COUNT': '2'})
+    def test_boot_once_eac_rejects_double_signed_binary(self):
+        res = self.run_eac_script('boot-once.sh', 'eac', '--dry-run', extra_env={'STUB_SIG_COUNT': '2'})
         self.assertNotEqual(res.returncode, 0)
         self.assertIn('has 2 signatures', res.stderr)
+
+    def test_boot_once_normal_uses_recorded_generation(self):
+        (self.esp / 'EFI/nixos-eac/normal-entry').write_text('nixos-generation-42.conf\n')
+        res = self.run_eac_script('boot-once.sh', 'normal', '--dry-run')
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn('systemctl reboot --boot-loader-entry=nixos-generation-42.conf', res.stdout)
+
+    def test_boot_once_requires_a_target(self):
+        res = self.run_eac_script('boot-once.sh', '--dry-run')
+        self.assertNotEqual(res.returncode, 0)
 
     def test_eac_enroll_ca_setup_mode_enrolls_without_firmware_builtin_and_skips_cachyos(self):
         res = self.run_eac_script(

@@ -41,17 +41,20 @@ assert !(os.services.restic.backups ? home);
 assert !(os.systemd.services ? restic-home-password);
 assert !(os.systemd.services ? tailscaled);
 assert !(os.networking.firewall.interfaces ? tailscale0);
-assert map (p: p.appId) os.services.flatpak.packages == [
-  "com.discordapp.Discord"
-];
-assert builtins.elem "brave-origin" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages);
+assert
+  map (p: p.appId) os.services.flatpak.packages == [
+    "com.discordapp.Discord"
+  ];
+assert builtins.elem "brave-origin" (
+  map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages
+);
 assert os.environment.sessionVariables.BROWSER == "brave-origin";
 assert !os.services.desktopManager.plasma6.enable;
 assert !os.services.xserver.enable && !os.programs.xwayland.enable;
 assert os.programs.luciole.enable;
 assert os.programs.kdeconnect.enable;
 assert builtins.all (name: !(builtins.elem name names)) [
-  "epic-games-launcher"
+  "heroic"
   "freecad"
   "platformio-core"
   "simple-scan"
@@ -59,7 +62,7 @@ assert builtins.all (name: !(builtins.elem name names)) [
   "nmap"
   "nvme-cli"
   "eac-status"
-  "eac-boot-once"
+  "boot-once"
   "eac-enroll-ca"
 ];
 assert builtins.all (name: !(builtins.elem name groups)) [

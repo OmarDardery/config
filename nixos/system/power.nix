@@ -23,7 +23,8 @@ let
       : "''${LAPTOP_MODEL:=${display.laptopModel}}"
       : "''${LAPTOP_REFRESH_AC:=${toString display.laptopRefreshAC}}"
       : "''${LAPTOP_REFRESH_BATTERY:=${toString display.laptopRefreshBattery}}"
-    '' + builtins.readFile ../scripts/power-policy.sh;
+    ''
+    + builtins.readFile ../scripts/power-policy.sh;
   };
 in
 lib.mkIf isLaptop {

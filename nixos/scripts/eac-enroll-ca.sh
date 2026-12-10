@@ -140,7 +140,7 @@ elif [[ "$secure_boot" -eq 0 ]]; then
   printf 'Enrollment complete. Next steps:\n'
   printf '  1. Reboot into UEFI firmware (systemctl reboot --firmware-setup) and enable Secure Boot.\n'
   printf '  2. Boot normally to confirm Secure Boot works.\n'
-  printf '  3. Run sudo eac-boot-once to boot NixOS (EAC), then sudo eac-status.\n'
+  printf '  3. Reboot into NixOS (EAC), then sudo eac-status.\n'
 else
-  printf 'Enrollment complete. Run sudo eac-boot-once to boot NixOS (EAC), then sudo eac-status.\n'
+  printf 'Enrollment complete. Reboot into NixOS (EAC), then sudo eac-status.\n'
 fi
