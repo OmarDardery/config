@@ -17,7 +17,7 @@ args = sys.argv[1:]
 root = pathlib.Path(os.environ['TEST_ROOT'])
 with (root/'events').open('a') as f: f.write(json.dumps([name, *args])+'\n')
 if name == 'id': print(os.environ.get('TEST_UID','1000') if args == ['-u'] else 'tester')
-elif name == 'uname': print('Linux' if args == ['-s'] else 'x86_64')
+elif name == 'uname': print('Linux' if args == ['-s'] else os.environ.get('TEST_UNAME_R','7.0.0-cachyos') if args == ['-r'] else 'x86_64')
 elif name == 'git':
     if args[0] == 'clone': shutil.copytree(root/'template', args[-1])
     elif 'get-url' in args: print(os.environ.get('TEST_ORIGIN','https://github.com/OmarDardery/config.git'))
@@ -28,7 +28,6 @@ elif name == 'nix':
             print(json.dumps({'stateVersion':'25.11', 'homeStateVersion':'25.05', 'bootLoader':{'grub': {'enable': True, 'device': '/dev/test'}}}))
         elif 'hardwareProfile' in ' '.join(args): print('generic')
         elif 'workstation.eac.enable' in ' '.join(args): print(os.environ.get('TEST_EAC','false'))
-        elif 'programs.epic-games-launcher.enable' in ' '.join(args): print(os.environ.get('TEST_EGL','false'))
         else: print('nixos')
     elif 'update' in args and os.environ.get('TEST_UPDATE_FAIL'): sys.exit(43)
     elif 'run' in args and os.environ.get('TEST_EAC_UPDATE_FAIL'): sys.exit(45)
@@ -148,19 +147,20 @@ class Deployment(unittest.TestCase):
         self.assertFalse(self.builds()); self.assertFalse(self.events('sudo'))
 
     def eac_updates(self): return [c for c in self.events('nix') if 'run' in c and any(a.endswith('#eac-update') for a in c)]
-    def egl_updates(self): return [c for c in self.events('nix') if 'run' in c and any(a.endswith('#epic-games-launcher-update') for a in c)]
-
-    def test_epic_launcher_pin_follows_epic_before_switch(self):
-        self.marker.touch(); self.env['TEST_EGL']='true'
-        (self.template/'flakes/epic-games-launcher').mkdir(parents=True, exist_ok=True)
-        self.apply()
-        self.assertEqual(len(self.egl_updates()),1); self.assertFalse(self.eac_updates()); self.assertTrue(self.events('sudo'))
-
-    def test_no_pin_update_skips_all_pins(self):
-        self.marker.touch(); self.env['TEST_EAC']='true'; self.env['TEST_EGL']='true'
-        (self.template/'flakes/epic-games-launcher').mkdir(parents=True, exist_ok=True)
+    def test_no_pin_update_skips_eac_pins(self):
+        self.marker.touch(); self.env['TEST_EAC']='true'
         self.apply('--no-pin-update')
-        self.assertFalse(self.eac_updates()); self.assertFalse(self.egl_updates())
+        self.assertFalse(self.eac_updates())
+
+    def test_eac_boot_switches_into_eac_specialisation(self):
+        self.marker.touch(); self.env['TEST_UNAME_R']='7.0.0-2-cachyos-eac'; self.apply()
+        switch=self.events('sudo')[0]
+        self.assertEqual(switch[1:3],['nixos-rebuild','switch'])
+        self.assertEqual(switch[-2:],['--specialisation','eac'])
+
+    def test_normal_boot_switches_parent_system(self):
+        self.marker.touch(); self.apply()
+        self.assertNotIn('--specialisation', self.events('sudo')[0])
 
     def test_eac_pins_follow_cachyos_before_switch(self):
         self.marker.touch(); self.env['TEST_EAC']='true'; self.apply()

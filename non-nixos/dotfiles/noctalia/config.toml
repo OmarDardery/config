@@ -6,8 +6,6 @@ enable_screenshot_sounds = false
 [bar.default]
 position = "bottom"
 reserve_space = true
-auto_hide = false
-smart_auto_hide = false
 background_opacity = 0.70
 border = "outline_variant"
 border_width = 1.0
@@ -20,9 +18,6 @@ widget_spacing = 6
 start = ["launcher", "workspaces"]
 center = ["taskbar"]
 end = ["media", "tray", "privacy", "notifications", "network", "volume", "keyboard_layout", "battery", "control-center", "clock"]
-
-[dock]
-enabled = false
 
 [notification]
 follow_focused_output = true

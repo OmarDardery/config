@@ -6,9 +6,21 @@ open modules through CachyOS-signed `systemd-boot`. Versions are not hand-pinned
 `pkgs/cachyos-eac.json` tracks whatever CachyOS currently publishes (see
 [Staying current](#staying-current)).
 
-Your normal boot stays on `linux-cachyos-latest` (with `xpadneo` and unlocked
-kernel defaults). Boot into `NixOS (EAC)` only when playing Fortnite or other
-EAC Linux v2 titles; subsequent reboots return to your normal NixOS generation.
+`NixOS (EAC)` is the default boot entry (`workstation.eac.defaultBoot`). On
+that boot, unsigned out-of-tree modules cannot load, so `xpadneo` (Bluetooth
+Xbox pads fall back to the in-kernel driver) and the Ryzen AI NPU are off. The
+normal generations, on `linux-cachyos-latest` with `xpadneo` and unlocked kernel
+defaults, stay in the boot menu:
+
+```sh
+sudo boot-once normal   # next boot only: latest normal generation
+sudo boot-once eac      # next boot only: NixOS (EAC), after verifying signatures
+```
+
+`build`/`up` detect the EAC kernel and switch into the `eac` specialisation, so
+applying the config never swaps the running kernel's modules underneath you.
+Set `workstation.eac.defaultBoot = false;` to make the normal generation the
+default again.
 
 ## How the boot chain works
 
@@ -23,7 +35,9 @@ On every `nixos-rebuild switch` / `boot` (for `systemd-boot` hosts):
    `/boot/EFI/systemd/systemd-bootx64.efi` and `/boot/EFI/BOOT/BOOTX64.EFI`.
 2. The `eac` specialisation's CachyOS-signed kernel and NixOS-built initrd are
    copied to `/boot/EFI/nixos-eac/{vmlinuz,initrd}` with a dedicated boot entry
-   at `/boot/loader/entries/nixos-eac.conf`.
+   at `/boot/loader/entries/nixos-eac.conf`. The newest normal entry is
+   recorded in `/boot/EFI/nixos-eac/normal-entry` (for `boot-once normal`) and
+   `loader.conf`'s default is pointed at `nixos-eac.conf`.
 3. Once local `sbctl` keys exist (`/var/lib/sbctl/keys/db/db.{key,pem}`), normal
    NixOS kernels (`/boot/EFI/nixos/*-bzImage.efi`) are signed automatically
    while CachyOS-signed images are strictly skipped so their single CachyOS
@@ -63,13 +77,7 @@ On every `nixos-rebuild switch` / `boot` (for `systemd-boot` hosts):
 4. **Enable Secure Boot** in UEFI firmware (`systemctl reboot --firmware-setup`)
    and verify a normal NixOS boot works.
 
-5. **Boot into `NixOS (EAC)` and verify**:
-
-   ```sh
-   sudo eac-boot-once
-   ```
-
-   After booting into `NixOS (EAC)`, run:
+5. **Reboot into `NixOS (EAC)` (the default entry) and verify**:
 
    ```sh
    sudo eac-status
@@ -82,16 +90,12 @@ On every `nixos-rebuild switch` / `boot` (for `systemd-boot` hosts):
    identity groups to DMA translation at boot. A `[FAIL] IOMMU is bypassed by`
    line names the device and how to fix it.
 
-## Epic Games Launcher and `easyanticheat_eos`
+## Heroic and `easyanticheat_eos`
 
-`system/gaming.nix` enables the official Epic Games Launcher, packaged in
-[`flakes/epic-games-launcher`](../flakes/epic-games-launcher) from Epic's AppImage
-and run in Steam's FHS runtime (shared `/tmp`, `python3` for GE-Proton,
-`PROTON_ENABLE_WAYLAND=1` because XWayland is disabled on Umbriel). On the
-laptop, `DXVK_FILTER_DEVICE_NAME`/`VKD3D_FILTER_DEVICE_NAME=NVIDIA` render games
-on the dGPU while the launcher's UI stays on the iGPU. Avoid the unofficial
-Flathub `com.epicgames.launcher` Flatpak, which sandboxes EAC away from host
-systemd/TPM.
+`system/gaming.nix` installs Heroic from Nixpkgs (Epic, GOG and Amazon games),
+run in Steam's FHS runtime with `PROTON_ENABLE_WAYLAND=1` because XWayland is
+disabled on Umbriel. On the laptop, `DXVK_FILTER_DEVICE_NAME`/`VKD3D_FILTER_DEVICE_NAME=NVIDIA`
+render games on the dGPU while Heroic's UI stays on the iGPU.
 
 `system/eac.nix` adds `systemd` (`libsystemd.so.0`) and `libstdc++.so.6` to
 `programs.nix-ld.libraries` and creates the FHS directories and
@@ -120,21 +124,20 @@ If the first Fortnite launch still fails with
 
 ## Launching Fortnite
 
-1. Boot `NixOS (EAC)` (`sudo eac-boot-once`) and check `sudo eac-status`.
-2. Start **Epic Games Launcher**, sign in, install Fortnite. The launcher
-   downloads GE-Proton itself.
-3. On first launch, approve the polkit password prompt: Epic installs the
+1. Boot `NixOS (EAC)` (the default entry) and check `sudo eac-status`.
+2. Start **Heroic**, sign in to Epic, install Fortnite and pick a GE-Proton
+   build (Heroic → Manage Versions, or ProtonPlus).
+3. On first launch, approve the polkit password prompt: the game installs the
    `easyanticheat_eos` service.
 4. In Fortnite, set **Rendering Mode → DirectX 12**; Performance mode has been
    reported to hang NVIDIA laptop GPUs under Proton.
-5. Optional: start the launcher with `gamemoderun epic-games-launcher` for the
+5. Optional: enable **Use GameMode** in Heroic's game settings for the
    performance profile and 165 Hz while it runs.
 
 ## Staying current
 
 CachyOS's mirror keeps only the latest `linux-cachyos-eac` build, so a fixed pin
-stops downloading within days (Epic likewise serves only its newest launcher
-AppImage, tracked in `flakes/epic-games-launcher/pins.json`). `config-apply` therefore runs `eac-update` before
+stops downloading within days. `config-apply` therefore runs `eac-update` before
 every build: it reads `cachyos.db` and rewrites `nixos/pkgs/cachyos-eac.json`
 with the current kernel, signed `nvidia-open` module, signed `systemd-boot`,
 CA, and the exact `nvidia-utils` version that module was built against. The

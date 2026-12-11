@@ -46,9 +46,6 @@ in
   bar.default = {
     position = "top";
     reserve_space = true;
-    auto_hide = false;
-    smart_auto_hide = false;
-
     thickness = 32;
     margin_edge = 0;
     margin_ends = 0;
@@ -61,7 +58,6 @@ in
     border_width = 0.0;
     shadow = false;
     hover_highlight = true;
-    capsule = false;
 
     # Menu and focused app | pinned and running apps | Now
     # Playing (only while media plays), transient indicators, persistent
@@ -101,7 +97,6 @@ in
   };
   # Weather and night light use this location.
   location = {
-    auto_locate = false;
     address = "Cairo, Egypt";
   };
   weather = {
@@ -168,7 +163,6 @@ in
           builtins.removeAttrs card [ "shadow" ]
           // {
             show_events = false;
-            show_week_numbers = false;
           }
         );
         # Appears cleanly below the calendar only while media is playing.
@@ -184,9 +178,7 @@ in
         );
       };
     };
-  # No dock: the bar's taskbar holds pinned and running apps. Disabled
-  # explicitly so the upstream default cannot bring it back.
-  dock.enabled = false;
+  # No dock (off upstream by default): the bar's taskbar holds pinned and running apps.
   # Automatic sunset-to-sunrise Night Shift following [location].
   nightlight = {
     enabled = true;
@@ -337,7 +329,6 @@ in
       launcher_position = "center";
       clipboard_placement = "floating";
       clipboard_position = "center";
-      open_near_click_launcher = false;
       open_near_click_wallpaper = true;
       transparency_mode = "glass";
       borders = true;
@@ -398,7 +389,6 @@ in
       icon_scale = 0.9;
       show_active_indicator = true;
       active_indicator_color = "primary";
-      show_window_title = false;
       focused_output_only = true;
     };
     active_window = {

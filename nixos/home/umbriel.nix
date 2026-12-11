@@ -87,7 +87,6 @@ in
       };
       workspaces = {
         back_and_forth = true;
-        empty_above = false;
       };
       overview = {
         zoom = 0.55;

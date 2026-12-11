@@ -31,7 +31,8 @@ in
         "org.gnome.Papers"
         "org.gnome.FileRoller"
         "org.keepassxc.KeePassXC"
-      ] ++ lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [
+      ]
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [
         "com.valvesoftware.Steam"
         "com.vysp3r.ProtonPlus"
         "com.orcaslicer.OrcaSlicer"

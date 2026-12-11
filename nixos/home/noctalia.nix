@@ -4,7 +4,6 @@
   programs.noctalia = {
     enable = true;
     package = null;
-    systemd.enable = false;
     checkConfig = false; # CI validates using the pinned Noctalia executable.
     settings = (import ./noctalia-settings.nix) // {
       theme = {

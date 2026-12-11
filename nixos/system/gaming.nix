@@ -2,16 +2,12 @@
   config,
   lib,
   pkgs,
-  inputs,
   profile,
   isLaptop,
   ...
 }:
 {
-  # Official Epic Games Launcher from Epic's AppImage (flakes/epic-games-launcher).
-  imports = [ inputs.epic-games-launcher.nixosModules.default ];
-
-  options.workstation.gaming.enable = lib.mkEnableOption "Steam, the Epic Games Launcher and GameMode";
+  options.workstation.gaming.enable = lib.mkEnableOption "Steam, Heroic and GameMode";
 
   config = lib.mkIf config.workstation.gaming.enable {
     programs.steam = {
@@ -31,19 +27,23 @@
         inhibit_screensaver = 1;
       };
     };
-    programs.epic-games-launcher = {
-      enable = true;
-      extraEnv = {
-        # XWayland stays disabled on Umbriel, so GE-Proton uses native Wayland.
-        PROTON_ENABLE_WAYLAND = "1";
-      }
-      // lib.optionalAttrs isLaptop {
-        # Render D3D11 (DXVK) and D3D12 (VKD3D-Proton) games on the NVIDIA dGPU,
-        # while the launcher's own WebKit UI stays on the AMD iGPU.
-        DXVK_FILTER_DEVICE_NAME = "NVIDIA";
-        VKD3D_FILTER_DEVICE_NAME = "NVIDIA";
-      };
-    };
+    # Heroic for Epic, GOG and Amazon games (Fortnite included).
+    environment.systemPackages = [
+      (pkgs.heroic.override {
+        extraEnv = {
+          # XWayland stays disabled on Umbriel, so Proton uses native Wayland.
+          PROTON_ENABLE_WAYLAND = "1";
+        }
+        // lib.optionalAttrs isLaptop {
+          # Render D3D11 (DXVK) and D3D12 (VKD3D-Proton) games on the NVIDIA dGPU,
+          # while Heroic's own UI stays on the AMD iGPU.
+          DXVK_FILTER_DEVICE_NAME = "NVIDIA";
+          VKD3D_FILTER_DEVICE_NAME = "NVIDIA";
+        };
+      })
+    ];
+    # The Easy Anti-Cheat service installer elevates through pkexec.
+    security.polkit.enable = true;
     services.flatpak.packages = [ "com.vysp3r.ProtonPlus" ];
     users.users.${profile.username}.extraGroups = [ "gamemode" ];
   };

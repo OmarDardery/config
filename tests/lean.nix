@@ -14,16 +14,19 @@ assert builtins.all (id: builtins.elem id (map (p: p.appId) os.services.flatpak.
 ];
 assert !(builtins.elem "app.zen_browser.zen" (map (p: p.appId) os.services.flatpak.packages));
 assert !(builtins.elem "com.epicgames.launcher" (map (p: p.appId) os.services.flatpak.packages));
-assert os.programs.epic-games-launcher.enable;
-assert builtins.elem "epic-games-launcher" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages);
-assert !(builtins.elem "discord" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages));
+assert !(flake.inputs ? epic-games-launcher);
+assert builtins.elem "heroic" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages);
+assert
+  !(builtins.elem "discord" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages));
 assert !(os.services.scx-loader.enable or false);
 assert os.services.displayManager.noctalia-greeter.enable;
 assert os.services.displayManager.noctalia-greeter.settings.session.default == "umbriel";
-assert os.services.displayManager.noctalia-greeter.settings.user.default == flake.lib.deployment.username;
+assert
+  os.services.displayManager.noctalia-greeter.settings.user.default == flake.lib.deployment.username;
 assert os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper.blur == 0.75;
 assert os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper.tint == 0.15;
-assert os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper.fill_color == "#11151e";
+assert
+  os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper.fill_color == "#11151e";
 assert !(os.services.displayManager.noctalia-greeter.settings.appearance ? scheme);
 assert !(os.services.displayManager.noctalia-greeter.settings.appearance ? palette);
 assert !(os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper ? path);
@@ -31,10 +34,14 @@ assert os.services.displayManager.defaultSession == "umbriel";
 assert os.services.greetd.enable;
 assert os.services.accounts-daemon.enable;
 assert os.security.pam.services.greetd.enableGnomeKeyring;
-assert os.services.displayManager.noctalia-greeter.passwordless-sync-users == [ flake.lib.deployment.username ];
+assert
+  os.services.displayManager.noctalia-greeter.passwordless-sync-users
+  == [ flake.lib.deployment.username ];
 assert flake.inputs ? noctalia-greeter;
 assert flake.inputs ? nix-cachyos-kernel;
-assert flake.inputs.nixpkgs.lib.hasPrefix "linux-cachyos" (flake.inputs.nixpkgs.lib.getName os.boot.kernelPackages.kernel);
+assert flake.inputs.nixpkgs.lib.hasPrefix "linux-cachyos" (
+  flake.inputs.nixpkgs.lib.getName os.boot.kernelPackages.kernel
+);
 assert os.programs.steam.enable;
 assert os.services.tailscale.enable;
 assert (os.services.restic.backups ? home) == (flake.lib.deployment.storageUUID != null);
@@ -42,11 +49,11 @@ assert (os.fileSystems ? "/mnt/storage") == (flake.lib.deployment.storageUUID !=
 assert os.virtualisation.docker.enable && !os.services.printing.enable;
 assert !os.services.ipp-usb.enable && !os.hardware.sane.enable && !os.services.avahi.enable;
 assert !(builtins.elem "nmap" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages));
-assert !(builtins.elem "winboat" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages));
+assert
+  !(builtins.elem "winboat" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages));
 assert builtins.any (
   p:
-  flake.inputs.nixpkgs.lib.getName p == "winboat"
-  && flake.inputs.nixpkgs.lib.getVersion p == "0.9.2"
+  flake.inputs.nixpkgs.lib.getName p == "winboat" && flake.inputs.nixpkgs.lib.getVersion p == "0.9.2"
 ) home.home.packages;
 assert os.workstation.engineering.enable && os.workstation.diagnostics.enable;
 assert os.programs.gamemode.enable;
@@ -57,13 +64,17 @@ assert
   flake.lib.deployment.hardwareProfile != "asus-tuf-a14"
   || (os.hardware.nvidia.powerManagement.finegrained && os.systemd.user.services ? power-policy);
 assert home.programs.umbriel.settings.input.focus.follows_mouse == "off";
-assert home.programs.umbriel.settings.keybinds."Ctrl+Alt+Delete".action == "spawn noctalia msg panel-toggle session";
+assert
+  home.programs.umbriel.settings.keybinds."Ctrl+Alt+Delete".action
+  == "spawn noctalia msg panel-toggle session";
 assert os.programs.luciole.enable && os.programs.kdeconnect.enable;
 assert os.services.gvfs.enable && os.services.udisks2.enable;
 assert os.services.pipewire.enable && os.services.gnome.gnome-keyring.enable;
 assert home.programs.umbriel.settings.layout.stacking.drop_zones;
 assert home.programs.umbriel.settings.keybinds.Print.action == "spawn screenshot-desktop region";
-assert home.programs.umbriel.settings.keybinds."Shift+Print".action == "spawn screenshot-desktop fullscreen";
+assert
+  home.programs.umbriel.settings.keybinds."Shift+Print".action
+  == "spawn screenshot-desktop fullscreen";
 assert home.programs.umbriel.settings.appearance.title_bar.mode == "on";
 assert home.programs.umbriel.settings.appearance.title_bar.button_position == "right";
 assert home.services.kdeconnect.indicator;
@@ -80,7 +91,7 @@ assert home.programs.zed-editor.enable && home.programs.neovim.enable;
 assert !home.programs.vscodium.enable;
 assert !home.programs.noctalia.systemd.enable;
 assert home.programs.noctalia.settings.plugins.enabled == [ ];
-assert !home.programs.noctalia.settings.dock.enabled;
+assert !(home.programs.noctalia.settings.dock.enabled or false);
 assert builtins.elem "taskbar" home.programs.noctalia.settings.bar.default.center;
 assert home.programs.noctalia.settings.bar.default.position == "top";
 assert
@@ -108,16 +119,22 @@ assert !(home.home.shellAliases ? update);
 assert !(flake.packages.x86_64-linux ? update);
 assert !(flake.apps.x86_64-linux ? update);
 assert home.programs.zsh.enable && home.programs.direnv.enableZshIntegration;
-assert flake.inputs.nixpkgs.lib.hasInfix "up-line-or-beginning-search" home.programs.zsh.initContent;
+assert flake.inputs.nixpkgs.lib.hasInfix "up-line-or-beginning-search"
+  home.programs.zsh.initContent;
 assert flake.inputs.nixpkgs.lib.hasInfix "fzf-tab.plugin.zsh" home.programs.zsh.initContent;
 assert flake.inputs.nixpkgs.lib.hasInfix "magic-space" home.programs.zsh.initContent;
 assert flake.inputs.nixpkgs.lib.hasInfix "HIST_IGNORE_SPACE" home.programs.zsh.initContent;
 assert flake.inputs.nixpkgs.lib.hasInfix "alias failed=" home.programs.zsh.initContent;
-assert home.programs.zsh.autosuggestion.strategy == [ "history" "completion" ];
+assert
+  home.programs.zsh.autosuggestion.strategy == [
+    "history"
+    "completion"
+  ];
 assert os.services.fstrim.enable;
 assert os.boot.tmp.cleanOnBoot;
 assert os.services.pipewire.alsa.support32Bit;
-assert os.virtualisation.docker.autoPrune.enable;
+assert os.virtualisation.docker.autoPrune.enable && !os.virtualisation.docker.enableOnBoot;
+assert !os.documentation.nixos.enable;
 assert !os.nix.channel.enable;
 assert !home.programs.eza.enableZshIntegration;
 assert home.programs.luciole.enable && home.programs.luciole.settings.browser.view_mode == "miller";
@@ -166,7 +183,8 @@ assert
       && p.AbsoluteModeSettings.Display.Height == 1000
       && builtins.length p.Bindings.PenButtons == 2
       && builtins.length p.Bindings.AuxButtons == 8
-      && (builtins.head p.Bindings.PenButtons).Path
+      &&
+        (builtins.head p.Bindings.PenButtons).Path
         == "OpenTabletDriver.Desktop.Binding.LinuxArtistMode.LinuxArtistModeButtonBinding"
     ) otd.Profiles
   );
@@ -200,14 +218,15 @@ assert
   && os.environment.etc ? "cachyos-eac/cachyos-eac-ca.der"
   && builtins.all (n: builtins.elem n sysNames) [
     "eac-status"
-    "eac-boot-once"
+    "boot-once"
     "eac-enroll-ca"
   ]
+  && os.workstation.eac.defaultBoot
   && (
     flake.lib.deployment.hardwareProfile != "asus-tuf-a14"
     || (
       os.hardware.nvidia.package.version
-        == (builtins.fromJSON (builtins.readFile ../nixos/pkgs/cachyos-eac.json)).nvidia.version
+      == (builtins.fromJSON (builtins.readFile ../nixos/pkgs/cachyos-eac.json)).nvidia.version
       && eac.hardware.nvidia.package.open.pname == "linux-cachyos-eac-nvidia-open"
       && eac.hardware.nvidia.package.open.version == os.hardware.nvidia.package.version
     )

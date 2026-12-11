@@ -5,9 +5,6 @@
   pkgs,
   ...
 }:
-let
-  cachyosEac = pkgs.callPackage ./pkgs/cachyos-eac.nix { };
-in
 {
   boot = {
     # Hardware-autonomous AMD P-State EPP (paired with power-profiles-daemon)
@@ -52,7 +49,7 @@ in
       # hashes come from pkgs/cachyos-eac.json (refreshed by `nix run .#eac-update`),
       # matching the signed linux-cachyos-eac-nvidia-open module. The normal
       # CachyOS kernel builds the same release's open module from source.
-      package = config.boot.kernelPackages.nvidiaPackages.mkDriver cachyosEac.nvidiaDriverArgs;
+      package = config.boot.kernelPackages.nvidiaPackages.mkDriver pkgs.cachyosEac.nvidiaDriverArgs;
       # Enable modesetting for Wayland and PRIME offload.
       modesetting.enable = true;
 
@@ -60,9 +57,6 @@ in
       open = true;
 
       nvidiaSettings = false;
-
-      # Preserve the working suspend policy; test resume before enabling.
-      powerManagement.enable = false;
 
       # Power the dGPU off (D3cold) whenever no application uses it. Without
       # this, NixOS installs no runtime-PM rules and the card idles at 5-10 W.

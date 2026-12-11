@@ -9,6 +9,8 @@
   # Bound kernel/initrd retention on the 1 GB EFI partition.
   boot.loader.systemd-boot.configurationLimit = lib.mkDefault 10;
   boot.tmp.cleanOnBoot = true;
+  # Skip building the NixOS manual on every rebuild; man pages stay available.
+  documentation.nixos.enable = false;
 
   users.users.${profile.username} = {
     isNormalUser = true;

@@ -21,7 +21,7 @@ Build and apply NixOS with integrated Home Manager. Requires NixOS.
   --host NAME     NixOS configuration (default: profile.nix hostName)
   --hardware NAME generic or asus-tuf-a14 (default: detect the TUF A14)
   --update        Update flake inputs before building (used by up)
-  --no-pin-update Keep the committed CachyOS EAC and Epic Games Launcher pins
+  --no-pin-update Keep the committed CachyOS EAC pins
   --build-only    Build without switching the running system
   --boot-only     Install a boot generation without switching the running system
   -h, --help      Show help
@@ -146,18 +146,12 @@ mv -fT -- "$temporary" "$repo_dir/nixos/local-profile.nix"
 if [[ "$update_inputs" == true ]]; then nix "${nixflags[@]}" flake update --flake "$flake"; fi
 [[ -n "$host" ]] || host=$(nix "${nixflags[@]}" eval --no-write-lock-file --raw "$flake#lib.deployment.hostName")
 [[ "$host" =~ ^[A-Za-z0-9_-]+$ ]] || die 'invalid configured host name'
-# CachyOS and Epic publish only their latest signed EAC kernel and launcher
-# AppImage; follow them instead of hand-pinned versions. Offline: keep the pins.
-enabled() { [[ $(nix "${nixflags[@]}" eval --no-write-lock-file "$flake#nixosConfigurations.$host.config.$1") == true ]]; }
-if [[ "$pin_update" == true ]]; then
-  if enabled workstation.eac.enable; then
-    (cd -- "$repo_dir" && nix "${nixflags[@]}" run --no-write-lock-file "$flake#eac-update") \
-      || printf 'Warning: could not refresh CachyOS EAC pins; using the committed ones.\n' >&2
-  fi
-  if enabled programs.epic-games-launcher.enable; then
-    (cd -- "$repo_dir/flakes/epic-games-launcher" && nix "${nixflags[@]}" run --no-write-lock-file "$flake#epic-games-launcher-update") \
-      || printf 'Warning: could not refresh the Epic Games Launcher pin; using the committed one.\n' >&2
-  fi
+# CachyOS publishes only its latest signed EAC kernel; follow it instead of a
+# hand-pinned version. Offline: keep the committed pins.
+if [[ "$pin_update" == true ]] \
+  && [[ $(nix "${nixflags[@]}" eval --no-write-lock-file "$flake#nixosConfigurations.$host.config.workstation.eac.enable") == true ]]; then
+  (cd -- "$repo_dir" && nix "${nixflags[@]}" run --no-write-lock-file "$flake#eac-update") \
+    || printf 'Warning: could not refresh CachyOS EAC pins; using the committed ones.\n' >&2
 fi
 # A broken binary cache (HTTP 5xx) makes Nix retry every lookup with long
 # backoffs. Probe the configured caches once and skip unhealthy ones this run;
@@ -188,12 +182,22 @@ if [[ "$build_only" == true ]]; then
   printf 'Build succeeded. Nothing activated.\n'
 else
   command -v sudo >/dev/null || die 'sudo is required to activate NixOS'
+  rebuild_flags=(--flake "$flake#$host" --option experimental-features 'nix-command flakes' "${cache_flags[@]}" --no-write-lock-file)
+  before=$(readlink -f /run/current-system || true)
   # nixos-rebuild builds before switching; no separate pre-build is needed.
   if [[ "$boot_only" == true ]]; then
-    sudo nixos-rebuild boot --flake "$flake#$host" --option experimental-features 'nix-command flakes' "${cache_flags[@]}" --no-write-lock-file
+    sudo nixos-rebuild boot "${rebuild_flags[@]}"
     printf '%s\n' 'Boot generation installed; reboot when ready. Current session remains untouched.'
+  elif [[ "$(uname -r)" == *-cachyos-eac* ]]; then
+    # Booted into NixOS (EAC): stay on its kernel, modules and lockdown settings.
+    sudo nixos-rebuild switch "${rebuild_flags[@]}" --specialisation eac
   else
-    sudo nixos-rebuild switch --flake "$flake#$host" --option experimental-features 'nix-command flakes' "${cache_flags[@]}" --no-write-lock-file
+    sudo nixos-rebuild switch "${rebuild_flags[@]}"
+  fi
+  # Show which packages changed (the new boot default when --boot-only).
+  after=$(readlink -f /nix/var/nix/profiles/system || true)
+  if [[ -n "$before" && -n "$after" && "$before" != "$after" ]] && command -v nvd >/dev/null; then
+    nvd diff "$before" "$after" || true
   fi
 fi
 printf 'Checkout: %s\n' "$repo_dir"

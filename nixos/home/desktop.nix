@@ -27,7 +27,6 @@
     package = pkgs.apple-cursor;
     size = 24;
     gtk.enable = true;
-    x11.enable = false;
   };
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
   gtk = {
