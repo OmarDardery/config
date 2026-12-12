@@ -91,8 +91,9 @@ assert home.programs.zed-editor.enable && home.programs.neovim.enable;
 assert !home.programs.vscodium.enable;
 assert !home.programs.noctalia.systemd.enable;
 assert home.programs.noctalia.settings.plugins.enabled == [ ];
-assert !(home.programs.noctalia.settings.dock.enabled or false);
-assert builtins.elem "taskbar" home.programs.noctalia.settings.bar.default.center;
+assert home.programs.noctalia.settings.dock.enabled;
+assert !(builtins.elem "taskbar" home.programs.noctalia.settings.bar.default.center);
+assert home.gtk.theme.name == "WhiteSur-Dark";
 assert home.programs.noctalia.settings.bar.default.position == "top";
 assert
   home.programs.noctalia.settings.theme.templates.user.luciole.output_path
