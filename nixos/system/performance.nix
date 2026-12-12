@@ -11,10 +11,13 @@
 
   # sched-ext scheduler from the CachyOS kernel: LAVD favours latency-critical
   # tasks (games, the compositor) and --autopower follows the power profile.
-  services.scx = {
+  services.scx-loader = {
     enable = true;
-    scheduler = "scx_lavd";
-    extraArgs = [ "--autopower" ];
+    config = {
+      default_sched = "scx_lavd";
+      default_mode = "Auto";
+      scheds.scx_lavd.auto_mode = [ "--autopower" ];
+    };
   };
   services.fstrim.enable = true;
 
