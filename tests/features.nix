@@ -14,6 +14,7 @@ let
                 "eac"
                 "engineering"
                 "containers"
+                "virtualbox"
                 "printing"
                 "diagnostics"
                 "tailscale"
@@ -33,6 +34,7 @@ assert !os.programs.steam.enable && !os.programs.gamemode.enable;
 assert !os.workstation.eac.enable && !(os.specialisation ? eac);
 assert !(os.environment.etc ? "cachyos-eac/cachyos-eac-ca.crt");
 assert !os.virtualisation.docker.enable;
+assert !os.virtualisation.virtualbox.host.enable;
 assert !os.services.printing.enable && !os.services.ipp-usb.enable;
 assert !os.services.avahi.enable && !os.hardware.sane.enable;
 assert !os.services.tailscale.enable && !os.programs.mtr.enable;
@@ -67,6 +69,7 @@ assert builtins.all (name: !(builtins.elem name names)) [
 ];
 assert builtins.all (name: !(builtins.elem name groups)) [
   "docker"
+  "vboxusers"
   "wireshark"
   "gamemode"
   "scanner"
