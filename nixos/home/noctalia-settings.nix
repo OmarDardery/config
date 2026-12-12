@@ -59,14 +59,14 @@ in
     shadow = false;
     hover_highlight = true;
 
-    # Menu and focused app on the left, an empty centre (apps live in the
-    # dock), then Now Playing (only while media plays), transient indicators,
-    # persistent status, Control Center and the clock at the far right.
+    # Menu and focused app | pinned and running apps | Now
+    # Playing (only while media plays), transient indicators, persistent
+    # status, Control Center and the clock at the far right.
     start = [
       "launcher"
       "active_window"
     ];
-    center = [ ];
+    center = [ "taskbar" ];
     end = [
       "media"
       "privacy"
@@ -178,33 +178,7 @@ in
         );
       };
     };
-  # macOS Dock: centred at the bottom, frosted glass, magnifies on hover and
-  # marks running apps with a dot. It shows on an empty desktop and hides
-  # while windows are open (point at the bottom edge to reveal it), so
-  # windows keep the full height. Pinned apps are grouped by task: files |
-  # web, chat | notes | development | office | games; running apps follow.
-  dock = {
-    enabled = true;
-    smart_auto_hide = true;
-    background_opacity = 0.5;
-    radius = 20;
-    active_scale = 1.0;
-    inactive_scale = 1.0;
-    inactive_opacity = 1.0;
-    show_dots = true;
-    show_instance_count = false;
-    launcher_position = "start";
-    pinned = [
-      "dev.noctalia.luciole"
-      "brave-origin"
-      "com.discordapp.Discord"
-      "com.github.xournalpp.xournalpp"
-      "dev.zed.Zed"
-      "kitty"
-      "libreoffice-writer"
-      "steam"
-    ];
-  };
+  # No dock (off upstream by default): the bar's taskbar holds pinned and running apps.
   # Automatic sunset-to-sunrise Night Shift following [location].
   nightlight = {
     enabled = true;
@@ -396,6 +370,27 @@ in
   };
   widget = {
     launcher.glyph = "command";
+    # Replaces the dock. Grouped by task: files | web, chat | notes |
+    # development | office | games; other running apps follow.
+    taskbar = {
+      pinned = [
+        "dev.noctalia.luciole"
+        "brave-origin"
+        "com.discordapp.Discord"
+        "com.github.xournalpp.xournalpp"
+        "dev.zed.Zed"
+        "kitty"
+        "libreoffice-writer"
+        "steam"
+      ];
+      show_running = true;
+      pinned_opacity = 0.6;
+      item_spacing = 6;
+      icon_scale = 0.9;
+      show_active_indicator = true;
+      active_indicator_color = "primary";
+      focused_output_only = true;
+    };
     active_window = {
       display = "text_only";
       max_length = 260;

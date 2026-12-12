@@ -6,7 +6,7 @@ configs; Noctalia writes runtime state and rendered palette files itself.
 
 The desktop is styled after macOS. `home/noctalia-settings.nix` sets the
 edge-to-edge translucent top menu bar (with a `"Desktop"`
-anchor on empty workspaces and
+anchor on empty workspaces, a centred taskbar of pinned and running apps and
 compact `US`/`AR` layout labels), the Spotlight-style launcher (including app actions),
 automatic sunset-to-sunrise Night Shift, clipboard auto-paste, and the icon app
 switcher. `home/umbriel.nix` sets niri-like horizontal scrolling by default,
@@ -21,11 +21,8 @@ configures Luciole as a translucent Finder-style file manager in Column
 Inter and JetBrainsMono, paired with `WhiteSur-dark` icons and the `macOS`
 cursor across both desktop and login screen.
 
-A centred, frosted Dock at the bottom holds Luciole, Brave Origin, Discord,
-Xournal++, Zed, Kitty, Writer and Steam, then other running apps, with a
-dot under each running app and magnification on hover. It shows on an empty
-desktop and hides while windows are open (point at the bottom edge to reveal
-it), so windows keep the full height. GTK 3 apps use the `WhiteSur-Dark`
+There is no dock (Noctalia's default); the bar's taskbar replaces it, so
+windows always keep the full height. GTK 3 apps use the `WhiteSur-Dark`
 theme; GTK 4/libadwaita apps keep their native look with Noctalia's palette. Volume and brightness popups appear at the
 bottom centre, clear of notifications in the top-right corner. The login
 screen (`system/desktop.nix`) and lock screen follow macOS: a large clock at the
