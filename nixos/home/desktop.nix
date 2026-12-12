@@ -36,9 +36,14 @@
       name = "Inter";
       size = 11;
     };
+    # macOS Big Sur-style widgets, title bars and controls for GTK 3 apps.
+    # GTK 4/libadwaita apps keep their own look with Noctalia's palette.
     theme = {
-      name = "Adwaita-dark";
-      package = pkgs.gnome-themes-extra;
+      name = "WhiteSur-Dark";
+      package = pkgs.whitesur-gtk-theme.override {
+        colorVariants = [ "dark" ];
+        opacityVariants = [ "normal" ];
+      };
     };
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;

@@ -95,9 +95,8 @@ wallpaper colors and Kitty/Umbriel palettes. There is no `desktop-config`
 service, palette seeder, state reconciler or font-cache refresh service.
 Region and fullscreen screenshots use the existing grim/slurp/wl-clipboard
 stack to save under Pictures/Screenshots and copy to the clipboard, independent
-of Noctalia IPC. Window capture and annotation use Noctalia. A top menu bar with Noctalia's
-native taskbar widget replaces both the dock and the Smart Taskbar plugin; see
-[THEMING.md](THEMING.md).
+of Noctalia IPC. Window capture and annotation use Noctalia. A top menu bar and Noctalia's
+native dock replace the Smart Taskbar plugin; see [THEMING.md](THEMING.md).
 
 Home Manager directly owns editor settings, shell files and desktop dotfiles.
 Edit Nix-managed preferences in `home/` and rebuild. Existing conflicting files
