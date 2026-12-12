@@ -31,6 +31,8 @@
 
     bluetooth = {
       enable = true;
+      # Stay off until turned on from the control centre; saves idle power.
+      powerOnBoot = false;
 
       # Enable battery reporting for Bluetooth peripherals.
       settings.General.Experimental = true;

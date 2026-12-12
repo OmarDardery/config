@@ -8,6 +8,8 @@
   boot.loader.timeout = lib.mkDefault 2;
   # Bound kernel/initrd retention on the 1 GB EFI partition.
   boot.loader.systemd-boot.configurationLimit = lib.mkDefault 10;
+  # Without this, anyone at the boot menu can append init=/bin/sh and get root.
+  boot.loader.systemd-boot.editor = false;
   boot.tmp.cleanOnBoot = true;
   # Skip building the NixOS manual on every rebuild; man pages stay available.
   documentation.nixos.enable = false;

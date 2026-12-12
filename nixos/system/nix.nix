@@ -38,6 +38,9 @@ in
       download-attempts = 2;
       stalled-download-timeout = 60;
       fallback = true;
+      # 256 MiB instead of 64 MiB: avoids "download buffer is full" stalls
+      # when a slow mirror hands over large NARs.
+      download-buffer-size = 256 * 1024 * 1024;
 
       # Independent Noctalia input pins preserve binary-cache compatibility.
       extra-substituters = [
