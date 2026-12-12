@@ -31,6 +31,7 @@
     eac.enable = lib.mkDefault true;
     engineering.enable = lib.mkDefault true;
     containers.enable = lib.mkDefault true;
+    virtualbox.enable = lib.mkDefault true;
     printing.enable = lib.mkDefault false;
     diagnostics.enable = lib.mkDefault true;
     tailscale.enable = lib.mkDefault true;

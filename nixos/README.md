@@ -18,7 +18,7 @@ kernel via the upstream pinned overlay.
 | `system/apps.nix` | Everyday apps, CLI utilities, fonts, display tools and Flatpaks |
 | `system/desktop.nix` | Umbriel session, Noctalia Greeter, portals and audio |
 | `system/networking.nix` | NetworkManager, DNS and Tailscale |
-| `system/dev.nix` | Docker and engineering tools |
+| `system/dev.nix` | Docker, VirtualBox and engineering tools |
 | `system/tools.nix` | Diagnostics and Wireshark |
 | `home/` | User programs and preferences |
 | `../non-nixos/` | Independent native Linux dotfile installer |
@@ -130,7 +130,8 @@ the default boot entry; normal `linux-cachyos-latest` generations stay in the
 menu and behind `sudo boot-once normal`. The installed boot
 target and state versions are captured once in `local-system.json`; updates do
 not advance state versions. The personal data disk is mounted only when detected.
-Tailscale, Docker and diagnostics are enabled by default. WinBoat no longer
+Tailscale, Docker, VirtualBox (KVM backend, works in both boots) and
+diagnostics are enabled by default. WinBoat no longer
 uses the stable Nixpkgs package with insecure Electron 40. Printing/scanning,
 including their discovery services, are disabled until
 `workstation.printing.enable = true;` is selected.
