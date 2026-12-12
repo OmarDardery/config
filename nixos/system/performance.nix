@@ -8,17 +8,6 @@
   boot.kernelModules = [ "tcp_bbr" ];
 
   services.power-profiles-daemon.enable = true;
-
-  # sched-ext scheduler from the CachyOS kernel: LAVD favours latency-critical
-  # tasks (games, the compositor) and --autopower follows the power profile.
-  services.scx-loader = {
-    enable = true;
-    config = {
-      default_sched = "scx_lavd";
-      default_mode = "Auto";
-      scheds.scx_lavd.auto_mode = [ "--autopower" ];
-    };
-  };
   services.fstrim.enable = true;
 
   zramSwap = {
