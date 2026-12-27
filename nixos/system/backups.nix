@@ -1,87 +1,70 @@
-{
-  lib,
-  config,
-  pkgs,
-  profile,
-  ...
-}:
+# The home folder, every day, to /mnt/storage/backup. Keeps 7 days, 4 weeks, 6 months.
+# Get files back:  sudo restic-home snapshots
+#                  sudo restic-home restore latest --target /tmp/restored
+# The password is made on this machine and stays in /var/lib/restic/home.password.
+# Without it the backups cannot be read: keep a copy somewhere else.
+{ lib, pkgs, ... }:
 let
-  mountPoint = "/mnt/storage";
-  repository = "${mountPoint}/backup";
-  passwordFile = "/var/lib/restic/home.password";
+  password = "/var/lib/restic/home.password";
 in
 {
-  options.workstation.backups.enable = lib.mkEnableOption "daily Restic backups to /mnt/storage/backup";
-
-  config = lib.mkIf config.workstation.backups.enable {
-    services.restic.backups.home = {
-      inherit repository passwordFile;
-      paths = [ profile.homeDirectory ];
-      createWrapper = true;
-      initialize = true;
-      runCheck = true;
-      extraBackupArgs = [
-        "--one-file-system"
-        "--exclude-caches"
+  services.restic.backups.home = {
+    repository = "/mnt/storage/backup";
+    passwordFile = password;
+    paths = [ "/home/oad" ];
+    initialize = true;
+    runCheck = true;
+    extraBackupArgs = [
+      "--one-file-system"
+      "--exclude-caches"
+    ];
+    # Things that can be downloaded again.
+    exclude =
+      map (path: "/home/oad/${path}") [
+        ".cache"
+        ".cargo/git"
+        ".cargo/registry"
+        ".local/share/Trash"
+        ".local/share/flatpak"
+        ".local/share/Steam/steamapps/common"
+        ".local/share/Steam/steamapps/downloading"
+        ".local/share/Steam/steamapps/shadercache"
+        ".local/share/Steam/steamapps/temp"
+      ]
+      ++ map (name: "**/${name}") [
+        "node_modules"
+        ".venv"
+        ".direnv"
+        "__pycache__"
       ];
-      exclude = [
-        "${profile.homeDirectory}/.cache"
-        "${profile.homeDirectory}/.local/share/Trash"
-        "${profile.homeDirectory}/.local/share/flatpak"
-        "${profile.homeDirectory}/.local/share/Steam/steamapps/common"
-        "${profile.homeDirectory}/.local/share/Steam/steamapps/downloading"
-        "${profile.homeDirectory}/.local/share/Steam/steamapps/shadercache"
-        "${profile.homeDirectory}/.local/share/Steam/steamapps/temp"
-        "${profile.homeDirectory}/.cargo/registry"
-        "${profile.homeDirectory}/.cargo/git"
-        "**/node_modules"
-        "**/.venv"
-        "**/.direnv"
-        "**/__pycache__"
-      ];
-      pruneOpts = [
-        "--keep-daily 7"
-        "--keep-weekly 4"
-        "--keep-monthly 6"
-      ];
-      timerConfig = {
-        OnCalendar = "daily";
-        Persistent = true;
-        RandomizedDelaySec = "1h";
-      };
+    pruneOpts = [
+      "--keep-daily 7"
+      "--keep-weekly 4"
+      "--keep-monthly 6"
+    ];
+    timerConfig = {
+      OnCalendar = "daily";
+      Persistent = true;
+      RandomizedDelaySec = "1h";
     };
+  };
 
-    systemd.services.restic-home-password = {
-      description = "Initialize the persistent local backup password";
-      path = [
-        pkgs.coreutils
-        pkgs.openssl
-      ];
-      script = builtins.readFile ../pkgs/restic-password.sh;
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        StateDirectory = "restic";
-        StateDirectoryMode = "0700";
-        UMask = "0077";
-      };
+  systemd.services.restic-backups-home = {
+    # Only when the disk is really there, or the backup would fill this one.
+    unitConfig = {
+      RequiresMountsFor = [ "/mnt/storage" ];
+      ConditionPathIsMountPoint = "/mnt/storage";
     };
-
-    systemd.services.restic-backups-home = {
-      requires = [ "restic-home-password.service" ];
-      # Wait for the real filesystem, including when it uses systemd automount.
-      # Never create a repository in the root filesystem beneath an absent mount.
-      unitConfig = {
-        RequiresMountsFor = [ mountPoint ];
-        ConditionPathIsMountPoint = mountPoint;
-      };
-      # This local repository does not need network-online.target.
-      wants = lib.mkForce [ ];
-      after = lib.mkForce [ "restic-home-password.service" ];
-      serviceConfig = {
-        Nice = 19;
-        IOSchedulingClass = "idle";
-      };
+    wants = lib.mkForce [ ];
+    after = lib.mkForce [ ];
+    preStart = lib.mkBefore ''
+      [[ -s ${password} ]] || (umask 077 && ${pkgs.openssl}/bin/openssl rand -base64 48 > ${password})
+    '';
+    serviceConfig = {
+      StateDirectory = "restic";
+      StateDirectoryMode = "0700";
+      Nice = 19;
+      IOSchedulingClass = "idle";
     };
   };
 }

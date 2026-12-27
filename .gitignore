@@ -1,14 +1,5 @@
-# nixos-rebuild build drops this symlink; it must never be committed.
 result
-
-# Python helpers and tests generate these locally.
 __pycache__/
 *.pyc
-
-# Generated locally from /etc/nixos during deployment.
-/nixos/hardware-configuration.nix
-
+# Written by the old setup; nothing reads it any more.
 /nixos/local-profile.nix
-/nixos/local-system.json
-
-/non-nixos/local-profile.json

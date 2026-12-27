@@ -1,0 +1,1 @@
+{ "stateVersion": "26.05", "bootLoader": { "systemd-boot": { "enable": true }, "efi": { "canTouchEfiVariables": true } } }

@@ -28,15 +28,15 @@ jobs:
             experimental-features = nix-command flakes
       - name: Update inputs and the CachyOS EAC pins
         run: |
-          nix flake update
-          nix run .#eac-update || echo '::warning::CachyOS pins not refreshed; keeping the current ones'
+          nix flake update --flake path:.
+          nix run path:.#eac-update || echo '::warning::CachyOS pins not refreshed; keeping the current ones'
       - name: Commit in the owner's name
         id: commit
         run: |
           if git diff --quiet; then echo 'Everything is up to date'; exit 0; fi
-          git config user.name "$(nix eval --raw --file nixos/profile.nix displayName)"
-          git config user.email "$(nix eval --raw --file nixos/profile.nix gitEmail)"
-          git commit --quiet -m 'Weekly update of flake.lock' -- flake.lock nixos/pkgs/cachyos-eac.json
+          git config user.name "Omar Dardery"
+          git config user.email oadardery@gmail.com
+          git commit --quiet -m 'Weekly update of flake.lock' -- flake.lock nixos/eac/pins.json
           git push --force origin "HEAD:refs/heads/$BRANCH"
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
