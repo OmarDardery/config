@@ -8,7 +8,6 @@
     ./shell.nix
     ./git.nix
     ./nix-tools.nix
-    ../../non-nixos/home/editors
     inputs.noctalia.homeModules.default
     inputs.umbriel.homeModules.default
     inputs.luciole.homeModules.default
@@ -18,6 +17,7 @@
     ./noctalia.nix
     ./tablet.nix
     ./umbriel.nix
+    ./vscodium.nix
     ./kitty.nix
   ];
   home.username = profile.username;

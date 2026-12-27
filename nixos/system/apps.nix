@@ -33,6 +33,7 @@ in
       unzip
       _7zz
       nwg-displays
+      pdfarranger
       wl-mirror
     ])
     ++ lib.optionals isLaptop [

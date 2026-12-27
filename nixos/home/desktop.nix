@@ -1,14 +1,8 @@
 {
   pkgs,
-  inputs,
   ...
 }:
 {
-  # Install WinBoat per user, without pulling in the obsolete Electron 40
-  # package from the system's stable Nixpkgs.
-  home.packages = [
-    inputs.noctalia.inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.winboat
-  ];
   # Claude Code (`claude`) comes from Anthropic's native installer, which
   # self-updates in the background. It is unfree, so Nix caches never hold it
   # and every version bump blocked `up` on a slow origin download. nix-ld

@@ -18,7 +18,7 @@ kernel via the upstream pinned overlay.
 | `system/apps.nix` | Everyday apps, CLI utilities, fonts, display tools and Flatpaks |
 | `system/desktop.nix` | Umbriel session, Noctalia Greeter, portals and audio |
 | `system/networking.nix` | NetworkManager, DNS and Tailscale |
-| `system/dev.nix` | Docker, VirtualBox and engineering tools |
+| `system/engineering.nix` | FreeCAD, OrcaSlicer and ESP32 USB access |
 | `system/tools.nix` | Diagnostics and Wireshark |
 | `home/` | User programs and preferences |
 | `../non-nixos/` | Independent native Linux dotfile installer |
@@ -101,15 +101,15 @@ native taskbar widget replaces both the dock and the Smart Taskbar plugin; see
 Home Manager directly owns editor settings, shell files and desktop dotfiles.
 Edit Nix-managed preferences in `home/` and rebuild. Existing conflicting files
 are backed up using Home Manager's `.bak` policy; if a `.bak` already exists,
-move it aside before retrying. Extra local LazyVim files and user-installed
-Zed extensions and settings changed in its UI remain yours. Plugins are downloaded by LazyVim on first use;
-language toolchains belong in each project’s own `shell.nix`.
+move it aside before retrying. VSCodium extensions you install yourself and
+settings you change in its UI remain yours; the declared ones are merged in at
+each rebuild. Claude Code and Google Antigravity are pinned in
+`pkgs/vscode-extensions.nix`, so updates do not download them again.
 
 Steam and GameMode use the normal NixOS modules. There is no Millennium/client
-fork or theme installer. Engineering tools are included by default. FreeCAD and
-PlatformIO use Nix. WinBoat is a Home Manager package from Noctalia's already
-pinned newer Nixpkgs (v0.9.2, Electron 43); Docker stays a system service,
-socket-activated so the daemon starts on first use rather than at boot.
+fork or theme installer. FreeCAD comes from Nix. ESP32 boards work over USB
+through PlatformIO's udev rules; PlatformIO itself belongs in a project's
+`shell.nix`.
 Heroic (Nixpkgs) installs Epic, GOG and Amazon games.
 OrcaSlicer, Discord and ProtonPlus use the declared Flathub installation. Existing Flatpak
 apps/data are preserved and configured apps update during activation. The font
@@ -130,9 +130,7 @@ the default boot entry; normal `linux-cachyos-latest` generations stay in the
 menu and behind `sudo boot-once normal`. The installed boot
 target and state versions are captured once in `local-system.json`; updates do
 not advance state versions. The personal data disk is mounted only when detected.
-Tailscale, Docker, VirtualBox (KVM backend, works in both boots) and
-diagnostics are enabled by default. WinBoat no longer
-uses the stable Nixpkgs package with insecure Electron 40. Printing/scanning,
+Tailscale and diagnostics are enabled by default. Printing/scanning,
 including their discovery services, are disabled until
 `workstation.printing.enable = true;` is selected.
 Backups are enabled when the personal storage disk is configured.
@@ -170,4 +168,17 @@ without sudo for members of the `wireshark` group through a setcap `dumpcap`
 wrapper; log out and back in after the first rebuild. USB capture is off.
 
 Use [Nix profiles](APPS.md) for apps you want outside the declarative config.
-There are no shared dev shells or project templates in this repository.
+
+## Projects
+
+The system has no compilers, language servers or project tools. Each project
+brings its own in a `shell.nix`:
+
+```sh
+mkdir -p ~/my-project && cd ~/my-project
+newshell          # copies shell.nix and .envrc here and allows them
+codium .
+```
+
+Uncomment or add the packages you need in `shell.nix` and save. The terminal and
+VSCodium pick them up when you enter the folder, and drop them when you leave.

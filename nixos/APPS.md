@@ -34,6 +34,32 @@ curl -fsSL https://claude.ai/install.sh | bash
 claude doctor
 ```
 
+The Claude Code extension for VSCodium is separate and already declared.
+
+## Logisim Evolution and Greenlight
+
+Neither is in this config, so a copy on the laptop was installed by hand. Find it:
+
+```sh
+nix profile list | grep -iE 'logisim|greenlight'
+flatpak list --app | grep -iE 'logisim|greenlight'
+find ~ /opt -xdev \( -iname '*logisim*' -o -iname '*greenlight*' \) \
+  -not -path '*/.git/*' -not -path '*/.cache/*' 2>/dev/null
+```
+
+Remove it with the line that matches where it was found:
+
+```sh
+nix profile remove logisim-evolution          # exact name from the first list
+nix profile remove greenlight
+flatpak uninstall --delete-data com.github.reds.LogisimEvolution
+flatpak uninstall --delete-data io.github.unknownskl.greenlight
+```
+
+An AppImage or `.jar`, its `.desktop` file in `~/.local/share/applications`, and
+its settings folder (`~/.config/greenlight`, `~/.java/.userPrefs/com/cburch`) can
+go to the trash with `trash-put PATH`. Keep your `.circ` files.
+
 ## Browse, update and remove installed apps
 
 ```sh

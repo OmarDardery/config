@@ -58,8 +58,7 @@ Hardware-level power savers in `hardware.nix`:
 - **GPUs & video decode**: The NVIDIA dGPU uses fine-grained runtime PM (D3cold
   when idle; wakes only for `nvidia-offload`). `LIBVA_DRIVER_NAME=radeonsi` and
   `mpv`'s `vo=gpu-next` / `hwdec=auto-safe` keep hardware video decoding on the
-  AMD VCN engine so watching video never wakes the dGPU. Zed is wrapped to see
-  only the AMD Vulkan ICD.
+  AMD VCN engine so watching video never wakes the dGPU.
 - **Charge cap**: The 80% charge limit in `hardware.nix` preserves battery
   longevity (at ~20% less single-charge runtime).
 

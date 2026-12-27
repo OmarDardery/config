@@ -18,7 +18,7 @@ package from Brave's official repository (apt, dnf, zypper or AUR
 `brave-origin-bin`) by following https://brave.com/origin/linux/. Mod+B runs
 `brave-origin`.
 Flatpaks install under the current user; no sudo is used during activation.
-The distro supplies Neovim, VSCodium, Zsh, Starship, Kitty, Thunar, the compositor,
+The distro supplies VSCodium, Zsh, Starship, Kitty, Thunar, the compositor,
 Flatpak and drivers. Home Manager manages their dotfiles without installing the
 applications or changing the account login shell.
 
