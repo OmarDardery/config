@@ -1,45 +1,62 @@
 name: Update flake.lock
+# Updates the lock file on its own branch, runs the full CI on that exact commit,
+# and moves main to it only when everything passes.
 on:
   schedule:
-    - cron: '0 3 * * 5' # Fridays 05:00 Cairo
+    - cron: '23 1 * * 5' # Fridays, early morning in Cairo
   workflow_dispatch:
 permissions:
-  contents: write
-  pull-requests: write
-  actions: write
+  contents: read
 concurrency:
   group: update-flake
+env:
+  BRANCH: update-flake-lock
 jobs:
   update:
     runs-on: ubuntu-latest
-    env:
-      BRANCH: update-flake-lock
-      GH_TOKEN: ${{ github.token }}
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.commit.outputs.commit }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
       - uses: cachix/install-nix-action@75c75c31ebece974e48ebc36b4ad125bd97bd97b # v31
         with:
           extra_nix_config: |
             experimental-features = nix-command flakes
-      - name: Update inputs
+      - name: Update inputs and the CachyOS EAC pins
         run: |
-          nix flake update --commit-lock-file --option commit-lock-file-summary 'flake.lock: weekly update'
-        env:
-          GIT_AUTHOR_NAME: github-actions[bot]
-          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          GIT_COMMITTER_NAME: github-actions[bot]
-          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-      - name: Open or refresh the pull request
+          nix flake update
+          nix run .#eac-update || echo '::warning::CachyOS pins not refreshed; keeping the current ones'
+      - name: Commit in the owner's name
+        id: commit
         run: |
-          if git diff --quiet origin/main -- flake.lock; then
-            echo 'flake.lock already up to date'; exit 0
-          fi
+          if git diff --quiet; then echo 'Everything is up to date'; exit 0; fi
+          git config user.name "$(nix eval --raw --file nixos/profile.nix displayName)"
+          git config user.email "$(nix eval --raw --file nixos/profile.nix gitEmail)"
+          git commit --quiet -m 'Weekly update of flake.lock' -- flake.lock nixos/pkgs/cachyos-eac.json
           git push --force origin "HEAD:refs/heads/$BRANCH"
-          repo='${{ github.repository }}'
-          open=$(gh api "repos/$repo/pulls?head=${repo%%/*}:$BRANCH&state=open" --jq length)
-          if [ "$open" = 0 ]; then
-            gh api "repos/$repo/pulls" -f title='flake.lock: weekly update' -f head="$BRANCH" -f base=main \
-              -f body="$(git log -1 --format=%b)"
-          fi
-          # Pushes made with GITHUB_TOKEN do not start other workflows; dispatch CI explicitly.
-          gh api -X POST "repos/$repo/actions/workflows/nix.yml/dispatches" -f ref="$BRANCH"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: update
+    if: needs.update.outputs.commit != ''
+    uses: ./.github/workflows/nix.yml
+    with:
+      ref: ${{ needs.update.outputs.commit }}
+
+  publish:
+    needs: [update, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.update.outputs.commit }}
+      # Never forced: if main moved meanwhile this fails and next week tries again.
+      - run: |
+          git push origin "HEAD:refs/heads/main"
+          git push origin --delete "$BRANCH"

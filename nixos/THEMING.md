@@ -69,7 +69,7 @@ sites, uBlock Origin and the theme.
 | Record the screen | Control center → Record |
 | Screenshot, color picker | Launcher → Screenshot, Color Picker |
 | Install or remove an app | Launcher → Bazaar (Flatpak) |
-| Update everything | Launcher → Update System (asks for your password) |
+| Update everything now | Launcher → Update System (asks for your password) |
 
 ## Settings changed by hand
 
