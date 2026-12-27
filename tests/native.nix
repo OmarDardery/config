@@ -26,8 +26,8 @@ assert !h.programs.neovim.enable && !h.programs.vscodium.enable;
 assert builtins.all (id: builtins.elem id ids) [
   "org.libreoffice.LibreOffice"
   "com.github.xournalpp.xournalpp"
+  "app.zen_browser.zen"
 ];
-assert !(builtins.elem "app.zen_browser.zen" ids);
 {
   activation = h.home.activationPackage.drvPath;
 }

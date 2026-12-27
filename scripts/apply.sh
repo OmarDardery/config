@@ -68,6 +68,12 @@ repository=${repository%.git}
 [[ -z "$host" || "$host" =~ ^[A-Za-z0-9_-]+$ ]] || die 'invalid host name'
 [[ -z "$hardware" || "$hardware" == generic || "$hardware" == asus-tuf-a14 ]] || die 'unknown hardware profile'
 username=$(id -un)
+# Zen rewrites its spaces and pins while it runs, so a rebuild leaves them alone.
+# It holds a lock on this file for as long as it is open.
+zen_lock="${XDG_CONFIG_HOME:-$HOME/.config}/zen/default/.parentlock"
+if [[ -e "$zen_lock" ]] && grep -q ":$(stat -c %i "$zen_lock") " /proc/locks 2>/dev/null; then
+  printf 'Warning: Zen is open. Changes to its spaces or pins will be skipped; close it and run build again to apply them.\n' >&2
+fi
 [[ "$username" =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]] || die 'unsupported account name'
 repo_dir=$(realpath -m -- "$repo_dir")
 [[ "$repo_dir" != *[\?#]* ]] || die 'checkout path cannot contain ? or #'

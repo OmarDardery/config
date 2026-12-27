@@ -65,7 +65,11 @@ in
       "global-menu"
     ];
     center = [ "taskbar" ];
-    end = (if claudeSessions then [ "claude-sessions" ] else [ ]) ++ [
+    end = [
+      "duet"
+    ]
+    ++ (if claudeSessions then [ "claude-sessions" ] else [ ])
+    ++ [
       "media"
       "privacy"
       "recorder"
@@ -302,7 +306,7 @@ in
     taskbar = {
       pinned = [
         "dev.noctalia.luciole"
-        "brave-origin"
+        "zen-beta"
         "com.discordapp.Discord"
         "com.github.xournalpp.xournalpp"
         "codium"
@@ -335,6 +339,13 @@ in
       title_scroll = "on_hover";
     };
     privacy.hide_inactive = true;
+    # Claude Duet drops down over whatever is open; click again to hide it.
+    duet = {
+      type = "custom_button";
+      glyph = "message-circle";
+      tooltip = "Claude Duet";
+      actions.left = "exec umbriel msg scratchpad-toggle duet";
+    };
     global-menu.type = "amancode22/global-menu:menubar";
     claude-sessions.type = "lfdominguez/claude-sessions:bar";
     recorder.type = "noctalia/screen_recorder:recorder";

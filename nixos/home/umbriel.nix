@@ -109,6 +109,11 @@ in
           name = "calculator";
           spawn_when_empty = "gnome-calculator";
         }
+        {
+          # Claude Duet starts the first time it is opened, then only hides.
+          name = "duet";
+          spawn_when_empty = "zen-beta --no-remote -P duet --name duet";
+        }
       ];
       # Mission Control: rest the pointer in the top-left corner to see every
       # window, with a strip of workspaces along the top.
@@ -235,7 +240,8 @@ in
         "Mod+Shift+Escape" = once "cheatsheet-open";
         "Mod+T" = spawn "kitty";
         "Mod+Shift+F23" = spawn "kitty";
-        "Mod+B" = spawn "brave-origin";
+        "Mod+B" = spawn "zen-beta";
+        "Mod+Alt+D" = once "scratchpad-toggle duet";
         "Mod+E" = spawn "luciole";
         "Mod+I" = spawn "codium";
         "Mod+Shift+X" = spawn "xournalpp";
@@ -410,6 +416,15 @@ in
           default_focused = true;
         }
         {
+          match.app_id = "^duet$";
+          default_scratchpad = "duet";
+          default_focused = true;
+          default_floating_size_px = {
+            width = 480;
+            height = 720;
+          };
+        }
+        {
           match.is_dialog = true;
           title_bar_buttons = [ "close" ];
         }
@@ -426,7 +441,7 @@ in
           };
         }
         {
-          match.app_id = "^(brave-origin|com\\.brave\\.Origin)";
+          match.app_id = "^zen-beta$";
           shadow = false;
         }
         # Retain Umbriel's shell and share-picker placement rules.

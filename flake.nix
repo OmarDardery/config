@@ -22,6 +22,12 @@
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "noctalia/nixpkgs";
     };
+    # Follows my Nixpkgs, so Zen shares its libraries with the rest of the system.
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";

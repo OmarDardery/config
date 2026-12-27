@@ -26,6 +26,7 @@ in
     packages = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [
+        "app.zen_browser.zen"
         "com.github.xournalpp.xournalpp"
         "org.libreoffice.LibreOffice"
         "org.gnome.Papers"
