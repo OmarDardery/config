@@ -67,6 +67,14 @@ in
           natural_scroll = true;
           # Two-finger click opens context menus, as on a Mac trackpad.
           click_method = "clickfinger";
+          # Three fingers sideways switches spaces, up shows every window.
+          # Four fingers keep Umbriel's defaults: up for spaces, down for windows.
+          gestures.three_finger = {
+            left = "workspaces";
+            right = "workspaces";
+            up = "overview_spread";
+            down = "none";
+          };
         };
         mouse.accel_profile = "flat";
         focus = {
@@ -104,22 +112,29 @@ in
           spawn_when_empty = "gnome-calculator";
         }
       ];
-      # Mission Control: rest the pointer in the top-left corner.
+      # Mission Control: rest the pointer in the top-left corner to see every
+      # window, with a strip of workspaces along the top.
       hot_corners.top_left = {
         enabled = true;
         delay_ms = 250;
-        action = "overview-toggle";
+        action = "overview-toggle spread";
       };
       layout = {
-        # Niri-like horizontal scrolling strip by default; Super+D toggles stacking.
-        mode = "scrolling";
+        # Windows float and snap by default, as on a Mac; Super+D switches the
+        # current workspace to the scrolling strip.
+        mode = "stacking";
         gap = 10;
         extent_presets = [
           0.33333
           0.5
           0.66667
         ];
-        stacking.drop_zones = true;
+        stacking = {
+          drop_zones = true;
+          # Dragging to the top edge fills the screen; other edges give halves
+          # and corners give quarters.
+          drop_zone_actions.top = "maximize";
+        };
         scrolling = {
           default_extent_fraction = 0.5;
           center_focused = "on_overflow";
@@ -171,7 +186,8 @@ in
           offset_y = 14;
         };
         tab_bar = {
-          style = "indicator";
+          # A thin strip without titles.
+          title_format = "";
           position = "right";
           height = 2;
           hide_when_single = true;
@@ -208,7 +224,8 @@ in
         windows_drag.physics = false;
         border.curve = "spring:1,1000";
         dialogs.dim = 0.25;
-        layers.enabled = true;
+        # Noctalia animates its own surfaces; doing it twice causes glitches.
+        layers.enabled = false;
         scratchpad = {
           dim = 0.35;
           blur = true;
@@ -230,7 +247,7 @@ in
         "Mod+E" = spawn "luciole";
         "Mod+I" = spawn "zeditor";
         "Mod+Shift+X" = spawn "xournalpp";
-        "Mod+Shift+C" = spawn "hyprpicker -a";
+        "Mod+Shift+C" = noctalia "color-pick";
         "Mod+Ctrl+E" = spawn "kitty nvim ${lib.escapeShellArg profile.configRepo}";
         "Mod+Shift+D" = spawn "nwg-displays";
         "Mod+grave" = once "scratchpad-toggle terminal";
@@ -263,10 +280,10 @@ in
         "Mod+Alt+E" = noctalia "panel-toggle launcher /emo";
         "Mod+Ctrl+Shift+R" = once "config-reload";
 
-        "Print" = spawn "screenshot-desktop region";
-        "Mod+Shift+S" = spawn "screenshot-desktop region";
-        "Mod+Shift+A" = spawn "screenshot-desktop annotate";
-        "Shift+Print" = spawn "screenshot-desktop fullscreen";
+        "Print" = noctalia "screenshot-region";
+        "Mod+Shift+S" = noctalia "screenshot-region";
+        "Mod+Shift+A" = noctalia "screenshot-region --annotate";
+        "Shift+Print" = noctalia "screenshot-fullscreen all";
         "Ctrl+Print" = noctalia "screenshot-window";
         "Alt+Print" = noctalia "screenshot-annotate";
         "Mod+P" = once "window-toggle-pinned";
@@ -292,13 +309,14 @@ in
         "Mod+J" = rowAction "focus-down";
         "Mod+Alt+Right" = "column-focus-tab-next";
         "Mod+Alt+Left" = "column-focus-tab-previous";
-        "Mod+Ctrl+Left" = "column-move-left";
+        # Halves of the screen, as with dragging to an edge.
+        "Mod+Ctrl+Left" = "window-set-region left";
         "Mod+Ctrl+H" = "column-move-left";
-        "Mod+Ctrl+Right" = "column-move-right";
+        "Mod+Ctrl+Right" = "window-set-region right";
         "Mod+Ctrl+L" = "column-move-right";
-        "Mod+Ctrl+Up" = rowAction "move-up";
+        "Mod+Ctrl+Up" = once "window-toggle-maximize";
         "Mod+Ctrl+K" = rowAction "move-up";
-        "Mod+Ctrl+Down" = rowAction "move-down";
+        "Mod+Ctrl+Down" = "window-clear-region";
         "Mod+Ctrl+J" = rowAction "move-down";
         "Mod+Home" = "column-focus-first";
         "Mod+End" = "column-focus-last";
@@ -328,7 +346,8 @@ in
         "Mod+Ctrl+Tab" = "workspace-focus-last";
 
         # Window sizing and placement.
-        "Mod+C" = "column-center";
+        "Mod+C" = "window-center";
+        "Mod+Ctrl+C" = "column-center";
         "Mod+Minus" = "window-modify-primary-extent -0.05";
         "Mod+Equal" = "window-modify-primary-extent +0.05";
         "Mod+Shift+Minus" = "window-modify-secondary-extent -0.05";
@@ -356,6 +375,7 @@ in
         };
         "Mod+Shift+P" = once "dpms-off";
         "Mod+O" = once "overview-toggle";
+        "Mod+Shift+O" = once "overview-toggle spread";
 
         # macOS-style aliases.
         "Mod+Tab" = noctalia "window-switcher hold";
@@ -363,8 +383,8 @@ in
         "Mod+M" = once "window-minimize";
         "Mod+Alt+M" = once "window-restore-minimized";
         "Mod+Ctrl+F" = once "window-toggle-fullscreen";
-        "Mod+Shift+3" = spawn "screenshot-desktop fullscreen";
-        "Mod+Shift+4" = spawn "screenshot-desktop region";
+        "Mod+Shift+3" = noctalia "screenshot-fullscreen all";
+        "Mod+Shift+4" = noctalia "screenshot-region";
         "Mod+Shift+5" = noctalia "screenshot-annotate";
       }
       // lib.listToAttrs (
@@ -426,11 +446,6 @@ in
           };
         }
         {
-          match.app_id = "^com\\.gabm\\.satty$";
-          default_floating = true;
-          default_focused = true;
-        }
-        {
           match.app_id = "^(brave-origin|com\\.brave\\.Origin)";
           shadow = false;
         }
@@ -489,6 +504,8 @@ in
         ${display.laptopOutput} = {
           mode = "${toString display.laptopWidth}x${toString display.laptopHeight}@${toString display.laptopRefreshAC}";
           scale = display.laptopScale;
+          # Workspaces sit side by side, like Spaces.
+          workspace_axis = "horizontal";
           position = [
             0
             0
@@ -498,6 +515,7 @@ in
           # Let each monitor/projector choose its preferred resolution and refresh.
           enabled = true;
           scale = 1.0;
+          workspace_axis = "horizontal";
           position = [
             display.laptopLogicalWidth
             0

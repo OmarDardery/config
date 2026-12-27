@@ -282,6 +282,12 @@ in
     corner_radius_scale = 1.2;
     font_family = "Inter";
     polkit_agent = true;
+    # Every capture is saved and copied; Umbriel draws the selection.
+    screenshot = {
+      directory = "~/Pictures/Screenshots";
+      save_to_file = true;
+      copy_to_clipboard = true;
+    };
     greeter_sync.auto_sync = true;
     setup_wizard_enabled = false;
     settings_window_translucent = true;
