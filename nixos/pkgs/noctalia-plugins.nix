@@ -14,29 +14,20 @@ let
     owner = "noctalia-dev";
     repo = "community-plugins";
     rev = "2aa247e8fcfee57e520048e02eca3e33dfebfe67";
-    hash = "sha256-H3/ChTWnJQk7wYaGhOk1QzuNpYaW0YXf3CBqoLAbOak=";
+    hash = "sha256-xA6q0M9BaVywTgiOOgWi2LNg7HEaD0GFVfaud6Ubzis=";
     # The whole repository is over 100 MB of screenshots.
     sparseCheckout = [
-      "/global-menu/"
       "/claude-sessions/"
       "/battery-power-management/"
     ];
     nonConeMode = true;
   };
-  python = pkgs.python3.withPackages (ps: [
-    ps.dbus-python
-    ps.pygobject3
-  ]);
 in
 pkgs.runCommand "noctalia-plugins" { } ''
     mkdir $out
     cp -r ${official}/screen_recorder $out/
-    cp -r ${community}/{global-menu,claude-sessions,battery-power-management} $out/
+    cp -r ${community}/{claude-sessions,battery-power-management} $out/
     chmod -R u+w $out
-
-    # Give the menu helper its own Python and wtype instead of installing them.
-    substituteInPlace $out/global-menu/entries/service.luau \
-      --replace-fail '"python3 %s --data' '"PATH=${pkgs.wtype}/bin:$PATH ${python}/bin/python3 %s --data'
 
     # Use whichever battery exists: these laptops name it BAT0 or BAT1.
     substituteInPlace $out/battery-power-management/service.luau \
@@ -46,8 +37,7 @@ pkgs.runCommand "noctalia-plugins" { } ''
       return d'
 
     # Battery: poll less, and only when there is something to follow. As shipped the
-    # recorder starts a process every two seconds even when nothing records, and the
-    # menu widget wakes four times a second for a rare retry.
+    # recorder starts a process every two seconds even when nothing records.
     substituteInPlace $out/screen_recorder/recorder_service.luau \
       --replace-fail '    stateGeneration += 1
   ' '    stateGeneration += 1
@@ -57,19 +47,6 @@ pkgs.runCommand "noctalia-plugins" { } ''
   ' '    tickCount += 1
       if state == "idle" then noctalia.setUpdateInterval(60000) end
   '
-    substituteInPlace $out/global-menu/entries/widget.luau \
-      --replace-fail 'noctalia.setUpdateInterval(TICK_MS)' 'noctalia.setUpdateInterval(60000)' \
-      --replace-fail '    pendingReopenSince = noctalia.nowMs()
-  ' '    pendingReopenSince = noctalia.nowMs()
-      noctalia.setUpdateInterval(TICK_MS)
-  ' \
-      --replace-fail 'if pendingReopenSince == nil then return end' \
-        'if pendingReopenSince == nil then noctalia.setUpdateInterval(60000) return end'
-    substituteInPlace $out/global-menu/daemon/globalmenu_daemon.py \
-      --replace-fail 'HEARTBEAT_MS = 4000' 'HEARTBEAT_MS = 30000'
-    substituteInPlace $out/global-menu/entries/service.luau \
-      --replace-fail 'noctalia.setUpdateInterval(6000)' 'noctalia.setUpdateInterval(30000)' \
-      --replace-fail 'nowMs - lastPingMs > 15000' 'nowMs - lastPingMs > 95000'
     # Sessions every 10 s instead of 2, other devices every 5 minutes instead of 1.
     substituteInPlace $out/claude-sessions/service.luau \
       --replace-fail 'noctalia.setUpdateInterval(2000)' 'noctalia.setUpdateInterval(10000)' \

@@ -7,6 +7,7 @@
 }:
 let
   display = import ../lib/display.nix;
+  palette = import ./palette.nix;
   once = action: {
     inherit action;
     repeat = false;
@@ -22,16 +23,45 @@ let
     inherit action;
     cooldown_ms = 150;
   };
-  rowAction = action: "window-${action}";
+  # Laptop: numbers belong to the whole desktop, so 3 is always the same
+  # workspace, on whichever screen it is. Umbriel reads a bare number as a name,
+  # and only outputs with named workspaces have those; elsewhere use the position.
+  workspace = n: if isLaptop then "${toString n} --create" else "--index ${toString n}";
+  # The arrow keys and Vim's H/J/K/L do the same.
+  directions = [
+    {
+      keys = [
+        "Left"
+        "H"
+      ];
+      to = "left";
+    }
+    {
+      keys = [
+        "Down"
+        "J"
+      ];
+      to = "down";
+    }
+    {
+      keys = [
+        "Up"
+        "K"
+      ];
+      to = "up";
+    }
+    {
+      keys = [
+        "Right"
+        "L"
+      ];
+      to = "right";
+    }
+  ];
   windowPop = {
     style = "popin";
     curve = "spring:1,1900";
     scale = 0.97;
-  };
-  glyphs = {
-    close = "#4D0000FF";
-    minimize = "#995700FF";
-    maximize = "#006500FF";
   };
 in
 {
@@ -44,13 +74,11 @@ in
         "${config.xdg.stateHome}/noctalia/theme/umbriel.toml"
       ];
       general = {
-        autostart = [ "noctalia" ];
         mod_key = "Super";
         show_cheatsheet = false;
         focus_on_activate = true;
       };
       input = {
-        # Desktop-style focus and pointer controls.
         client_window_drag = true;
         mod_right_double_click = "maximize";
         keyboard = {
@@ -63,10 +91,9 @@ in
           tap_and_drag = true;
           disable_while_typing = true;
           natural_scroll = true;
-          # Two-finger click opens context menus, as on a Mac trackpad.
+          # Two-finger click opens context menus, not a corner of the pad.
           click_method = "clickfinger";
-          # Three fingers sideways switches spaces, up shows every window.
-          # Four fingers keep Umbriel's defaults: up for spaces, down for windows.
+          # Sideways switches workspace, up shows every open window.
           gestures.three_finger = {
             left = "workspaces";
             right = "workspaces";
@@ -109,24 +136,12 @@ in
           name = "calculator";
           spawn_when_empty = "gnome-calculator";
         }
-        {
-          # Claude Duet starts the first time it is opened, then only hides.
-          name = "duet";
-          spawn_when_empty = "zen-beta --no-remote -P duet --name duet";
-        }
       ];
-      # Mission Control: rest the pointer in the top-left corner to see every
-      # window, with a strip of workspaces along the top.
-      hot_corners.top_left = {
-        enabled = true;
-        delay_ms = 250;
-        action = "overview-toggle spread";
-      };
       layout = {
-        # Windows float and snap by default, as on a Mac; Super+D switches the
-        # current workspace to the scrolling strip.
-        mode = "stacking";
-        gap = 10;
+        # Windows share the screen without overlapping. Super+D switches the
+        # current workspace to free, overlapping windows and back.
+        mode = "dwindle";
+        gap = 8;
         extent_presets = [
           0.33333
           0.5
@@ -138,39 +153,23 @@ in
           # and corners give quarters.
           drop_zone_actions.top = "maximize";
         };
-        scrolling = {
-          default_extent_fraction = 0.5;
-          center_focused = "on_overflow";
-        };
-        tabs = {
-          default_display = "normal";
-          wrap_focus = false;
-        };
+        # A split stays side by side or stacked until Super+S turns it.
+        dwindle.preserve_split = true;
       };
       appearance = {
         prefer_no_csd = true;
-        # Centered title with red/yellow/green buttons on the right
-        # (listed from the title outward, so close sits at the edge).
+        # Tiles need no title bar. Floating windows get a plain one (window_rule)
+        # so they can be moved, maximized and closed with the mouse.
         title_bar = {
-          mode = "on";
-          height = 32;
+          mode = "off";
+          height = 28;
           font = "Inter Medium 10";
-          title_align = "center";
-          button_position = "right";
-          buttons = [
-            "minimize"
-            "maximize"
-            "close"
-          ];
-          button_size = 12;
-          button_corner_radius = 6;
-          button_gap = 8;
-          button_padding = 12;
-          button_glyph = "hover";
+          button_glyph = "always";
+          button_background = false;
         };
-        border_width = 1;
+        border_width = 2;
         outer_border_width = 0;
-        corner_radius = 12;
+        corner_radius = 8;
         drag_opacity = 1.0;
         # Flat and opaque: no blur or glass anywhere.
         blur.enabled = false;
@@ -180,31 +179,21 @@ in
           offset_x = 0;
           offset_y = 10;
         };
-        tab_bar = {
-          # A thin strip without titles.
-          title_format = "";
-          position = "right";
-          height = 2;
-          hide_when_single = true;
-          tab_gap = 2;
-          corner_radius = 4;
+      };
+      # The main file applies after the Noctalia palette include, so only these
+      # keys override it. Unfocused windows need a visible edge on black.
+      colors.border.unfocused = "${palette.line}FF";
+      colors.title_bar =
+        lib.genAttrs [
+          "close_glyph"
+          "maximize_glyph"
+          "minimize_glyph"
+        ] (_: "${palette.creamMuted}FF")
+        // {
+          close_glyph_hover = "${palette.red}FF";
+          maximize_glyph_hover = "${palette.cream}FF";
+          minimize_glyph_hover = "${palette.cream}FF";
         };
-      };
-      # Traffic-light buttons. The main file applies after the Noctalia palette
-      # include, so only these keys override it; bar and text colors stay themed.
-      # Unfocused windows need a visible edge on black.
-      colors.border.unfocused = "${(import ./palette.nix).line}FF";
-      colors.title_bar = {
-        close = "#FF5F57FF";
-        close_glyph = glyphs.close;
-        close_glyph_hover = glyphs.close;
-        minimize = "#FEBC2EFF";
-        minimize_glyph = glyphs.minimize;
-        minimize_glyph_hover = glyphs.minimize;
-        maximize = "#28C840FF";
-        maximize_glyph = glyphs.maximize;
-        maximize_glyph_hover = glyphs.maximize;
-      };
       animation = {
         enabled = true;
         curve = "spring:1,1700";
@@ -238,10 +227,10 @@ in
       # Explicit navigation takes precedence over Umbriel's built-in bindings.
       keybinds = {
         "Mod+Shift+Escape" = once "cheatsheet-open";
+        "Mod+Return" = spawn "kitty";
         "Mod+T" = spawn "kitty";
         "Mod+Shift+F23" = spawn "kitty";
         "Mod+B" = spawn "zen-beta";
-        "Mod+Alt+D" = once "scratchpad-toggle duet";
         "Mod+E" = spawn "luciole";
         "Mod+I" = spawn "codium";
         "Mod+Shift+X" = spawn "xournalpp";
@@ -296,108 +285,76 @@ in
         "XF86MonBrightnessUp" = locked "brightness-up";
         "XF86MonBrightnessDown" = locked "brightness-down";
 
+        # Windows: Mod+arrows focuses, Mod+Shift+arrows moves (generated below).
         "Mod+Q" = once "window-close";
-        "Mod+Left" = "window-focus-left";
-        "Mod+Right" = "window-focus-right";
-        "Mod+L" = "window-focus-right";
-        "Mod+Up" = "workspace-previous";
-        "Mod+K" = rowAction "focus-up";
-        "Mod+Down" = "workspace-next";
-        "Mod+J" = rowAction "focus-down";
-        "Mod+Alt+Right" = "column-focus-tab-next";
-        "Mod+Alt+Left" = "column-focus-tab-previous";
-        # Halves of the screen, as with dragging to an edge.
-        "Mod+Ctrl+Left" = "window-set-region left";
-        "Mod+Ctrl+H" = "column-move-left";
-        "Mod+Ctrl+Right" = "window-set-region right";
-        "Mod+Ctrl+L" = "column-move-right";
-        "Mod+Ctrl+Up" = once "window-toggle-maximize";
-        "Mod+Ctrl+K" = rowAction "move-up";
-        "Mod+Ctrl+Down" = "window-clear-region";
-        "Mod+Ctrl+J" = rowAction "move-down";
-        "Mod+Home" = "column-focus-first";
-        "Mod+End" = "column-focus-last";
-        "Mod+Ctrl+Home" = "column-move-to-first";
-        "Mod+Ctrl+End" = "column-move-to-last";
-        "Mod+Shift+Left" = "output-focus-left";
-        "Mod+Shift+Right" = "output-focus-right";
-        "Mod+Shift+Up" = "output-focus-up";
-        "Mod+Shift+Down" = "output-focus-down";
-        "Mod+Ctrl+Shift+Left" = "column-move-to-output-left";
-        "Mod+Ctrl+Shift+Right" = "column-move-to-output-right";
-        "Mod+Ctrl+Shift+Up" = "column-move-to-output-up";
-        "Mod+Ctrl+Shift+Down" = "column-move-to-output-down";
-
-        "Mod+WheelDown" = wheel (rowAction "focus-down");
-        "Mod+WheelUp" = wheel (rowAction "focus-up");
-        "Mod+Ctrl+WheelDown" = wheel "column-move-to-workspace-next";
-        "Mod+Ctrl+WheelUp" = wheel "column-move-to-workspace-previous";
-        "Mod+WheelRight" = "window-focus-right";
-        "Mod+WheelLeft" = "window-focus-left";
-        "Mod+Ctrl+WheelRight" = "column-move-right";
-        "Mod+Ctrl+WheelLeft" = "column-move-left";
-        "Mod+Shift+WheelDown" = "window-focus-right";
-        "Mod+Shift+WheelUp" = "window-focus-left";
-        "Mod+Ctrl+Shift+WheelDown" = "column-move-right";
-        "Mod+Ctrl+Shift+WheelUp" = "column-move-left";
-        "Mod+Ctrl+Tab" = "workspace-focus-last";
-
-        # Window sizing and placement.
+        "Mod+F" = once "window-toggle-maximize";
+        "Mod+Shift+F" = once "window-toggle-fullscreen";
+        "Mod+Ctrl+F" = once "window-toggle-maximize-to-edges";
+        "Mod+G" = once "window-toggle-floating";
         "Mod+C" = "window-center";
-        "Mod+Ctrl+C" = "column-center";
         "Mod+Minus" = "window-modify-primary-extent -0.05";
         "Mod+Equal" = "window-modify-primary-extent +0.05";
         "Mod+Shift+Minus" = "window-modify-secondary-extent -0.05";
         "Mod+Shift+Equal" = "window-modify-secondary-extent +0.05";
-        "Mod+F" = once "window-toggle-maximize";
-        "Mod+Shift+F" = once "window-toggle-fullscreen";
-        "Mod+W" = once "column-toggle-tabbed";
         "Mod+R" = "window-cycle-primary-extent";
         "Mod+Shift+R" = "window-cycle-primary-extent-back";
-        "Mod+Alt+R" = "window-cycle-secondary-extent";
-        "Mod+Ctrl+M" = once "window-toggle-maximize-to-edges";
-        "Mod+Comma" = "window-consume-or-expel-left";
-        "Mod+Period" = "window-consume-or-expel-right";
-        "Mod+Ctrl+Comma" = "window-consume-from-left";
-        "Mod+Ctrl+Period" = "window-consume-from-right";
-        "Mod+Shift+Space" = once "window-move-to-scratchpad stash";
-        "Mod+Ctrl+Space" = once "scratchpad-toggle stash";
-        "Mod+Alt+Space" = once "window-restore-from-scratchpad stash";
-        "Mod+Alt+Tab" = once "scratchpad-focus-next stash";
-        "Mod+Alt+1" = once "workspace-set-layout scrolling";
-        "Mod+Alt+2" = once "workspace-set-layout stacking";
-        "Mod+D" = once "workspace-set-layout toggle scrolling stacking";
+        # Hiding works on tiled windows too, unlike minimizing.
+        "Mod+M" = once "window-toggle-scratchpad stash";
+        "Mod+Shift+M" = once "scratchpad-toggle stash";
+
+        # Layout of the current workspace.
+        "Mod+D" = once "workspace-set-layout toggle dwindle stacking";
+        "Mod+S" = once "layout-toggle-split";
+        # Stacking: halves of the screen, as with dragging to an edge.
+        "Mod+Ctrl+Left" = "window-set-region left";
+        "Mod+Ctrl+Right" = "window-set-region right";
+        "Mod+Ctrl+Up" = "window-set-region top";
+        "Mod+Ctrl+Down" = "window-set-region bottom";
+        "Mod+Ctrl+BackSpace" = "window-clear-region";
+
+        # Workspaces: Mod+1-9 goes there, Mod+Shift+1-9 takes the window along
+        # (generated below).
+        "Mod+Tab" = once "workspace-focus-last";
+        "Mod+Comma" = "workspace-previous";
+        "Mod+Period" = "workspace-next";
+        "Mod+Shift+Comma" = "window-move-to-workspace-previous";
+        "Mod+Shift+Period" = "window-move-to-workspace-next";
+        "Mod+WheelUp" = wheel "workspace-previous";
+        "Mod+WheelDown" = wheel "workspace-next";
+        "Mod+Shift+WheelUp" = wheel "window-move-to-workspace-previous";
+        "Mod+Shift+WheelDown" = wheel "window-move-to-workspace-next";
+        "Mod+O" = once "overview-toggle";
+        "Mod+Shift+O" = once "overview-toggle spread";
+        # The whole workspace to the other screen.
+        "Mod+Ctrl+O" = once "workspace-move-to-output-next";
+
         "Mod+Escape" = (once "shortcuts-inhibit-toggle") // {
           allow_when_inhibited = true;
         };
         "Mod+Shift+P" = once "dpms-off";
-        "Mod+O" = once "overview-toggle";
-        "Mod+Shift+O" = once "overview-toggle spread";
-
-        # macOS-style aliases.
-        "Mod+Tab" = noctalia "window-switcher hold";
-        "Mod+H" = once "window-minimize";
-        "Mod+M" = once "window-minimize";
-        "Mod+Alt+M" = once "window-restore-minimized";
-        "Mod+Ctrl+F" = once "window-toggle-fullscreen";
-        "Mod+Shift+3" = noctalia "screenshot-fullscreen all";
-        "Mod+Shift+4" = noctalia "screenshot-region";
-        "Mod+Shift+5" = noctalia "screenshot-annotate";
+        # Built-in bindings that do nothing in these two layouts.
+        "Mod+W" = "unbind";
+        "Mod+Ctrl+Comma" = "unbind";
+        "Mod+Ctrl+Period" = "unbind";
       }
       // lib.listToAttrs (
         lib.concatMap (n: [
-          {
-            name = "Mod+${toString n}";
-            value = "workspace-switch ${toString n}";
-          }
-          {
-            name = "Mod+Ctrl+${toString n}";
-            value = "column-move-to-workspace ${toString n}";
-          }
+          (lib.nameValuePair "Mod+${toString n}" "workspace-switch ${workspace n}")
+          (lib.nameValuePair "Mod+Shift+${toString n}" "window-move-to-workspace ${workspace n}")
+          (lib.nameValuePair "Mod+KP_${toString n}" "workspace-switch ${workspace n}")
+          (lib.nameValuePair "Mod+Shift+KP_${toString n}" "window-move-to-workspace ${workspace n}")
         ]) (lib.range 1 9)
+        # At the edge, both carry on to the other screen.
+        ++ lib.concatMap (
+          { keys, to }:
+          lib.concatMap (key: [
+            (lib.nameValuePair "Mod+${key}" "window-focus-or-output-${to}")
+            (lib.nameValuePair "Mod+Shift+${key}" "window-move-or-output-${to}")
+          ]) keys
+        ) directions
       )
       // lib.optionalAttrs isLaptop {
-        "Mod+Shift+M" = spawn "mirror-laptop";
+        "Mod+Alt+M" = spawn "mirror-laptop";
         "Mod+Ctrl+Alt+T" = spawn "otd-gui";
       };
       window_rule = [
@@ -416,13 +373,8 @@ in
           default_focused = true;
         }
         {
-          match.app_id = "^duet$";
-          default_scratchpad = "duet";
-          default_focused = true;
-          default_floating_size_px = {
-            width = 480;
-            height = 720;
-          };
+          match.is_floating = true;
+          title_bar = "on";
         }
         {
           match.is_dialog = true;
@@ -433,7 +385,7 @@ in
           default_maximize = true;
         }
         {
-          match.app_id = "^(OpenTabletDriver|opentabletdriver)";
+          match.app_id = "^(OpenTabletDriver|opentabletdriver|nwg-displays)";
           default_floating = true;
           default_floating_size_px = {
             width = 960;
@@ -463,6 +415,7 @@ in
         }
         {
           match.title = "^(Picture-in-Picture|Picture in picture)$";
+          title_bar = "off";
           default_floating = true;
           default_maximize = false;
           default_position = {
@@ -489,7 +442,8 @@ in
         ${display.laptopOutput} = {
           mode = "${toString display.laptopWidth}x${toString display.laptopHeight}@${toString display.laptopRefreshAC}";
           scale = display.laptopScale;
-          # Workspaces sit side by side, like Spaces.
+          # Five are always there; 6 to 9 exist while they hold a window.
+          workspaces = map toString (lib.range 1 5);
           workspace_axis = "horizontal";
           position = [
             0
@@ -500,6 +454,8 @@ in
           # Let each monitor/projector choose its preferred resolution and refresh.
           enabled = true;
           scale = 1.0;
+          # Takes the lowest free number, 6, when it is plugged in.
+          workspaces = "global";
           workspace_axis = "horizontal";
           position = [
             display.laptopLogicalWidth

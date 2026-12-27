@@ -76,7 +76,37 @@ assert os.workstation.engineering.enable && os.workstation.diagnostics.enable;
 assert os.programs.gamemode.enable;
 assert
   flake.lib.deployment.hardwareProfile != "generic" || !os.hardware.nvidia.prime.offload.enable;
-assert home.programs.umbriel.settings.layout.mode == "stacking";
+# Tiling by default, with Super+D for overlapping windows, and a mouse-usable
+# title bar on every floating window.
+assert home.programs.umbriel.settings.layout.mode == "dwindle";
+assert builtins.any (
+  r: r.match == { is_floating = true; } && r.title_bar == "on"
+) home.programs.umbriel.settings.window_rule;
+# Numbers must reach a workspace: a bare number is a name, which only exists on
+# outputs with named workspaces.
+assert builtins.all (
+  n:
+  let
+    keys = home.programs.umbriel.settings.keybinds;
+    target =
+      if flake.lib.deployment.hardwareProfile == "asus-tuf-a14" then
+        "${toString n} --create"
+      else
+        "--index ${toString n}";
+  in
+  keys."Mod+${toString n}" == "workspace-switch ${target}"
+  && keys."Mod+Shift+${toString n}" == "window-move-to-workspace ${target}"
+) (flake.inputs.nixpkgs.lib.range 1 9);
+assert
+  flake.lib.deployment.hardwareProfile != "asus-tuf-a14"
+  || builtins.all (o: o ? workspaces) (builtins.attrValues home.programs.umbriel.settings.output);
+assert builtins.all (direction: home.programs.umbriel.settings.keybinds ? "Mod+${direction}") [
+  "Left"
+  "Down"
+  "Up"
+  "Right"
+];
+assert builtins.elem "workspaces" home.programs.noctalia.settings.bar.default.start;
 assert
   flake.lib.deployment.hardwareProfile != "asus-tuf-a14"
   || (os.hardware.nvidia.powerManagement.finegrained && os.systemd.user.services ? power-policy);
@@ -95,17 +125,16 @@ assert
 assert
   home.programs.umbriel.settings.keybinds."Shift+Print".action
   == "spawn noctalia msg screenshot-fullscreen all";
-assert home.programs.umbriel.settings.appearance.title_bar.mode == "on";
-assert home.programs.umbriel.settings.appearance.title_bar.button_position == "right";
+assert home.programs.umbriel.settings.appearance.title_bar.mode == "off";
 assert !home.services.kdeconnect.indicator;
 assert !builtins.elem "claude-code" (map flake.inputs.nixpkgs.lib.getName home.home.packages);
 assert !home.programs.noctalia.settings.desktop_widgets.enabled;
 assert home.programs.noctalia.settings.shell.launcher.app_grid;
 assert builtins.length home.programs.umbriel.settings.include.optional.files == 1;
-assert home.programs.umbriel.settings.hot_corners.top_left.action == "overview-toggle spread";
+assert !(home.programs.umbriel.settings ? hot_corners);
 assert
   home.programs.umbriel.settings.keybinds."Mod+D".action
-  == "workspace-set-layout toggle scrolling stacking";
+  == "workspace-set-layout toggle dwindle stacking";
 assert home.programs.noctalia.settings.shell.greeter_sync.auto_sync;
 assert home.programs.vscodium.enable;
 assert
@@ -118,7 +147,6 @@ assert
 assert !home.programs.noctalia.systemd.enable;
 assert
   home.programs.noctalia.settings.plugins.enabled == [
-    "amancode22/global-menu"
     "piero-93/battery-power-management"
     "noctalia/screen_recorder"
   ];
@@ -134,8 +162,7 @@ assert !os.systemd.services.config-catch-up.restartIfChanged;
 assert os.environment.etc ? "config-catch-up/hardware-configuration.nix";
 assert !os.system.autoUpgrade.enable;
 assert os.systemd.services.nix-optimise.unitConfig.ConditionACPower;
-# Zen: four spaces with public pages only, and Duet in its own profile that
-# nothing starts before its scratchpad is first opened.
+# Zen: one profile, four spaces with public pages only.
 assert
   let
     zen = home.programs.zen-browser;
@@ -152,12 +179,20 @@ assert
   && builtins.length pinned == 5
   && builtins.all (url: builtins.match "https://[a-z.]+/" url != null) pinned
   && zen.policies.ExtensionSettings ? "uBlock0@raymondhill.net"
-  && zen.profiles.duet.settings."browser.startup.homepage" == "https://claude.ai/messages"
+  && builtins.attrNames zen.profiles == [ "default" ]
   && home.xdg.mimeApps.defaultApplications."x-scheme-handler/https" == [ "zen-beta.desktop" ];
-assert builtins.any (
-  s: s.name == "duet" && s.spawn_when_empty == "zen-beta --no-remote -P duet --name duet"
-) home.programs.umbriel.settings.scratchpad;
-assert home.programs.umbriel.settings.general.autostart == [ "noctalia" ];
+# Its launcher has to win over the module's own zen-beta.
+assert
+  let
+    zen = builtins.filter (p: flake.inputs.nixpkgs.lib.hasPrefix "zen-beta" p.name) home.home.packages;
+  in
+  builtins.length zen == 2 && builtins.any (p: p.name == "zen-beta" && p.meta.priority < 0) zen;
+# Noctalia starts after a saved wallpaper is forgotten.
+assert
+  builtins.match ".*/bin/noctalia-start" (
+    builtins.head home.programs.umbriel.settings.general.autostart
+  ) != null;
+assert !builtins.elem "bazaar" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages);
 # One declared palette, and nothing translucent or blurred.
 assert home.programs.noctalia.settings.theme.source == "custom";
 assert
@@ -231,9 +266,9 @@ assert !os.documentation.nixos.enable;
 assert !os.nix.channel.enable;
 assert !home.programs.eza.enableZshIntegration;
 assert home.programs.luciole.enable && home.programs.luciole.settings.browser.view_mode == "miller";
-assert home.home.pointerCursor.name == "macOS";
-assert os.services.displayManager.noctalia-greeter.settings.cursor.theme == "macOS";
-assert home.gtk.iconTheme.name == "WhiteSur-dark";
+assert home.home.pointerCursor.name == "Bibata-Modern-Ice";
+assert os.services.displayManager.noctalia-greeter.settings.cursor.theme == "Bibata-Modern-Ice";
+assert home.gtk.iconTheme.name == "Papirus-Dark";
 assert builtins.head os.fonts.fontconfig.defaultFonts.sansSerif == "Inter";
 assert home.programs.noctalia.settings.nightlight.enabled;
 assert home.programs.umbriel.settings.keybinds."Mod+F".action == "window-toggle-maximize";

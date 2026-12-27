@@ -48,7 +48,7 @@ in
     sound_volume = 0.25;
     spectrum_frame_rate = 30;
   };
-  # Menu bar: edge-to-edge, solid black, always visible at the top.
+  # Bar: edge-to-edge, solid black, always visible at the top.
   bar.default = {
     position = "top";
     reserve_space = true;
@@ -65,19 +65,16 @@ in
     shadow = false;
     hover_highlight = true;
 
-    # Launcher and the focused app's menus | pinned and running apps | status.
+    # Launcher, workspaces and layout switch | pinned and running apps | status.
     # Privacy, recorder and notifications only appear when there is something
     # to show; Wi-Fi, Bluetooth and sound are in the control center.
     start = [
       "launcher"
-      "global-menu"
+      "workspaces"
+      "layout"
     ];
     center = [ "taskbar" ];
-    end = [
-      "duet"
-    ]
-    ++ (if claudeSessions then [ "claude-sessions" ] else [ ])
-    ++ [
+    end = (if claudeSessions then [ "claude-sessions" ] else [ ]) ++ [
       "media"
       "privacy"
       "recorder"
@@ -110,7 +107,7 @@ in
   # Nothing on the desktop.
   desktop_widgets.enabled = false;
   # No dock (off upstream by default): the bar's taskbar holds pinned and running apps.
-  # Automatic sunset-to-sunrise Night Shift following [location].
+  # Automatic sunset-to-sunrise night light following [location].
   nightlight = {
     enabled = true;
     temperature_day = 6500;
@@ -140,7 +137,7 @@ in
     hide_delay_ms = 1000;
     background_opacity = 1.0;
   };
-  # macOS-style lock screen: plain background, large clock at the top and a
+  # Lock screen: plain background, large clock at the top and a
   # slim password field low on the laptop panel. Other monitors keep the
   # default login box.
   lockscreen = {
@@ -194,7 +191,6 @@ in
   plugins = {
     auto_update = "none";
     enabled = [
-      "amancode22/global-menu"
       "piero-93/battery-power-management"
       "noctalia/screen_recorder"
     ]
@@ -275,8 +271,7 @@ in
       control_center_position = "top_right";
       floating_offset = 12;
     };
-    # One launcher for Spotlight and Launchpad (Super+Space or the bar's
-    # launcher button): an app grid with search on top.
+    # Super+Space or the bar's launcher button: an app grid with search on top.
     launcher = {
       layout = "full";
       app_grid = true;
@@ -288,7 +283,7 @@ in
       show_settings_button = false;
       show_session_button = false;
     };
-    # Cmd+Tab: a row of app icons in most-recently-used order.
+    # Alt+Tab: a row of app icons in most-recently-used order.
     window_switcher = {
       style = "icons";
       mru = true;
@@ -308,7 +303,20 @@ in
     default.path = "color:${palette.desktop}";
   };
   widget = {
-    launcher.glyph = "command";
+    launcher.glyph = "search";
+    # Click a number to go there, scroll to move along.
+    workspaces = {
+      focused_color = "primary";
+      occupied_color = "secondary";
+      empty_color = "outline_variant";
+    };
+    # The mouse way to press Super+D.
+    layout = {
+      type = "custom_button";
+      glyph = "layout-dashboard";
+      tooltip = "Tile or overlap windows on this workspace";
+      actions.left = "exec umbriel msg workspace-set-layout toggle dwindle stacking";
+    };
     # Replaces the dock. Grouped by task: files | web, chat | notes |
     # development | office | games; other running apps follow.
     taskbar = {
@@ -330,7 +338,7 @@ in
       active_indicator_color = "primary";
       focused_output_only = true;
     };
-    # Clicking the clock opens Notification Center, as on macOS.
+    # Clicking the clock opens notifications.
     clock = {
       format = "{:%a %d %b  %H:%M}";
       actions.left = "panel-toggle notifications";
@@ -347,14 +355,6 @@ in
       title_scroll = "on_hover";
     };
     privacy.hide_inactive = true;
-    # Claude Duet drops down over whatever is open; click again to hide it.
-    duet = {
-      type = "custom_button";
-      glyph = "message-circle";
-      tooltip = "Claude Duet";
-      actions.left = "exec umbriel msg scratchpad-toggle duet";
-    };
-    global-menu.type = "amancode22/global-menu:menubar";
     recorder.type = "noctalia/screen_recorder:recorder";
     battery.type = "piero-93/battery-power-management:widget";
     control-center.glyph = "settings";

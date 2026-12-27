@@ -17,15 +17,14 @@
   };
   home.pointerCursor = {
     enable = true;
-    name = "macOS";
-    package = pkgs.apple-cursor;
+    name = "Bibata-Modern-Ice";
+    package = pkgs.bibata-cursors;
     size = 24;
     gtk.enable = true;
   };
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
   gtk = {
     enable = true;
-    # Inter is the closest freely licensed match for the macOS system font.
     font = {
       name = "Inter";
       size = 11;
@@ -38,8 +37,8 @@
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
     iconTheme = {
-      name = "WhiteSur-dark";
-      package = pkgs.whitesur-icon-theme;
+      name = "Papirus-Dark";
+      package = pkgs.papirus-icon-theme;
     };
     gtk3.extraCss = ''@import url("noctalia.css");'';
     gtk4.extraCss = ''@import url("noctalia.css");'';

@@ -76,7 +76,7 @@ reported failed unit is the thing to diagnose; removing systemd would break the 
 
 Noctalia Greeter now provides graphical login via greetd, using the pinned
 upstream greeter flake (newer than the module Nixpkgs 26.11 ships).
-The greeter defaults to Umbriel, uses the macOS cursor and unlocks GNOME Keyring
+The greeter defaults to Umbriel, uses the desktop's cursor and unlocks GNOME Keyring
 through greetd PAM. Noctalia can synchronize colors/wallpaper to the greeter;
 only the dedicated appearance-sync helper is authorized without a password.
 Xorg and XWayland stay disabled; applications requiring X11 compatibility
@@ -86,16 +86,16 @@ Reboot after applying the display-manager change; do not restart
 `display-manager.service` from inside the desktop session. If the greeter fails,
 switch to a TTY and choose the prior NixOS generation from the boot menu.
 
-Umbriel starts Noctalia directly. Windows float and snap by default (stacking),
-with Super+D switching the workspace to a niri-like scrolling strip. Focus changes on
-click, not on hover. Stacking supports
-edge/corner resizing and modifier-dragging. KDE Connect runs without Plasma, with discovery and transfer firewall
+Umbriel starts Noctalia directly. Windows tile by default (dwindle), on numbered
+workspaces shown in the bar; Super+D switches a workspace to overlapping windows
+(stacking), with edge/corner resizing and snapping. Focus changes on click, not on
+hover. KDE Connect runs without Plasma, with discovery and transfer firewall
 ports opened by its NixOS module. Noctalia handles its own runtime state,
 and renders the palette in `home/palette.nix` into every app. There is no `desktop-config`
 service, palette seeder, state reconciler or font-cache refresh service.
 Noctalia takes every screenshot, saves it under Pictures/Screenshots and copies
-it to the clipboard; annotation and the color picker are built in too. A top menu bar with Noctalia's
-native taskbar widget replaces both the dock and the Smart Taskbar plugin; see
+it to the clipboard; annotation and the color picker are built in too. The bar at the top
+holds the workspaces and the pinned and running apps; there is no dock. See
 [THEMING.md](THEMING.md).
 
 Zen is the default browser; its spaces and pins are in `home/zen.nix`.

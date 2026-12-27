@@ -68,8 +68,6 @@ Hardware-level power savers in `hardware.nix`:
 | What | As shipped | Here |
 | --- | --- | --- |
 | Screen recorder, not recording | a process every 2 s, 4 wake-ups a second | once a minute |
-| App menus in the bar | 4 wake-ups a second | once a minute, faster only while a menu reopens |
-| App menu helper heartbeat | 4 s | 30 s |
 | Claude sessions / other devices | 2 s / 1 min | 10 s / 5 min |
 | Battery watts / power mode | 5 s / 15 s | 10 s / 30 s |
 | System tab in the control center | 2-10 s | 5-60 s |

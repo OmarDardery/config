@@ -59,12 +59,14 @@ softness = 28
 "Mod+Q" = { action = "window-close", repeat = false }
 "Alt+F4" = { action = "window-close", repeat = false }
 "Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
-"Mod+H" = "window-focus-left"
-"Mod+L" = "window-focus-right"
-"Mod+Left" = "window-focus-left"
-"Mod+Right" = "window-focus-right"
-"Mod+Up" = "workspace-previous"
-"Mod+Down" = "workspace-next"
+# Built in: Mod+arrows focuses, Mod+Shift+arrows moves, Mod+1-9 goes to a
+# workspace, Mod+Shift+1-9 takes the window there.
+"Mod+Tab" = { action = "workspace-focus-last", repeat = false }
+"Mod+Comma" = "workspace-previous"
+"Mod+Period" = "workspace-next"
+"Mod+S" = { action = "layout-toggle-split", repeat = false }
+"Mod+G" = { action = "window-toggle-floating", repeat = false }
+"Mod+Return" = { action = "spawn kitty", repeat = false }
 "Mod+T" = { action = "spawn kitty", repeat = false }
 "Mod+I" = { action = "spawn codium", repeat = false }
 "Mod+B" = { action = "spawn flatpak run app.zen_browser.zen", repeat = false }

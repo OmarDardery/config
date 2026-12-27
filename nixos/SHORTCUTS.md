@@ -4,37 +4,29 @@
 bindings inherited from upstream. The same physical shortcuts work with English
 or Arabic input. Power actions are available from the session menu.
 
-Open `Mod+O` and type to launch applications directly from the overview.
+Three rules cover most of it:
 
-The desktop follows macOS conventions: a solid black menu bar at the top (⌘
-launcher and the focused app's menus on the left; Luciole, Zen, Discord,
-Xournal++, VSCodium, Kitty, Writer and Steam pinned in the middle, followed by
-other running apps; Claude Duet, media while it plays, battery, Control
-Center and the clock on the right), and title bars with minimize/maximize/close
-buttons on the right (close-only on modal dialogs). There is no dock and nothing
-on the desktop. Super+Space and the ⌘ button open the same app grid (type to
-search apps, actions, or calculations). Wi-Fi, Bluetooth, sound and recording are
-in Control Center; clicking the clock opens notifications. Everything that can be
-done by mouse is listed in [THEMING.md](THEMING.md#with-the-mouse). Luciole opens
-in Column (Miller) view with Quick Look (`Space`) and `Ctrl+1`/`2`/`3` for
-Grid/List/Column views. Rest the pointer in the top-left corner, or swipe up with three fingers,
-for Mission Control (every open window, with the workspaces along the top). Swipe
-sideways with three fingers to change workspace, or up with four fingers for the
-workspace overview. Two-finger click opens context menus.
+- `Mod+arrow` looks in that direction, `Mod+Shift+arrow` takes the window there.
+- `Mod+number` goes to a workspace, `Mod+Shift+number` takes the window there.
+- `Mod+D` switches the current workspace between tiled and overlapping windows.
+
+The bar shows the launcher, the workspaces and the layout switch on the left;
+pinned and running apps in the middle; media while it plays, battery, control
+center and clock on the right. What the mouse can do is in
+[THEMING.md](THEMING.md#with-the-mouse).
 
 ## Apps and shell
 
 | Shortcut | Action |
 | --- | --- |
-| Mod+T / Mod+B / Mod+E | Kitty / Zen / Luciole |
-| Mod+Alt+D | Show or hide Claude Duet |
+| Mod+Return or Mod+T / Mod+B / Mod+E | Kitty / Zen / Luciole |
 | Mod+grave / Mod+Ctrl+Return | Terminal / calculator scratchpad |
 | Mod+Ctrl+P / Mod+Ctrl+Shift+P | Start / end presentation mode |
 | Mod+I / Mod+Ctrl+E | VSCodium / open this configuration in it |
 | Mod+Shift+X | Xournal++ (notes & PDF annotation) |
 | Mod+Shift+C | Color picker (Noctalia, copies the color) |
-| Mod+Space | Spotlight: app launcher, search and calculator |
-| Mod+Tab / Alt+Tab | App switcher (most recent first); release the modifier to activate |
+| Mod+Space | Launcher: apps, search and calculator |
+| Alt+Tab | Window switcher, most recent first; release Alt to choose |
 | Mod+A / Mod+Ctrl+S | Control center / Noctalia settings |
 | Mod+V / Mod+N | Clipboard history / notifications |
 | Mod+Shift+N / Mod+Ctrl+N | Toggle Do Not Disturb / dismiss active notifications |
@@ -45,7 +37,7 @@ workspace overview. Two-finger click opens context menus.
 | Mod+Alt+P | Cycle power profile |
 | Mod+Alt+A / Mod+Alt+B | Audio / Bluetooth controls |
 | Mod+Alt+E | Emoji picker |
-| Mod+Shift+D / Mod+Shift+M | Display configuration / laptop HDMI mirror |
+| Mod+Shift+D / Mod+Alt+M | Display configuration / laptop HDMI mirror |
 | Mod+Ctrl+Alt+T | OpenTabletDriver settings (laptop) |
 | Mod+Shift+P | Turn displays off |
 | Mod+Escape | Toggle shortcut passthrough for the focused app |
@@ -54,64 +46,64 @@ workspace overview. Two-finger click opens context menus.
 Media, microphone, volume and brightness keys remain available while locked.
 The power button locks first. `Ctrl+Alt+Delete` opens the session/power menu.
 
-## Windows and layouts
+## Workspaces
 
-Stacking is the default overlapping, freely resizable desktop layout, like macOS.
-Scrolling is the optional niri-like layout: windows form columns on an endless
-strip. Workspaces sit side by side, so that strip runs from top to bottom. Only
-floating windows can be minimized.
+Five are always there. 6 to 9 appear when you go to them and disappear once they
+are empty. Numbers are shared by all screens: an external screen starts on 6, and
+`Mod+3` goes to 3 wherever it is.
 
 | Shortcut or gesture | Action |
 | --- | --- |
-| Drag title bar | Move a window |
-| Drag edge or corner | Resize a floating window |
-| Super + left-drag | Move from anywhere on a window |
-| Super + right-drag | Resize from anywhere on a window |
-| Double-click title bar / double Super + right-click | Maximize or restore |
-| Drag to side or bottom edge / corner | Snap to half / quarter of the available screen |
-| Drag to top edge | Maximize |
-| Mod+Ctrl+Left/Right | Snap to the left or right half |
-| Mod+Ctrl+Up / Mod+Ctrl+Down | Maximize or restore / undo the snap |
-| Mod+C | Center the window |
-| Mod+F | Maximize or restore |
-| Mod+Shift+F / Mod+Ctrl+F | Fullscreen |
-| Mod+Ctrl+M | Maximize to the screen edges |
-| Mod+H / Mod+M / Mod+Alt+M | Hide (minimize) / minimize / restore last minimized |
-| Mod+Minus/Equal | Decrease/increase width 5% |
-| Mod+Shift+Minus/Equal | Decrease/increase height 5% |
-| Mod+Alt+1 / Mod+Alt+2 | Scrolling / stacking |
-| Mod+D | Toggle scrolling and stacking |
-| Mod+Ctrl+H/L, Mod+Ctrl+J/K | Scrolling: move the column / the window inside it |
-| Mod+Ctrl+C | Scrolling: center the column |
-| Mod+Left/Right, Mod+L | Focus horizontal neighbor |
-| Mod+J/K | Focus vertical neighbor |
-| Mod+Alt+Left/Right | Focus tabs |
-| Mod+W | Toggle tabs |
-| Mod+1…9 / Mod+Ctrl+1…9 | Switch workspace / move window group |
-| Mod+Up/Down | Previous/next workspace |
-| Mod+Ctrl+Tab | Last workspace |
-| Mod+Shift+arrows | Focus another monitor |
-| Mod+Q | Close |
-| Mod+O / Mod+Shift+O | Workspace overview / Mission Control (all windows) |
+| Mod+1…9 | Go to that workspace; press again to go back |
+| Mod+Shift+1…9 | Take the window there |
+| Mod+Tab | Last workspace |
+| Mod+Comma / Mod+Period, Mod+wheel, three-finger swipe | Previous / next workspace |
+| Mod+Shift+Comma / Mod+Shift+Period, Mod+Shift+wheel | Take the window to the previous / next one |
+| Mod+Ctrl+O | Send the whole workspace to the other screen |
+| Mod+O, four-finger swipe up | Overview; type there to launch an app |
+| Mod+Shift+O, three-finger swipe up | Every open window |
 
-Focus changes only on click, keybind or activation; hovering over a window does
-not focus it.
-Mouse resizing and snapping are built into Umbriel.
+## Windows
+
+| Shortcut | Action |
+| --- | --- |
+| Mod+arrows or Mod+H/J/K/L | Focus left, down, up, right; carries on to the next screen |
+| Mod+Shift+arrows or Mod+Shift+H/J/K/L | Move the window that way |
+| Mod+Q | Close |
+| Mod+F / Mod+Shift+F / Mod+Ctrl+F | Maximize / fullscreen / fill to the screen edges |
+| Mod+M / Mod+Shift+M | Hide the window (again: bring it back) / show the hidden ones |
+| Mod+G / Mod+P / Mod+C | Float or tile / keep on top / center |
+| Mod+Minus/Equal | Narrower / wider |
+| Mod+Shift+Minus/Equal | Shorter / taller |
+| Mod+R / Mod+Shift+R | Next / previous width: a third, half, two thirds |
+| Mod+left-drag / Mod+right-drag | Move / resize from anywhere on the window |
+
+Focus changes on click, keybind or activation, not by hovering.
+
+## Tiled or overlapping
+
+| | Tiled (dwindle), the default | Overlapping (stacking) |
+| --- | --- | --- |
+| New window | Splits the focused one along its longer side | Opens at its own size |
+| Title bar | None, except on floating windows | Minimize, maximize, close |
+| Own shortcut | Mod+S turns a split: side by side or on top of each other | Mod+Ctrl+arrows snap to a half, Mod+Ctrl+Backspace undoes it |
+| Mouse | Drag a window into another to rearrange | Drag to an edge: half; corner: quarter; top: maximize |
+| Mod+arrows | The window in that direction | The next or previous window |
+
+`Mod+D` or the button beside the workspaces switches the current workspace. The
+other workspaces keep theirs, until you log out.
 
 ## Capture
 
 | Shortcut | Action |
 | --- | --- |
-| Print / Mod+Shift+S / Mod+Shift+4 | Capture a region |
+| Print / Mod+Shift+S | Capture a region |
 | Mod+Shift+A | Capture a region, then draw on it |
-| Shift+Print / Mod+Shift+3 | Capture every screen |
+| Shift+Print | Capture every screen |
 | Ctrl+Print | Capture the focused window |
-| Alt+Print / Mod+Shift+5 | Open the screenshot annotator |
+| Alt+Print | Open the screenshot annotator |
 
 Noctalia takes the screenshots, saves them to Pictures/Screenshots and copies them.
-
-Mod+Shift+3/4/5 replace Umbriel's built-in "move to workspace and follow" for
-those three numbers; Mod+Ctrl+3/4/5 still move a window there.
 
 ## XP-Pen Deco mini7
 

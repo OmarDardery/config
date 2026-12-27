@@ -1,5 +1,4 @@
-# Zen: the default browser, and the small Claude Duet window.
-# Zen must be closed while a rebuild changes spaces or pins; `build` warns.
+# Zen: the default browser, with its spaces, pinned sites and theme.
 {
   config,
   lib,
@@ -34,7 +33,29 @@ let
       background: ${(import ./palette.nix).line} !important;
     }
   '';
-  shared = {
+  profile = "${config.xdg.configHome}/zen/default";
+  # The module writes spaces and pins during a rebuild only, and only into a file
+  # that Zen creates on its first start. This runs the same step when Zen starts,
+  # so they are there the first time and after a rebuild with Zen open.
+  apply = pkgs.writeShellScript "zen-apply" ''
+    VERBOSE_ECHO=:
+    ${config.home.activation.zen-browser-default.data}
+  '';
+  launcher = pkgs.writeShellApplication {
+    name = "zen-beta";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.gnugrep
+      pkgs.mozlz4a
+    ];
+    text = ''
+      profile=${lib.escapeShellArg profile}
+      apply=${apply}
+      zen=${lib.getExe' config.programs.zen-browser.finalPackage "zen-beta"}
+    ''
+    + builtins.readFile ../scripts/zen-launch.sh;
+  };
+  settings = {
     # Load the colors Noctalia renders from palette.nix.
     "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
     # The palette is dark only, for Zen itself and for pages that offer both.
@@ -47,6 +68,9 @@ let
     "startup.homepage_welcome_url.additional" = "";
     "browser.aboutwelcome.enabled" = false;
     "browser.shell.checkDefaultBrowser" = false;
+    # Vertical tabs with the address bar above them. Ctrl+S switches to compact
+    # mode, which hides both until you point at the edge.
+    "zen.view.use-single-toolbar" = true;
   };
 in
 {
@@ -71,11 +95,7 @@ in
     profiles.default = {
       id = 0;
       isDefault = true;
-      settings = shared // {
-        # Vertical tabs with the address bar above them. Ctrl+S switches to compact
-        # mode, which hides both until you point at the edge.
-        "zen.view.use-single-toolbar" = true;
-      };
+      inherit settings;
       inherit userChrome userContent;
       # Exactly these spaces: one made by hand in Zen goes at the next rebuild.
       # Tabs you pin yourself stay.
@@ -95,20 +115,9 @@ in
         ];
       };
     };
-    # Claude Duet: a separate profile without tabs or address bar. Umbriel opens
-    # it in a scratchpad on first use (umbriel.nix), never at login.
-    profiles.duet = {
-      id = 1;
-      settings = shared // {
-        "browser.startup.page" = 1;
-        "browser.startup.homepage" = "https://claude.ai/messages";
-        "browser.sessionstore.resume_from_crash" = false;
-        "browser.tabs.warnOnClose" = false;
-      };
-      userChrome = userChrome + builtins.readFile ../assets/zen-duet.css;
-      inherit userContent;
-    };
   };
+  # Found before the module's own zen-beta by the launcher entry, links and Super+B.
+  home.packages = [ (lib.hiPrio launcher) ];
 
   # Noctalia's community template, pinned like VSCodium's.
   programs.noctalia.settings.theme.templates.user = {

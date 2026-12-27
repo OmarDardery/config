@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Exercise power-policy, doctor and shared Zsh notification helpers in isolation."""
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -7,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -450,6 +452,115 @@ class EacScriptsTest(unittest.TestCase):
         self.assertIn(['sbctl', 'enroll-keys', '--microsoft', '--custom'], events)
         signed = [e[-1] for e in events if e[0] == 'sbsign']
         self.assertEqual(signed, [str(self.esp / 'EFI/nixos/normal-bzImage.efi')])
+
+
+class StartTests(unittest.TestCase):
+    """What runs right before Zen and Noctalia start."""
+    PICKED = """config_version = 20
+
+[bar.default]
+position = "bottom"
+
+[wallpaper]
+fill_mode = "fit"
+
+[wallpaper.automation]
+enabled = true
+interval_seconds = 60
+
+[wallpaper.default]
+path = "/home/me/a.png"
+
+[wallpaper.last]
+path = "/home/me/a.png"
+
+    [wallpaper.monitors."eDP-1"]
+    path = "/home/me/a.png"
+
+[[wallpaper.favorite]]
+path = "/home/me/a.png"
+"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+
+    def run_script(self, name, variables, *args):
+        # Same strictness as writeShellApplication.
+        head = 'set -euo pipefail\n' + ''.join(f'{k}="{v}"\n' for k, v in variables.items())
+        text = head + (ROOT / 'nixos/scripts' / name).read_text()
+        env = {**os.environ, 'PATH': f"{self.root / 'bin'}:{os.environ['PATH']}"}
+        res = subprocess.run(['bash', '-c', text, name, *args], text=True, capture_output=True, env=env)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        return res
+
+    def reset(self, declared='color:#0a0a0a'):
+        self.run_script('wallpaper-reset.sh', {'state': self.root, 'declared': declared})
+        return tomllib.loads((self.root / 'settings.toml').read_text())
+
+    def test_saved_wallpaper_is_forgotten_and_other_settings_stay(self):
+        saved = self.root / 'settings.toml'
+        saved.write_text(self.PICKED)
+        self.assertEqual(self.reset(), {
+            'config_version': 20,
+            'bar': {'default': {'position': 'bottom'}},
+            'wallpaper': {
+                'fill_mode': 'fit',
+                'automation': {'interval_seconds': 60},
+                'default': {}, 'last': {}, 'monitors': {'eDP-1': {}},
+                'favorite': [{'path': '/home/me/a.png'}],
+            },
+        })
+        self.assertEqual((self.root / 'settings.toml.before-wallpaper-reset').read_text(), self.PICKED)
+
+    def test_wallpaper_picked_later_stays_until_the_declared_one_changes(self):
+        saved = self.root / 'settings.toml'
+        self.run_script('wallpaper-reset.sh', {'state': self.root, 'declared': 'color:#0a0a0a'})
+        self.assertFalse(saved.exists())
+        saved.write_text(self.PICKED)
+        self.assertEqual(self.reset()['wallpaper']['default'], {'path': '/home/me/a.png'})
+        self.assertEqual(self.reset('color:#111111')['wallpaper']['default'], {})
+
+    def zen(self, *args, output='done'):
+        tools = self.root / 'bin'
+        tools.mkdir(exist_ok=True)
+        # The real step only edits a file that exists; record whether it did.
+        (self.root / 'apply').write_text(
+            f'echo "apply $(cat {self.root}/profile/zen-sessions.jsonlz4)" >>{self.root}/events\necho "{output}"\n')
+        for name, body in {'mozlz4a': 'cp "$1" "$2"', 'zen': f'echo "zen $*" >>{self.root}/events'}.items():
+            (tools / name).write_text(f'#!/bin/sh\n{body}\n')
+            (tools / name).chmod(0o755)
+        (self.root / 'events').write_text('')
+        self.run_script('zen-launch.sh', {
+            'profile': self.root / 'profile', 'apply': self.root / 'apply', 'zen': tools / 'zen'}, *args)
+        return (self.root / 'events').read_text().splitlines()
+
+    def test_zen_gets_its_spaces_before_the_very_first_start_and_only_once(self):
+        profile = self.root / 'profile'
+        profile.mkdir()
+        start = f'zen --profile {profile} https://example.org/'
+        self.assertEqual(self.zen('https://example.org/'), ['apply {}', start])
+        self.assertEqual(self.zen('https://example.org/'), [start])
+
+    def test_zen_retries_after_a_skipped_or_failed_step(self):
+        profile = self.root / 'profile'
+        profile.mkdir()
+        start = f'zen --profile {profile}'
+        for output in ('Zen Browser appears to be running', 'Failed to update'):
+            self.assertEqual(self.zen(output=output), ['apply {}', start])
+        self.assertEqual(self.zen(), ['apply {}', start])
+
+    def test_zen_is_left_alone_while_it_runs(self):
+        profile = self.root / 'profile'
+        profile.mkdir()
+        with (profile / '.parentlock').open('w') as lock:
+            fcntl.lockf(lock, fcntl.LOCK_EX)
+            self.assertEqual(self.zen(), [f'zen --profile {profile}'])
+        self.assertFalse((profile / 'zen-sessions.jsonlz4').exists())
+
+    def test_another_zen_profile_is_respected(self):
+        self.assertEqual(self.zen('-P', 'other'), ['zen -P other'])
 
 
 if __name__ == '__main__':

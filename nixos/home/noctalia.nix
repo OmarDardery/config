@@ -10,6 +10,23 @@ let
   palette = import ./palette.nix;
   settings = import ./noctalia-settings.nix;
   theme = "${config.xdg.stateHome}/noctalia/theme";
+  # Umbriel starts the shell through this. A wallpaper picked in Noctalia is saved
+  # in its state file and hides the declared one for good.
+  start = pkgs.writeShellApplication {
+    name = "noctalia-start";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gawk
+    ];
+    text = ''
+      state=${lib.escapeShellArg "${config.xdg.stateHome}/noctalia"}
+      declared=${lib.escapeShellArg settings.wallpaper.default.path}
+    ''
+    + builtins.readFile ../scripts/wallpaper-reset.sh
+    + ''
+      exec noctalia
+    '';
+  };
 in
 {
   programs.noctalia = {
@@ -66,6 +83,7 @@ in
       };
     };
   };
+  programs.umbriel.settings.general.autostart = [ (lib.getExe start) ];
   # For the wallpaper picker, if you ever want a picture again.
   xdg.dataFile."noctalia/wallpaper-samples".source = ../assets/wallpapers;
 }
