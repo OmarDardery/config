@@ -9,7 +9,7 @@ fi
 # Home Manager supplies the desktop apps and optional shell integrations.
 typeset -U path
 path=("$HOME/.local/bin" $path)
-export EDITOR=nvim
+export EDITOR=${EDITOR:-nano}
 HISTFILE=${ZDOTDIR:-$HOME}/.zsh_history
 HISTSIZE=50000
 SAVEHIST=50000

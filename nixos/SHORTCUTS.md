@@ -9,7 +9,7 @@ Open `Mod+O` and type to launch applications directly from the overview.
 The desktop follows macOS conventions: a translucent menu bar at the top (⌘
 menu/Spotlight and the focused app—or `Desktop` on an empty
 workspace—on the left; a taskbar in the middle with Luciole, Brave Origin, Discord,
-Xournal++, Zed, Kitty, Writer and Steam pinned, followed by other running apps;
+Xournal++, VSCodium, Kitty, Writer and Steam pinned, followed by other running apps;
 then Now Playing while media plays, privacy dots, tray, keyboard layout,
 volume, Bluetooth, Wi-Fi, battery, notifications, Control Center and the clock
 on the right), and translucent title bars with minimize/maximize/close buttons
@@ -32,7 +32,7 @@ workspace overview. Two-finger click opens context menus.
 | Mod+T / Mod+B / Mod+E | Kitty / Brave Origin / Luciole |
 | Mod+grave / Mod+Ctrl+Return | Terminal / calculator scratchpad |
 | Mod+Ctrl+P / Mod+Ctrl+Shift+P | Start / end presentation mode |
-| Mod+I / Mod+Ctrl+E | Zed / edit the Nix configuration tree |
+| Mod+I / Mod+Ctrl+E | VSCodium / open this configuration in it |
 | Mod+Shift+X | Xournal++ (notes & PDF annotation) |
 | Mod+Shift+C | Color picker (Noctalia, copies the color) |
 | Mod+Space | Spotlight: app launcher, search and calculator |
@@ -154,26 +154,15 @@ Kitty uses Ctrl+Shift, keeping terminal commands separate from desktop controls.
 | Ctrl+Shift+PageUp/PageDown | Previous-next tab |
 | Ctrl+Shift+W / Ctrl+Shift+Q | Close pane / tab |
 | Ctrl+Shift+F5 | Reload configuration |
-| Ctrl+Shift+F2 | Edit the shared kitty.conf in a Neovim overlay |
+| Ctrl+Shift+F2 | Edit the shared kitty.conf in VSCodium |
 
 Kitty's command palette exposes remaining built-in actions. Settings and
 shortcuts live in `../non-nixos/dotfiles/kitty/kitty.conf`, with NixOS integration
 in `home/kitty.nix`. Colours come from Noctalia's generated palette.
 
-## Editors and Jupyter Notebooks
+## Editor
 
-Zed runs in vim mode with Nix support (`nixd`, `nixfmt`); its command palette is
-`Ctrl+Shift+P`. Neovim (LazyVim) uses a transparent TokyoNight theme over
-Kitty's Noctalia backdrop, Treesitter, Nix-supplied LSPs/formatters (`nixd`,
-`basedpyright`, `ruff`, `lua_ls`, `bashls`, `taplo`, `marksman`), and built-in
-Jupyter Notebook support (`jupytext.nvim` opens `.ipynb` as `# %%` Python cells,
-`molten-nvim` runs kernels, and `image.nvim` renders plots inline in Kitty):
-
-| Shortcut | Action |
-| --- | --- |
-| `<leader>ji` / `<leader>jS` | Initialize (`python3` or active venv) / stop Jupyter kernel |
-| `<leader>jc` / `<leader>jl` / `<leader>jv` | Run `# %%` cell / line / visual selection |
-| `<leader>jr` / `<leader>jR` | Re-run current cell / all cells |
-| `<leader>jo` / `<leader>jh` / `<leader>js` | Focus / hide / show cell output popup |
-| `<leader>jd` / `<leader>jx` | Delete output / interrupt running kernel |
-| `]j` / `[j` | Jump to next / previous `# %%` cell |
+VSCodium opens text files and projects. `Ctrl+Shift+P` is its command palette.
+Claude Code and Google Antigravity are in the side bar; sign in once in each. A
+folder with a `shell.nix` and `.envrc` opens with that project's tools, after you
+allow it once.

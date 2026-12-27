@@ -245,10 +245,10 @@ in
         "Mod+Shift+F23" = spawn "kitty";
         "Mod+B" = spawn "brave-origin";
         "Mod+E" = spawn "luciole";
-        "Mod+I" = spawn "zeditor";
+        "Mod+I" = spawn "codium";
         "Mod+Shift+X" = spawn "xournalpp";
         "Mod+Shift+C" = noctalia "color-pick";
-        "Mod+Ctrl+E" = spawn "kitty nvim ${lib.escapeShellArg profile.configRepo}";
+        "Mod+Ctrl+E" = spawn "codium ${lib.escapeShellArg profile.configRepo}";
         "Mod+Shift+D" = spawn "nwg-displays";
         "Mod+grave" = once "scratchpad-toggle terminal";
         "Mod+Ctrl+Return" = once "scratchpad-toggle calculator";

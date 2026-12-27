@@ -39,7 +39,9 @@ in
     up = "config-apply --update";
     neval = "nix flake check ${repository} --no-build --no-write-lock-file";
     nfmt = "(cd ${directory} && nix fmt --no-write-lock-file)";
-    cnf = "\${EDITOR:-nvim} ${directory}";
+    cnf = "codium ${directory}";
+    # Start a project: copies shell.nix and .envrc into the current folder.
+    newshell = "cp --update=none ${directory}/templates/project/{shell.nix,.envrc} . && direnv allow";
     cconf = "cd ${directory}";
   }
   // lib.optionalAttrs isLaptop { lc = "cd /mnt/storage/Coding"; };

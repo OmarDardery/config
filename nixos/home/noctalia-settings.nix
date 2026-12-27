@@ -384,7 +384,7 @@ in
         "brave-origin"
         "com.discordapp.Discord"
         "com.github.xournalpp.xournalpp"
-        "dev.zed.Zed"
+        "codium"
         "kitty"
         "libreoffice-writer"
         "steam"

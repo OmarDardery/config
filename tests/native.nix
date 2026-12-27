@@ -13,7 +13,7 @@ assert h.xdg.configFile ? "noctalia-greeter/greeter.toml";
 assert
   (builtins.fromTOML (builtins.readFile h.xdg.configFile."noctalia-greeter/greeter.toml".source))
   .session.default == "umbriel";
-assert h.xdg.configFile ? "nvim/init.lua";
+assert !(h.xdg.configFile ? "nvim/init.lua");
 assert h.xdg.configFile ? "kitty/kitty.conf";
 assert h.xdg.configFile ? "starship.toml";
 assert h.xdg.configFile ? "zsh/common.zsh";

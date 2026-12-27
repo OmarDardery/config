@@ -14,6 +14,6 @@
       include ${config.xdg.stateHome}/noctalia/theme/kitty.conf
     '';
     keybindings."ctrl+shift+f2" =
-      "launch --type=overlay nvim ${lib.escapeShellArg "${profile.configRepo}/non-nixos/dotfiles/kitty/kitty.conf"}";
+      "launch --type=background codium ${lib.escapeShellArg "${profile.configRepo}/non-nixos/dotfiles/kitty/kitty.conf"}";
   };
 }

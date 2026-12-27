@@ -48,15 +48,17 @@ never reset or switched automatically.
 | `nixos/configuration.nix` | Machine composition and feature defaults |
 | `nixos/system/` | System features and services |
 | `nixos/home/` | NixOS user configuration and desktop integration |
-| `non-nixos/home/` | Standalone desktop and shared editor modules |
+| `non-nixos/home/` | Standalone desktop modules |
 | `non-nixos/packages.nix` | Shared desktop app and font selections |
 | `non-nixos/dotfiles/` | Shared static app settings |
+| `templates/project/` | `shell.nix` to start a project from |
 | `scripts/`, `non-nixos/*.sh` | Installers and native host integration |
 | `tests/` | Isolated regression and CI checks |
 
-Edit sources here and reapply. Extra Neovim Lua files, editor keybindings and
-`.zshrc.local` remain available. Project toolchains belong in each project's own
-environment; there are no shared development shells or global language runtimes.
+Edit sources here and reapply. Settings changed inside VSCodium and
+`.zshrc.local` remain available. Development tools belong in each project's own
+`shell.nix`; `templates/project` is a starting point (see
+[nixos/README.md](nixos/README.md#projects)).
 
 ## NixOS defaults and recovery
 
@@ -65,7 +67,7 @@ A14 profile adds NVIDIA/PRIME, peripherals and an 80% battery cap. Noctalia Gree
 greetd login screen; Umbriel starts Noctalia. Generic hosts use their generated
 hardware configuration.
 
-Gaming, engineering, Docker, VirtualBox, diagnostics and Tailscale default to on.
+Gaming, engineering, diagnostics and Tailscale default to on.
 Printing/scanning are available but disabled by default; set
 `workstation.printing.enable = true;` to enable them.
 Set `workstation.<feature>.enable = false;` in `nixos/configuration.nix` to opt out.

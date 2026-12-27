@@ -7,7 +7,6 @@
 {
   home.sessionPath = [
     "${config.home.homeDirectory}/.local/bin"
-    "${config.home.homeDirectory}/.cargo/bin"
   ];
   home.sessionVariables = {
     MANROFFOPT = "-c";
@@ -99,7 +98,6 @@
         rounded_corners = true;
       };
     };
-    lazygit.enable = true;
     direnv = {
       enable = true;
       nix-direnv.enable = true;

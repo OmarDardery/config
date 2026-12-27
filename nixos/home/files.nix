@@ -51,7 +51,11 @@ in
         "audio/wav"
         "audio/opus"
       ]
-      // assign "dev.zed.Zed.desktop" [ "text/plain" ]
+      // assign "codium.desktop" [
+        "text/plain"
+        "text/markdown"
+        "application/json"
+      ]
       // assign "com.github.xournalpp.xournalpp.desktop" [ "application/x-xopp" ]
       // assign "gimp.desktop" [ "image/x-xcf" ];
   };

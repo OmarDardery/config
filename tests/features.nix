@@ -13,8 +13,6 @@ let
                 "gaming"
                 "eac"
                 "engineering"
-                "containers"
-                "virtualbox"
                 "printing"
                 "diagnostics"
                 "tailscale"
@@ -33,8 +31,6 @@ in
 assert !os.programs.steam.enable && !os.programs.gamemode.enable;
 assert !os.workstation.eac.enable && !(os.specialisation ? eac);
 assert !(os.environment.etc ? "cachyos-eac/cachyos-eac-ca.crt");
-assert !os.virtualisation.docker.enable;
-assert !os.virtualisation.virtualbox.host.enable;
 assert !os.services.printing.enable && !os.services.ipp-usb.enable;
 assert !os.services.avahi.enable && !os.hardware.sane.enable;
 assert !os.services.tailscale.enable && !os.programs.mtr.enable;
@@ -58,7 +54,7 @@ assert os.programs.kdeconnect.enable;
 assert builtins.all (name: !(builtins.elem name names)) [
   "heroic"
   "freecad"
-  "platformio-core"
+  "platformio"
   "simple-scan"
   "lshw"
   "nmap"
@@ -68,8 +64,6 @@ assert builtins.all (name: !(builtins.elem name names)) [
   "eac-enroll-ca"
 ];
 assert builtins.all (name: !(builtins.elem name groups)) [
-  "docker"
-  "vboxusers"
   "wireshark"
   "gamemode"
   "scanner"

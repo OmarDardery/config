@@ -46,17 +46,32 @@ assert os.programs.steam.enable;
 assert os.services.tailscale.enable;
 assert (os.services.restic.backups ? home) == (flake.lib.deployment.storageUUID != null);
 assert (os.fileSystems ? "/mnt/storage") == (flake.lib.deployment.storageUUID != null);
-assert os.virtualisation.docker.enable && !os.services.printing.enable;
-assert
-  os.virtualisation.virtualbox.host.enableKvm && !(builtins.elem "vboxdrv" os.boot.kernelModules);
+assert !os.services.printing.enable;
+assert !os.virtualisation.docker.enable && !os.virtualisation.virtualbox.host.enable;
 assert !os.services.ipp-usb.enable && !os.hardware.sane.enable && !os.services.avahi.enable;
 assert !(builtins.elem "nmap" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages));
-assert
-  !(builtins.elem "winboat" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages));
-assert builtins.any (
+# Development tools belong in each project's shell.nix.
+assert builtins.all (
   p:
-  flake.inputs.nixpkgs.lib.getName p == "winboat" && flake.inputs.nixpkgs.lib.getVersion p == "0.9.2"
-) home.home.packages;
+  !(builtins.elem (flake.inputs.nixpkgs.lib.getName p) [
+    "winboat"
+    "platformio"
+    "platformio-core"
+    "neovim"
+    "zed-editor"
+    "gh"
+    "lazygit"
+    "delta"
+    "git-lfs"
+    "nixd"
+  ])
+) (os.environment.systemPackages ++ home.home.packages);
+assert builtins.any (
+  p: flake.inputs.nixpkgs.lib.hasInfix "platformio-" (toString p)
+) os.services.udev.packages;
+assert builtins.elem "pdfarranger" (
+  map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages
+);
 assert os.workstation.engineering.enable && os.workstation.diagnostics.enable;
 assert os.programs.gamemode.enable;
 assert
@@ -92,8 +107,13 @@ assert
   home.programs.umbriel.settings.keybinds."Mod+D".action
   == "workspace-set-layout toggle scrolling stacking";
 assert home.programs.noctalia.settings.shell.greeter_sync.auto_sync;
-assert home.programs.zed-editor.enable && home.programs.neovim.enable;
-assert !home.programs.vscodium.enable;
+assert home.programs.vscodium.enable;
+assert
+  map (e: e.vscodeExtUniqueId) home.programs.vscodium.profiles.default.extensions == [
+    "anthropic.claude-code"
+    "Google.google-antigravity"
+    "mkhl.direnv"
+  ];
 assert !home.programs.noctalia.systemd.enable;
 assert home.programs.noctalia.settings.plugins.enabled == [ ];
 assert !(home.programs.noctalia.settings.dock.enabled or false);
@@ -139,7 +159,6 @@ assert
 assert os.services.fstrim.enable;
 assert os.boot.tmp.cleanOnBoot;
 assert os.services.pipewire.alsa.support32Bit;
-assert os.virtualisation.docker.autoPrune.enable && !os.virtualisation.docker.enableOnBoot;
 assert !os.documentation.nixos.enable;
 assert !os.nix.channel.enable;
 assert !home.programs.eza.enableZshIntegration;
@@ -154,7 +173,6 @@ assert home.programs.umbriel.settings.input.tablet.map_to_focused_output;
 assert home.programs.noctalia.settings.desktop_widgets.widget ? desktop-media;
 assert home.programs.noctalia.settings.bar.default.widget_spacing >= 8;
 assert home.programs.btop.settings.color_theme == "noctalia";
-assert home.programs.neovim.withPython3 && home.xdg.configFile ? "nvim/lua/plugins/jupyter.lua";
 assert builtins.all (
   p:
   let
@@ -197,9 +215,6 @@ assert
 assert
   home.programs.kitty.settings.shell
   == "${os.users.users.${flake.lib.deployment.username}.shell}/bin/zsh -l";
-assert
-  home.programs.zed-editor.userSettings.terminal.shell.with_arguments.program
-  == "${os.users.users.${flake.lib.deployment.username}.shell}/bin/zsh";
 assert os.workstation.eac.enable;
 assert os.specialisation ? eac;
 assert
