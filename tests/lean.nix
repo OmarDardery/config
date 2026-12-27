@@ -121,8 +121,8 @@ assert
     "amancode22/global-menu"
     "piero-93/battery-power-management"
     "noctalia/screen_recorder"
-    "lfdominguez/claude-sessions"
   ];
+assert !(builtins.elem "claude-sessions" home.programs.noctalia.settings.bar.default.end);
 # Plugin code comes from the Nix store and never updates itself.
 assert home.programs.noctalia.settings.plugins.auto_update == "none";
 assert map (s: s.kind) home.programs.noctalia.settings.plugins.source == [ "path" ];
@@ -201,11 +201,8 @@ assert !(home.home.activation ? mutableLazyVim);
 assert !(home.home.activation ? kittyDeclarativeConfig);
 assert !(flake.inputs ? millennium);
 assert !(flake ? devShells) && !(flake ? templates);
-assert os.security.wrappers.dumpcap.group == "wireshark";
-assert os.security.wrappers.dumpcap.capabilities == "cap_net_raw,cap_net_admin+eip";
-assert !os.programs.wireshark.usbmon.enable;
-assert os.programs.wireshark.package.pname == "wireshark-qt";
-assert builtins.elem "wireshark" os.users.users.${flake.lib.deployment.username}.extraGroups;
+assert !os.programs.wireshark.enable && !(os.security.wrappers ? dumpcap);
+assert !builtins.elem "wireshark" os.users.users.${flake.lib.deployment.username}.extraGroups;
 assert builtins.all (
   p: flake.inputs.nixpkgs.lib.getName p != "logisim-evolution"
 ) os.environment.systemPackages;

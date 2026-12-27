@@ -17,7 +17,6 @@ let
                 "diagnostics"
                 "tailscale"
                 "backups"
-                "wireshark"
               ]
               (_: {
                 enable = false;

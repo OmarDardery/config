@@ -2,9 +2,9 @@
 # ../pkgs/noctalia-plugins.nix.
 let
   palette = import ./palette.nix;
-  # Shows Claude Code sessions and plan limits in the bar. It sends Claude Code's
-  # own sign-in to Anthropic to read the limits. Set to false to turn it off.
-  claudeSessions = true;
+  # Claude Code sessions and plan limits in the bar. Off, because it sends Claude
+  # Code's own sign-in to Anthropic to read the limits. Set to true to use it.
+  claudeSessions = false;
   display = import ../lib/display.nix;
 in
 {
@@ -355,9 +355,9 @@ in
       actions.left = "exec umbriel msg scratchpad-toggle duet";
     };
     global-menu.type = "amancode22/global-menu:menubar";
-    claude-sessions.type = "lfdominguez/claude-sessions:bar";
     recorder.type = "noctalia/screen_recorder:recorder";
     battery.type = "piero-93/battery-power-management:widget";
     control-center.glyph = "settings";
-  };
+  }
+  // (if claudeSessions then { claude-sessions.type = "lfdominguez/claude-sessions:bar"; } else { });
 }
