@@ -34,6 +34,8 @@ in
       _7zz
       nwg-displays
       pdfarranger
+      # App store for Flatpaks: browse, install and remove with the mouse.
+      bazaar
       wl-mirror
     ])
     ++ lib.optionals isLaptop [

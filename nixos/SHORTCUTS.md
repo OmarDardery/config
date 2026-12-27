@@ -6,21 +6,18 @@ or Arabic input. Power actions are available from the session menu.
 
 Open `Mod+O` and type to launch applications directly from the overview.
 
-The desktop follows macOS conventions: a translucent menu bar at the top (⌘
-menu/Spotlight and the focused app—or `Desktop` on an empty
-workspace—on the left; a taskbar in the middle with Luciole, Brave Origin, Discord,
-Xournal++, VSCodium, Kitty, Writer and Steam pinned, followed by other running apps;
-then Now Playing while media plays, privacy dots, tray, keyboard layout,
-volume, Bluetooth, Wi-Fi, battery, notifications, Control Center and the clock
-on the right), and translucent title bars with minimize/maximize/close buttons
-on the right (close-only on modal dialogs). There is no dock. Super+Space and
-the ⌘ button open the same app grid (type to search apps, actions, or
-calculations).
-Clicking the Wi-Fi, Bluetooth or volume icon opens Control Center; clicking the
-clock opens notifications. KDE Connect sits in the menu-bar tray. Luciole opens
+The desktop follows macOS conventions: a solid black menu bar at the top (⌘
+launcher and the focused app's menus on the left; Luciole, Brave Origin, Discord,
+Xournal++, VSCodium, Kitty, Writer and Steam pinned in the middle, followed by
+other running apps; Claude sessions, media while it plays, battery, Control
+Center and the clock on the right), and title bars with minimize/maximize/close
+buttons on the right (close-only on modal dialogs). There is no dock and nothing
+on the desktop. Super+Space and the ⌘ button open the same app grid (type to
+search apps, actions, or calculations). Wi-Fi, Bluetooth, sound and recording are
+in Control Center; clicking the clock opens notifications. Everything that can be
+done by mouse is listed in [THEMING.md](THEMING.md#with-the-mouse). Luciole opens
 in Column (Miller) view with Quick Look (`Space`) and `Ctrl+1`/`2`/`3` for
-Grid/List/Column views. An empty workspace shows clock, weather and calendar
-widgets. Rest the pointer in the top-left corner, or swipe up with three fingers,
+Grid/List/Column views. Rest the pointer in the top-left corner, or swipe up with three fingers,
 for Mission Control (every open window, with the workspaces along the top). Swipe
 sideways with three fingers to change workspace, or up with four fingers for the
 workspace overview. Two-finger click opens context menus.
@@ -41,8 +38,8 @@ workspace overview. Two-finger click opens context menus.
 | Mod+V / Mod+N | Clipboard history / notifications |
 | Mod+Shift+N / Mod+Ctrl+N | Toggle Do Not Disturb / dismiss active notifications |
 | Mod+Alt+L / Mod+Shift+Q | Lock / session and power menu |
-| Mod+Alt+W / Mod+Alt+D | Wallpaper chooser / light-dark theme |
-| Mod+Ctrl+Alt+W | Theme settings: wallpaper palette algorithm |
+| Mod+Alt+W | Wallpaper chooser |
+| Mod+Ctrl+Alt+W | Theme settings |
 | Mod+Alt+C / Mod+Alt+N | Caffeine / force night light |
 | Mod+Alt+P | Cycle power profile |
 | Mod+Alt+A / Mod+Alt+B | Audio / Bluetooth controls |

@@ -1,7 +1,12 @@
 # VSCodium with Claude Code, Antigravity and automatic shell.nix loading.
-{ pkgs, ... }:
+{ pkgs, config, ... }:
 let
   pinned = import ../pkgs/vscode-extensions.nix { inherit pkgs; };
+  # Colors follow the shared palette; Noctalia writes the theme file.
+  theme = import ../pkgs/noctalia-vscode-theme.nix {
+    inherit pkgs;
+    themeFile = "${config.xdg.stateHome}/noctalia/theme/vscodium.json";
+  };
 in
 {
   programs.vscodium = {
@@ -16,10 +21,13 @@ in
         // {
           "editor.fontFamily" = "'JetBrainsMono Nerd Font', monospace";
           "terminal.integrated.defaultProfile.linux" = "zsh";
+          "window.autoDetectColorScheme" = false;
+          "workbench.colorTheme" = "Noctalia";
         };
       extensions = [
         pinned.claude-code
         pinned.antigravity
+        theme
         # Opens a project with the tools from its shell.nix.
         pkgs.vscode-extensions.mkhl.direnv
       ];

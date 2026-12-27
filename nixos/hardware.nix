@@ -3,9 +3,13 @@
   config,
   lib,
   pkgs,
+  profile,
   ...
 }:
 {
+  users.groups.battery_ctl = { };
+  users.users.${profile.username}.extraGroups = [ "battery_ctl" ];
+
   boot = {
     # Hardware-autonomous AMD P-State EPP (paired with power-profiles-daemon)
     # and no periodic NMI watchdog interrupts waking idle cores.
@@ -78,12 +82,16 @@
     };
   };
 
-  # Enforce the 80% battery charge cap and enable kernel-managed PCI runtime PM
+  # Start every boot with an 80% battery charge cap; the bar's battery menu can
+  # change it until the next one. Its group may write only the two limits.
+  # Enable kernel-managed PCI runtime PM
   # so idle PCIe controllers allow deep AMD package sleep states. Network
   # controllers (PCI class 0x02xxxx) stay powered: runtime suspend on the Wi-Fi
   # card causes packet loss and ping spikes.
   services.udev.extraRules = ''
-    ACTION=="add|change", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", TEST=="charge_control_end_threshold", ATTR{charge_control_end_threshold}="80"
+    ACTION=="add|change", SUBSYSTEM=="power_supply", ATTR{type}=="Battery", TEST=="charge_control_end_threshold", TEST!="/run/battery-cap-set", ATTR{charge_control_end_threshold}="80", RUN+="${pkgs.coreutils}/bin/touch /run/battery-cap-set"
+    ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT*", TEST=="charge_control_end_threshold", RUN+="${pkgs.coreutils}/bin/chgrp battery_ctl /sys$devpath/charge_control_end_threshold", RUN+="${pkgs.coreutils}/bin/chmod 0664 /sys$devpath/charge_control_end_threshold"
+    ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT*", TEST=="charge_control_start_threshold", RUN+="${pkgs.coreutils}/bin/chgrp battery_ctl /sys$devpath/charge_control_start_threshold", RUN+="${pkgs.coreutils}/bin/chmod 0664 /sys$devpath/charge_control_start_threshold"
     ACTION=="add", SUBSYSTEM=="pci", ATTR{class}!="0x02*", TEST=="power/control", ATTR{power/control}="auto"
     ACTION=="add", SUBSYSTEM=="pci", ATTR{class}=="0x02*", TEST=="power/control", ATTR{power/control}="on"
   '';

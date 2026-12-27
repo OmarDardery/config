@@ -25,8 +25,8 @@ let
   rowAction = action: "window-${action}";
   windowPop = {
     style = "popin";
-    curve = "spring:1,1200";
-    scale = 0.92;
+    curve = "spring:1,1900";
+    scale = 0.97;
   };
   glyphs = {
     close = "#4D0000FF";
@@ -39,11 +39,9 @@ in
     enable = true;
     package = null;
     settings = {
-      # No independent palette: Noctalia owns colors; native defaults before rendering.
-      # Translucent title bars follow the palette; listed after it so they win.
+      # Noctalia renders the colors from palette.nix into this file.
       include.optional.files = [
         "${config.xdg.stateHome}/noctalia/theme/umbriel.toml"
-        "${config.xdg.stateHome}/noctalia/theme/umbriel-title-bar.toml"
       ];
       general = {
         autostart = [ "noctalia" ];
@@ -98,7 +96,7 @@ in
       };
       overview = {
         zoom = 0.55;
-        background_blur = true;
+        background_blur = false;
         workspace_wallpaper = true;
       };
       scratchpad = [
@@ -168,22 +166,14 @@ in
         border_width = 1;
         outer_border_width = 0;
         corner_radius = 12;
-        drag_opacity = 0.95;
-        blur = {
-          enabled = true;
-          passes = 3;
-          radius = 8;
-          noise = 0.015;
-          brightness = 1.0;
-          contrast = 1.0;
-          # Vibrancy: saturated frosted glass.
-          saturation = 1.4;
-        };
+        drag_opacity = 1.0;
+        # Flat and opaque: no blur or glass anywhere.
+        blur.enabled = false;
         shadow = {
           enabled = true;
-          softness = 40;
+          softness = 28;
           offset_x = 0;
-          offset_y = 14;
+          offset_y = 10;
         };
         tab_bar = {
           # A thin strip without titles.
@@ -197,6 +187,8 @@ in
       };
       # Traffic-light buttons. The main file applies after the Noctalia palette
       # include, so only these keys override it; bar and text colors stay themed.
+      # Unfocused windows need a visible edge on black.
+      colors.border.unfocused = "${(import ./palette.nix).line}FF";
       colors.title_bar = {
         close = "#FF5F57FF";
         close_glyph = glyphs.close;
@@ -210,25 +202,25 @@ in
       };
       animation = {
         enabled = true;
-        curve = "spring:1,1100";
+        curve = "spring:1,1700";
         windows_in = windowPop;
         windows_out = windowPop;
         workspaces = {
           style = "slide";
-          curve = "spring:1,1000";
+          curve = "spring:1,1600";
         };
         overview = {
-          curve = "spring:1,1000";
-          workspace_curve = "spring:1,1100";
+          curve = "spring:1,1600";
+          workspace_curve = "spring:1,1700";
         };
         windows_drag.physics = false;
-        border.curve = "spring:1,1000";
+        border.curve = "spring:1,1600";
         dialogs.dim = 0.25;
         # Noctalia animates its own surfaces; doing it twice causes glitches.
         layers.enabled = false;
         scratchpad = {
           dim = 0.35;
-          blur = true;
+          blur = false;
         };
       };
       environment = {
@@ -275,7 +267,6 @@ in
         "Mod+Ctrl+Alt+W" = noctalia "settings-open theme";
         "Mod+Alt+C" = noctalia "caffeine-toggle";
         "Mod+Alt+N" = noctalia "nightlight-force-toggle";
-        "Mod+Alt+D" = noctalia "theme-mode-toggle";
         "Mod+Alt+P" = noctalia "power-cycle";
         "Mod+Alt+E" = noctalia "panel-toggle launcher /emo";
         "Mod+Ctrl+Shift+R" = once "config-reload";
@@ -404,13 +395,6 @@ in
         "Mod+Ctrl+Alt+T" = spawn "otd-gui";
       };
       window_rule = [
-        # Cheap wallpaper-only blur behind every window, so translucent title
-        # bars frost; later rules refine it per application.
-        {
-          match.app_id = ".*";
-          blur = true;
-          blur_optimized = true;
-        }
         {
           match.app_id = "^scratchpad-terminal$";
           default_scratchpad = "terminal";
@@ -428,10 +412,6 @@ in
         {
           match.is_dialog = true;
           title_bar_buttons = [ "close" ];
-        }
-        {
-          match.app_id = "^(kitty|scratchpad-terminal|dev\\.noctalia\\.luciole)$";
-          blur_optimized = false;
         }
         {
           match.app_id = "^com\\.github\\.xournalpp\\.xournalpp$";
@@ -485,16 +465,6 @@ in
           };
           default_focused = false;
           default_pinned = true;
-        }
-      ];
-      layer_rule = [
-        {
-          match.namespace = "^noctalia-(bar-[^\"]+|notification|panel|attached-panel|osd|window-switcher|desktop-widget-[^\"]*)$";
-          blur = true;
-          blur_ignore_alpha = 0.1;
-          blur_popups = true;
-          # Preserve live window content behind the shell, not wallpaper-only blur.
-          blur_optimized = false;
         }
       ];
     }

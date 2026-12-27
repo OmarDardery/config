@@ -91,7 +91,7 @@ with Super+D switching the workspace to a niri-like scrolling strip. Focus chang
 click, not on hover. Stacking supports
 edge/corner resizing and modifier-dragging. KDE Connect runs without Plasma, with discovery and transfer firewall
 ports opened by its NixOS module. Noctalia handles its own runtime state,
-wallpaper colors and Kitty/Umbriel palettes. There is no `desktop-config`
+and renders the palette in `home/palette.nix` into every app. There is no `desktop-config`
 service, palette seeder, state reconciler or font-cache refresh service.
 Noctalia takes every screenshot, saves it under Pictures/Screenshots and copies
 it to the clipboard; annotation and the color picker are built in too. A top menu bar with Noctalia's

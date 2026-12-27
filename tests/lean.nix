@@ -23,10 +23,10 @@ assert os.services.displayManager.noctalia-greeter.enable;
 assert os.services.displayManager.noctalia-greeter.settings.session.default == "umbriel";
 assert
   os.services.displayManager.noctalia-greeter.settings.user.default == flake.lib.deployment.username;
-assert os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper.blur == 0.75;
-assert os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper.tint == 0.15;
+assert os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper.blur == 0.0;
+assert os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper.tint == 0.0;
 assert
-  os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper.fill_color == "#11151e";
+  os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper.fill_color == "#0a0a0a";
 assert !(os.services.displayManager.noctalia-greeter.settings.appearance ? scheme);
 assert !(os.services.displayManager.noctalia-greeter.settings.appearance ? palette);
 assert !(os.services.displayManager.noctalia-greeter.settings.appearance.wallpaper ? path);
@@ -97,11 +97,11 @@ assert
   == "spawn noctalia msg screenshot-fullscreen all";
 assert home.programs.umbriel.settings.appearance.title_bar.mode == "on";
 assert home.programs.umbriel.settings.appearance.title_bar.button_position == "right";
-assert home.services.kdeconnect.indicator;
+assert !home.services.kdeconnect.indicator;
 assert !builtins.elem "claude-code" (map flake.inputs.nixpkgs.lib.getName home.home.packages);
-assert home.programs.noctalia.settings.desktop_widgets.enabled;
+assert !home.programs.noctalia.settings.desktop_widgets.enabled;
 assert home.programs.noctalia.settings.shell.launcher.app_grid;
-assert builtins.length home.programs.umbriel.settings.include.optional.files == 2;
+assert builtins.length home.programs.umbriel.settings.include.optional.files == 1;
 assert home.programs.umbriel.settings.hot_corners.top_left.action == "overview-toggle spread";
 assert
   home.programs.umbriel.settings.keybinds."Mod+D".action
@@ -112,17 +112,54 @@ assert
   map (e: e.vscodeExtUniqueId) home.programs.vscodium.profiles.default.extensions == [
     "anthropic.claude-code"
     "Google.google-antigravity"
+    "local.noctalia-theme"
     "mkhl.direnv"
   ];
 assert !home.programs.noctalia.systemd.enable;
-assert home.programs.noctalia.settings.plugins.enabled == [ ];
+assert
+  home.programs.noctalia.settings.plugins.enabled == [
+    "amancode22/global-menu"
+    "piero-93/battery-power-management"
+    "noctalia/screen_recorder"
+    "lfdominguez/claude-sessions"
+  ];
+# Plugin code comes from the Nix store and never updates itself.
+assert home.programs.noctalia.settings.plugins.auto_update == "none";
+assert map (s: s.kind) home.programs.noctalia.settings.plugins.source == [ "path" ];
+# One declared palette, and nothing translucent or blurred.
+assert home.programs.noctalia.settings.theme.source == "custom";
+assert
+  home.programs.noctalia.customPalettes ? ${home.programs.noctalia.settings.theme.custom_palette};
+assert home.programs.noctalia.settings.wallpaper.default.path == "color:#0a0a0a";
+assert home.programs.noctalia.settings.shell.panel.transparency_mode == "solid";
+assert home.programs.noctalia.settings.bar.default.background_opacity == 1.0;
+assert !home.programs.noctalia.settings.bar.default.compositor_blur;
+assert home.programs.noctalia.settings.lockscreen.blur_intensity == 0.0;
+assert !home.programs.umbriel.settings.appearance.blur.enabled;
+assert !home.programs.umbriel.settings.overview.background_blur;
+assert !home.programs.umbriel.settings.animation.scratchpad.blur;
+assert !(home.programs.umbriel.settings ? layer_rule);
+assert builtins.all (r: !(r ? blur)) home.programs.umbriel.settings.window_rule;
+assert home.programs.luciole.settings.browser.background_opacity == 1.0;
+assert os.programs.gpu-screen-recorder.enable;
 assert !(home.programs.noctalia.settings.dock.enabled or false);
 assert builtins.elem "taskbar" home.programs.noctalia.settings.bar.default.center;
-assert home.gtk.theme.name == "WhiteSur-Dark";
+assert home.gtk.theme.name == "adw-gtk3-dark";
 assert home.programs.noctalia.settings.bar.default.position == "top";
+assert builtins.all (t: builtins.elem t home.programs.noctalia.settings.theme.templates.builtin_ids)
+  [
+    "gtk3"
+    "gtk4"
+    "kcolorscheme"
+    "btop"
+    "luciole"
+  ];
 assert
-  home.programs.noctalia.settings.theme.templates.user.luciole.output_path
-  == "${home.xdg.configHome}/luciole/colors.toml";
+  builtins.attrNames home.programs.noctalia.settings.theme.templates.user == [
+    "kitty"
+    "umbriel"
+    "vscodium"
+  ];
 assert !(home.programs.noctalia.settings.widget ? smart_taskbar);
 assert !(home.home.file ? ".local/bin/desktop-apply");
 assert !(home.home.activation ? mutableVSCodium);
@@ -170,7 +207,6 @@ assert builtins.head os.fonts.fontconfig.defaultFonts.sansSerif == "Inter";
 assert home.programs.noctalia.settings.nightlight.enabled;
 assert home.programs.umbriel.settings.keybinds."Mod+F".action == "window-toggle-maximize";
 assert home.programs.umbriel.settings.input.tablet.map_to_focused_output;
-assert home.programs.noctalia.settings.desktop_widgets.widget ? desktop-media;
 assert home.programs.noctalia.settings.bar.default.widget_spacing >= 8;
 assert home.programs.btop.settings.color_theme == "noctalia";
 assert builtins.all (
