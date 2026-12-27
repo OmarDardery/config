@@ -26,6 +26,15 @@ in
       ];
       text = builtins.readFile ../../scripts/doctor.sh;
     })
+    (pkgs.writeShellApplication {
+      name = "battery-check";
+      runtimeInputs = with pkgs; [
+        coreutils
+        findutils
+        gawk
+      ];
+      text = builtins.readFile ../../scripts/battery-check.sh;
+    })
     # What Update System in the launcher runs: main as CI tested it.
     (pkgs.writeShellApplication {
       name = "config-update";

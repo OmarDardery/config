@@ -8,6 +8,14 @@ let
   display = import ../lib/display.nix;
 in
 {
+  # Nothing in the bar shows these; the control center's System tab does.
+  system.monitor = {
+    cpu_poll_seconds = 5.0;
+    memory_poll_seconds = 10.0;
+    network_poll_seconds = 10.0;
+    disk_poll_seconds = 60.0;
+  };
+
   idle = {
     behavior_order = [
       "lock"

@@ -62,6 +62,43 @@ Hardware-level power savers in `hardware.nix`:
 - **Charge cap**: The 80% charge limit in `hardware.nix` preserves battery
   longevity (at ~20% less single-charge runtime).
 
+- **Background work**: the daily store optimisation and the weekly update only run on
+  AC power. The bar plugins are patched in `pkgs/noctalia-plugins.nix` to poll less:
+
+| What | As shipped | Here |
+| --- | --- | --- |
+| Screen recorder, not recording | a process every 2 s, 4 wake-ups a second | once a minute |
+| App menus in the bar | 4 wake-ups a second | once a minute, faster only while a menu reopens |
+| App menu helper heartbeat | 4 s | 30 s |
+| Claude sessions / other devices | 2 s / 1 min | 10 s / 5 min |
+| Battery watts / power mode | 5 s / 15 s | 10 s / 30 s |
+| System tab in the control center | 2-10 s | 5-60 s |
+
+### Before and after
+
+`battery-check` measures five idle minutes on battery: watts, how long the NVIDIA GPU
+slept, and which programs used the CPU. It changes nothing.
+
+1. Before the rebuild: unplug, wait a minute, then `bash ~/config/scripts/battery-check.sh before`.
+2. Rebuild and restart. Same brightness and same open apps, unplug, wait a minute, `battery-check after`.
+
+`battery-check` alone shows both again.
+
+If the NVIDIA GPU sleeps less than about 95%, `config-doctor` lists the programs holding
+it. If that is only `umbriel` and you never plug a screen into a port wired to that GPU,
+Umbriel can leave it closed; screens on those ports then stop working:
+
+```nix
+# nixos/home/umbriel.nix, in the settings
+drm.ignored_pci_addresses = [ "0000:01:00.0" ];
+```
+
+### Left as they are
+
+- Wi-Fi power saving stays off (0.5-1 W), because it causes ping spikes and lost packets.
+- The laptop locks and turns the screen off when idle but does not suspend by itself
+  (`idle.behavior.suspend` in `home/noctalia-settings.nix`). Closing the lid does.
+
 Run `config-doctor` to check battery draw, CPU scaling/EPP, HDA audio power
 save, PCI runtime PM coverage, zram usage, panel refresh rate, and dGPU state
 (when the dGPU is `suspended`, `config-doctor` skips `nvidia-smi` so it stays

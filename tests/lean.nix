@@ -133,6 +133,7 @@ assert os.systemd.services.config-catch-up.unitConfig.ConditionACPower;
 assert !os.systemd.services.config-catch-up.restartIfChanged;
 assert os.environment.etc ? "config-catch-up/hardware-configuration.nix";
 assert !os.system.autoUpgrade.enable;
+assert os.systemd.services.nix-optimise.unitConfig.ConditionACPower;
 # Zen: four spaces with public pages only, and Duet in its own profile that
 # nothing starts before its scratchpad is first opened.
 assert
