@@ -7,9 +7,9 @@ or Arabic input. Power actions are available from the session menu.
 Open `Mod+O` and type to launch applications directly from the overview.
 
 The desktop follows macOS conventions: a solid black menu bar at the top (⌘
-launcher and the focused app's menus on the left; Luciole, Brave Origin, Discord,
+launcher and the focused app's menus on the left; Luciole, Zen, Discord,
 Xournal++, VSCodium, Kitty, Writer and Steam pinned in the middle, followed by
-other running apps; Claude sessions, media while it plays, battery, Control
+other running apps; Claude Duet, Claude sessions, media while it plays, battery, Control
 Center and the clock on the right), and title bars with minimize/maximize/close
 buttons on the right (close-only on modal dialogs). There is no dock and nothing
 on the desktop. Super+Space and the ⌘ button open the same app grid (type to
@@ -26,7 +26,8 @@ workspace overview. Two-finger click opens context menus.
 
 | Shortcut | Action |
 | --- | --- |
-| Mod+T / Mod+B / Mod+E | Kitty / Brave Origin / Luciole |
+| Mod+T / Mod+B / Mod+E | Kitty / Zen / Luciole |
+| Mod+Alt+D | Show or hide Claude Duet |
 | Mod+grave / Mod+Ctrl+Return | Terminal / calculator scratchpad |
 | Mod+Ctrl+P / Mod+Ctrl+Shift+P | Start / end presentation mode |
 | Mod+I / Mod+Ctrl+E | VSCodium / open this configuration in it |

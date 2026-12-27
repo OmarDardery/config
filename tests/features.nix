@@ -43,10 +43,9 @@ assert
   map (p: p.appId) os.services.flatpak.packages == [
     "com.discordapp.Discord"
   ];
-assert builtins.elem "brave-origin" (
-  map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages
-);
-assert os.environment.sessionVariables.BROWSER == "brave-origin";
+assert
+  !builtins.elem "brave-origin" (map flake.inputs.nixpkgs.lib.getName os.environment.systemPackages);
+assert os.environment.sessionVariables.BROWSER == "zen-beta";
 assert !os.services.desktopManager.plasma6.enable;
 assert !os.services.xserver.enable && !os.programs.xwayland.enable;
 assert os.programs.luciole.enable;

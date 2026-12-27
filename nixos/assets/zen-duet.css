@@ -1,0 +1,19 @@
+/* Only the page: no tabs, address bar or window buttons. If a link opens a
+   second tab, the sidebar comes back so that tab can be closed. */
+:root:not(:has(.tabbrowser-tab:not([zen-empty-tab], [hidden]) ~ .tabbrowser-tab:not([zen-empty-tab], [hidden]))) {
+  #navigator-toolbox,
+  #zen-sidebar-splitter,
+  #zen-appcontent-navbar-wrapper,
+  .titlebar-buttonbox-container {
+    display: none !important;
+  }
+  #zen-tabbox-wrapper,
+  #tabbrowser-tabbox {
+    margin: 0 !important;
+  }
+  .browserSidebarContainer {
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}

@@ -126,6 +126,30 @@ assert
 # Plugin code comes from the Nix store and never updates itself.
 assert home.programs.noctalia.settings.plugins.auto_update == "none";
 assert map (s: s.kind) home.programs.noctalia.settings.plugins.source == [ "path" ];
+# Zen: four spaces with public pages only, and Duet in its own profile that
+# nothing starts before its scratchpad is first opened.
+assert
+  let
+    zen = home.programs.zen-browser;
+    pinned = builtins.concatMap (space: map (p: p.url) (builtins.attrValues space.pins)) (
+      builtins.attrValues zen.profiles.default.spaces
+    );
+  in
+  builtins.attrNames zen.profiles.default.spaces == [
+    "Build"
+    "Fun"
+    "Homelab"
+    "Uni"
+  ]
+  && builtins.length pinned == 5
+  && builtins.all (url: builtins.match "https://[a-z.]+/" url != null) pinned
+  && zen.policies.ExtensionSettings ? "uBlock0@raymondhill.net"
+  && zen.profiles.duet.settings."browser.startup.homepage" == "https://claude.ai/messages"
+  && home.xdg.mimeApps.defaultApplications."x-scheme-handler/https" == [ "zen-beta.desktop" ];
+assert builtins.any (
+  s: s.name == "duet" && s.spawn_when_empty == "zen-beta --no-remote -P duet --name duet"
+) home.programs.umbriel.settings.scratchpad;
+assert home.programs.umbriel.settings.general.autostart == [ "noctalia" ];
 # One declared palette, and nothing translucent or blurred.
 assert home.programs.noctalia.settings.theme.source == "custom";
 assert
@@ -159,6 +183,8 @@ assert
     "kitty"
     "umbriel"
     "vscodium"
+    "zen-chrome"
+    "zen-content"
   ];
 assert !(home.programs.noctalia.settings.widget ? smart_taskbar);
 assert !(home.home.file ? ".local/bin/desktop-apply");

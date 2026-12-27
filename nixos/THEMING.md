@@ -17,6 +17,7 @@ and rebuild; Noctalia renders it into every app:
 | btop, Luciole | Noctalia's built-in templates |
 | Kitty, Umbriel | Noctalia's templates, written to a file each app includes |
 | VSCodium | Noctalia's community template, loaded by a one-file theme extension |
+| Zen | Noctalia's community template, imported by both Zen profiles |
 | Discord | Not possible: the Flatpak only takes themes with a modified client. It keeps its own dark theme |
 
 The wallpaper is a plain color, and colors never come from it. The wallpaper
@@ -26,7 +27,7 @@ picker (`Mod+Alt+W`) still works; the sample pictures are in
 ## Bar
 
 Set in `home/noctalia-settings.nix`. Left: launcher, then the focused app's menus.
-Middle: pinned and running apps. Right: Claude sessions and limits, media while
+Middle: pinned and running apps. Right: Claude Duet, Claude sessions and limits, media while
 something plays, battery with live watts, control center, clock. Privacy,
 recording and unread-notification icons show up only when active.
 
@@ -44,6 +45,20 @@ they never update themselves.
 | `lfdominguez/claude-sessions` | Reads Claude Code's sign-in on this machine and sends it to Anthropic to show the limits. Turn it off with `claudeSessions = false` in `home/noctalia-settings.nix` |
 | `piero-93/battery-power-management` | Its sudo setup is replaced by the `battery_ctl` group and udev rules in `hardware.nix`. The 80% charge cap is set at boot and can be changed until the next one |
 | `noctalia/screen_recorder` | Uses `gpu-screen-recorder`; records the focused screen |
+
+## Zen and Claude Duet
+
+`home/zen.nix` declares the spaces (Uni, Build, Homelab, Fun), their pinned
+sites, uBlock Origin and the theme.
+
+- Spaces and pins are only written while Zen is closed; `build` warns when it is
+  open. Zen creates the file that holds them on its first start, so on a new
+  install open Zen once, close it, and run `build` again.
+- `Alt+1` to `Alt+4` switch space. `Ctrl+S` toggles compact mode.
+- Claude Duet (`Mod+Alt+D`, or the chat icon in the bar) is a second Zen profile
+  in an Umbriel scratchpad. It starts the first time you open it and keeps its
+  own sign-in. If a link opens a second tab, the sidebar appears so it can be
+  closed. To stop it completely, close its window.
 
 ## With the mouse
 

@@ -98,6 +98,8 @@ it to the clipboard; annotation and the color picker are built in too. A top men
 native taskbar widget replaces both the dock and the Smart Taskbar plugin; see
 [THEMING.md](THEMING.md).
 
+Zen is the default browser; its spaces and pins are in `home/zen.nix`.
+
 Home Manager directly owns editor settings, shell files and desktop dotfiles.
 Edit Nix-managed preferences in `home/` and rebuild. Existing conflicting files
 are backed up using Home Manager's `.bak` policy; if a `.bak` already exists,

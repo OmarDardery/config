@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Test deployment routing with fake commands; never activate the host."""
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -89,6 +90,15 @@ class Deployment(unittest.TestCase):
         self.marker.touch(); self.env['TEST_BUILD_FAIL']='1'
         self.assertEqual(self.apply('--build-only',success=False).returncode,42)
         self.assertFalse(self.events('sudo'))
+
+    def test_warns_only_while_zen_is_open(self):
+        self.marker.touch()
+        lock=self.home/'.config/zen/default/.parentlock'; lock.parent.mkdir(parents=True); lock.touch()
+        self.env.pop('XDG_CONFIG_HOME',None)
+        self.assertNotIn('Zen is open',self.apply('--build-only').stderr)
+        with lock.open('w') as held:
+            fcntl.lockf(held,fcntl.LOCK_EX)
+            self.assertIn('Zen is open',self.apply('--build-only').stderr)
 
     def test_build_only(self):
         self.marker.touch()

@@ -17,8 +17,6 @@ in
     (import ../../non-nixos/packages.nix { inherit pkgs; }).desktop
     ++ (with pkgs; [
       inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
-      # nixpkgs build (MPL-2.0), served from cache.nixos.org; launch: brave-origin.
-      brave-origin
       imagemagick
       ffmpegthumbnailer
       gnome-disk-utility
@@ -76,7 +74,7 @@ in
     ];
 
   environment.sessionVariables = {
-    BROWSER = "brave-origin";
+    BROWSER = "zen-beta";
     TERMINAL = "kitty";
     # GTK3 preserves output selection for Impress presentations over HDMI.
     SAL_USE_VCLPLUGIN = "gtk3";
