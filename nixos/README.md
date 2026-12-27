@@ -19,7 +19,7 @@ kernel via the upstream pinned overlay.
 | `system/desktop.nix` | Umbriel session, Noctalia Greeter, portals and audio |
 | `system/networking.nix` | NetworkManager, DNS and Tailscale |
 | `system/engineering.nix` | FreeCAD, OrcaSlicer and ESP32 USB access |
-| `system/tools.nix` | Diagnostics and Wireshark |
+| `system/tools.nix` | Diagnostics |
 | `home/` | User programs and preferences |
 | `../non-nixos/` | Independent native Linux dotfile installer |
 
@@ -165,9 +165,7 @@ evaluation cannot test the laptop's displays, tablet or suspend/resume behavior.
 
 Home Manager installs and configures user tools, including the shell integrations,
 Git and Kitty. NixOS owns system services and hardware. Fonts are declared
-once in the system font list. Logisim Evolution is removed. Wireshark (`system/tools.nix`) captures
-without sudo for members of the `wireshark` group through a setcap `dumpcap`
-wrapper; log out and back in after the first rebuild. USB capture is off.
+once in the system font list. Logisim Evolution is removed.
 
 Use [Nix profiles](APPS.md) for apps you want outside the declarative config.
 
