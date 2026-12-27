@@ -144,6 +144,7 @@ CA, and the exact `nvidia-utils` version that module was built against. The
 same NVIDIA release drives `hardware.nvidia.package` on both the normal and EAC
 kernels, so the kernel/driver pair is always the one CachyOS ships and tests.
 
+- The weekly update commits fresh pins, and refreshes them again before it builds.
 - Manual refresh: `nix run .#eac-update` from the repository root.
 - Skip for one apply: `config-apply --no-pin-update`.
 - If the mirror is unreachable, the committed JSON is used. Commit the updated

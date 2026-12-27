@@ -126,6 +126,13 @@ assert
 # Plugin code comes from the Nix store and never updates itself.
 assert home.programs.noctalia.settings.plugins.auto_update == "none";
 assert map (s: s.kind) home.programs.noctalia.settings.plugins.source == [ "path" ];
+# Weekly update: AC power only, survives the switch it performs, and gets this
+# machine's generated files from the last rebuild rather than the home folder.
+assert os.workstation.catchUp.enable;
+assert os.systemd.services.config-catch-up.unitConfig.ConditionACPower;
+assert !os.systemd.services.config-catch-up.restartIfChanged;
+assert os.environment.etc ? "config-catch-up/hardware-configuration.nix";
+assert !os.system.autoUpgrade.enable;
 # Zen: four spaces with public pages only, and Duet in its own profile that
 # nothing starts before its scratchpad is first opened.
 assert

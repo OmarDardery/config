@@ -28,6 +28,8 @@
   # Complete desktop setup. Set individual bundles to false here to opt out.
   workstation = {
     gaming.enable = lib.mkDefault true;
+    # Weekly CI-tested updates, applied in the background on AC power.
+    catchUp.enable = lib.mkDefault true;
     eac.enable = lib.mkDefault true;
     engineering.enable = lib.mkDefault true;
     printing.enable = lib.mkDefault false;

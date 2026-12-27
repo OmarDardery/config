@@ -50,9 +50,9 @@
   xdg.desktopEntries = {
     system-update = {
       name = "Update System";
-      comment = "Update every app and the system, then apply it";
+      comment = "Get the latest tested version and apply it";
       icon = "system-software-update";
-      exec = "kitty --hold --title \"Update System\" config-apply --update";
+      exec = "kitty --hold --title \"Update System\" config-update";
       categories = [ "System" ];
     };
     screenshot = {
