@@ -1,1 +1,16 @@
-{ "stateVersion": "26.05", "bootLoader": { "systemd-boot": { "enable": true }, "efi": { "canTouchEfiVariables": true } } }
+{
+  "stateVersion": "26.05",
+  "homeStateVersion": "26.05",
+  "bootLoader": {
+    "timeout": 5,
+    "efi": { "canTouchEfiVariables": true, "efiSysMountPoint": "/boot" },
+    "systemd-boot": { "enable": true },
+    "grub": {
+      "enable": false,
+      "efiSupport": false,
+      "efiInstallAsRemovable": false,
+      "useOSProber": false,
+      "mirroredBoots": []
+    }
+  }
+}
