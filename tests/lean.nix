@@ -121,8 +121,8 @@ assert
     "amancode22/global-menu"
     "piero-93/battery-power-management"
     "noctalia/screen_recorder"
-    "lfdominguez/claude-sessions"
   ];
+assert !(builtins.elem "claude-sessions" home.programs.noctalia.settings.bar.default.end);
 # Plugin code comes from the Nix store and never updates itself.
 assert home.programs.noctalia.settings.plugins.auto_update == "none";
 assert map (s: s.kind) home.programs.noctalia.settings.plugins.source == [ "path" ];

@@ -27,7 +27,7 @@ picker (`Mod+Alt+W`) still works; the sample pictures are in
 ## Bar
 
 Set in `home/noctalia-settings.nix`. Left: launcher, then the focused app's menus.
-Middle: pinned and running apps. Right: Claude Duet, Claude sessions and limits, media while
+Middle: pinned and running apps. Right: Claude Duet, media while
 something plays, battery with live watts, control center, clock. Privacy,
 recording and unread-notification icons show up only when active.
 
@@ -42,7 +42,7 @@ they never update themselves.
 | Plugin | What to know |
 | --- | --- |
 | `amancode22/global-menu` | Runs a small Python helper on localhost, with its own Python |
-| `lfdominguez/claude-sessions` | Reads Claude Code's sign-in on this machine and sends it to Anthropic to show the limits. Turn it off with `claudeSessions = false` in `home/noctalia-settings.nix` |
+| `lfdominguez/claude-sessions` | Reads Claude Code's sign-in on this machine and sends it to Anthropic to show the limits. Off; turn it on with `claudeSessions = true` in `home/noctalia-settings.nix` |
 | `piero-93/battery-power-management` | Its sudo setup is replaced by the `battery_ctl` group and udev rules in `hardware.nix`. The 80% charge cap is set at boot and can be changed until the next one |
 | `noctalia/screen_recorder` | Uses `gpu-screen-recorder`; records the focused screen |
 
