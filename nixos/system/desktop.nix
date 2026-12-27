@@ -38,6 +38,9 @@
     });
   };
 
+  # Screen recording from the bar and the control center, without a prompt.
+  programs.gpu-screen-recorder.enable = true;
+
   services.upower.enable = true;
   services.fwupd.enable = true;
 
@@ -71,10 +74,9 @@
       settings = {
         session.default = "umbriel";
         user.default = profile.username;
-        # Do not pin a palette or wallpaper: Noctalia's Synced colors and
-        # chosen wallpaper should follow the current desktop appearance.
-        # macOS-style login: large clock at the top, heavily frosted
-        # wallpaper and a bare password field, without logo or scheme picker.
+        # Colors come from Noctalia's appearance sync, so the login screen
+        # follows the desktop: large clock at the top, plain background and a
+        # bare password field, without logo or scheme picker.
         appearance = {
           hide_logo = true;
           scheme_selector_position = "hidden";
@@ -82,11 +84,9 @@
           password_style = "default";
           font_family = "Inter";
           wallpaper = {
-            # Dark fallback until the first appearance sync has installed
-            # the desktop wallpaper.
-            blur = 0.75;
-            tint = 0.15;
-            fill_color = "#11151e";
+            blur = 0.0;
+            tint = 0.0;
+            fill_color = (import ../home/palette.nix).desktop;
           };
         };
         clock = {

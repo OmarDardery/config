@@ -1,13 +1,11 @@
-# Shell preferences. Palettes, theme mode and the current wallpaper remain runtime state.
+# Shell preferences. Colors come from palette.nix; plugins are pinned in
+# ../pkgs/noctalia-plugins.nix.
 let
+  palette = import ./palette.nix;
+  # Shows Claude Code sessions and plan limits in the bar. It sends Claude Code's
+  # own sign-in to Anthropic to read the limits. Set to false to turn it off.
+  claudeSessions = true;
   display = import ../lib/display.nix;
-  controlIcon =
-    extra:
-    {
-      show_label = false;
-      actions.left = "panel-toggle control-center";
-    }
-    // extra;
 in
 {
   idle = {
@@ -42,7 +40,7 @@ in
     sound_volume = 0.25;
     spectrum_frame_rate = 30;
   };
-  # macOS-style menu bar: edge-to-edge, translucent, at the top.
+  # Menu bar: edge-to-edge, solid black, always visible at the top.
   bar.default = {
     position = "top";
     reserve_space = true;
@@ -53,46 +51,40 @@ in
     widget_spacing = 8;
     radius = 0;
     concave_edge_corners = false;
-    background_opacity = 0.58;
-    compositor_blur = true;
+    background_opacity = 1.0;
+    compositor_blur = false;
     border_width = 0.0;
     shadow = false;
     hover_highlight = true;
 
-    # Menu and focused app | pinned and running apps | Now
-    # Playing (only while media plays), transient indicators, persistent
-    # status, Control Center and the clock at the far right.
+    # Launcher and the focused app's menus | pinned and running apps | status.
+    # Privacy, recorder and notifications only appear when there is something
+    # to show; Wi-Fi, Bluetooth and sound are in the control center.
     start = [
       "launcher"
-      "active_window"
+      "global-menu"
     ];
     center = [ "taskbar" ];
-    end = [
+    end = (if claudeSessions then [ "claude-sessions" ] else [ ]) ++ [
       "media"
       "privacy"
-      "tray"
-      "keyboard_layout"
-      "volume"
-      "bluetooth"
-      "network"
-      "battery"
+      "recorder"
       "notifications"
+      "battery"
       "control-center"
       "clock"
     ];
   };
-  # Tiles in macOS Control Center order; sliders and tabs are built in.
+  # Six tiles fit; sliders and tabs are built in.
   control_center = {
     show_shortcut_labels = true;
     shortcuts = map (type: { inherit type; }) [
       "wifi"
       "bluetooth"
+      "noctalia/screen_recorder:toggle"
       "notification"
-      "dark_mode"
       "nightlight"
       "caffeine"
-      "power_profile"
-      "keyboard_layout"
     ];
   };
   # Weather and night light use this location.
@@ -103,81 +95,8 @@ in
     enabled = true;
     unit = "metric";
   };
-  # macOS Sonoma-style widget grid on the laptop panel (logical 1600x1000),
-  # aligned to x=32..396 so widgets never collide and the wallpaper stays open.
-  desktop_widgets =
-    let
-      card = {
-        background = true;
-        background_color = "surface";
-        background_opacity = 0.52;
-        background_radius = 24.0;
-        background_padding = 14.0;
-        shadow = true;
-      };
-      widget = type: cx: cy: box_width: box_height: settings: {
-        inherit
-          type
-          cx
-          cy
-          box_width
-          box_height
-          settings
-          ;
-        output = display.laptopModel;
-        rotation = 0.0;
-      };
-    in
-    {
-      enabled = true;
-      schema_version = 2;
-      grid = {
-        visible = true;
-        cell_size = 16;
-        major_interval = 4;
-      };
-      widget_order = [
-        "desktop-clock"
-        "desktop-weather"
-        "desktop-calendar"
-        "desktop-media"
-      ];
-      widget = {
-        desktop-clock = widget "clock" 114.0 148.0 164.0 164.0 (
-          card
-          // {
-            clock_style = "analog";
-            circle = true;
-            show_seconds = false;
-          }
-        );
-        desktop-weather = widget "weather" 304.0 148.0 184.0 184.0 (
-          card
-          // {
-            show_forecast = true;
-            forecast_days = 2;
-          }
-        );
-        # The calendar draws no text shadow.
-        desktop-calendar = widget "calendar" 214.0 460.0 364.0 392.0 (
-          builtins.removeAttrs card [ "shadow" ]
-          // {
-            show_events = false;
-          }
-        );
-        # Appears cleanly below the calendar only while media is playing.
-        desktop-media = widget "media_player" 214.0 736.0 364.0 116.0 (
-          card
-          // {
-            layout = "horizontal";
-            hide_when_no_media = true;
-            album_art_background = true;
-            album_art_blur = 28;
-            audio_visualizer = true;
-          }
-        );
-      };
-    };
+  # Nothing on the desktop.
+  desktop_widgets.enabled = false;
   # No dock (off upstream by default): the bar's taskbar holds pinned and running apps.
   # Automatic sunset-to-sunrise Night Shift following [location].
   nightlight = {
@@ -193,7 +112,7 @@ in
     newest_on_edge = true;
     keep_dismissed_in_history = false;
     history_retention_hours = 72;
-    background_opacity = 0.82;
+    background_opacity = 1.0;
     offset_x = 12;
     offset_y = 12;
     filter.discord = {
@@ -207,17 +126,17 @@ in
   osd = {
     position = "bottom_center";
     hide_delay_ms = 1000;
-    background_opacity = 0.82;
+    background_opacity = 1.0;
   };
-  # macOS-style lock screen: frosted wallpaper, large clock at the top and a
+  # macOS-style lock screen: plain background, large clock at the top and a
   # slim password field low on the laptop panel. Other monitors keep the
   # default login box.
   lockscreen = {
     transition = [ "fade" ];
     transition_duration = 250.0;
     dnd = true;
-    blur_intensity = 0.75;
-    tint_intensity = 0.15;
+    blur_intensity = 0.0;
+    tint_intensity = 0.0;
   };
   lockscreen_widgets = {
     enabled = true;
@@ -254,29 +173,29 @@ in
         show_session_buttons = false;
         show_media = false;
         show_weather = false;
-        background_opacity = 0.55;
+        background_opacity = 1.0;
         background_radius = 20.0;
       };
     };
   };
-  # Declarative plugin sources; Noctalia owns fetching, updates and runtime cache.
+  # The source itself is added in noctalia.nix.
   plugins = {
-    enabled = [ ];
-    auto_update = "all";
-    source = [
-      {
-        name = "official";
-        kind = "git";
-        location = "https://github.com/noctalia-dev/official-plugins";
-        enabled = true;
-      }
-      {
-        name = "community";
-        kind = "git";
-        location = "https://github.com/noctalia-dev/community-plugins";
-        enabled = true;
-      }
-    ];
+    auto_update = "none";
+    enabled = [
+      "amancode22/global-menu"
+      "piero-93/battery-power-management"
+      "noctalia/screen_recorder"
+    ]
+    ++ (if claudeSessions then [ "lfdominguez/claude-sessions" ] else [ ]);
+  };
+  plugin_settings = {
+    "noctalia/screen_recorder" = {
+      # The screen you are on, without a picker first.
+      video_source = "focused";
+      hide_inactive = true;
+      copy_to_clipboard = true;
+    };
+    "piero-93/battery-power-management".color_performance = "primary";
   };
   shell = {
     corner_radius_scale = 1.2;
@@ -290,7 +209,7 @@ in
     };
     greeter_sync.auto_sync = true;
     setup_wizard_enabled = false;
-    settings_window_translucent = true;
+    settings_window_translucent = false;
     umbriel_overview_type_to_launch_enabled = true;
     readline_shortcuts = true;
     keyboard_layout.custom_labels = {
@@ -327,7 +246,7 @@ in
     ];
     animation = {
       enabled = true;
-      speed = 1.15;
+      speed = 1.6;
     };
     shadow.alpha = 0.35;
     panel = {
@@ -336,10 +255,10 @@ in
       clipboard_placement = "floating";
       clipboard_position = "center";
       open_near_click_wallpaper = true;
-      transparency_mode = "glass";
+      transparency_mode = "solid";
       borders = true;
       border_width = 1.0;
-      shadow = true;
+      shadow = false;
       control_center_placement = "floating";
       control_center_position = "top_right";
       floating_offset = 12;
@@ -369,10 +288,12 @@ in
     clipboard_confirm_clear_history = true;
   };
   wallpaper = {
-    transition_on_startup = true;
+    transition_on_startup = false;
     transition = [ "fade" ];
-    transition_duration = 500.0;
+    transition_duration = 250.0;
     directory = "~/Pictures/Wallpapers";
+    fill_color = palette.desktop;
+    default.path = "color:${palette.desktop}";
   };
   widget = {
     launcher.glyph = "command";
@@ -397,13 +318,6 @@ in
       active_indicator_color = "primary";
       focused_output_only = true;
     };
-    active_window = {
-      display = "text_only";
-      max_length = 260;
-      title_scroll = "on_hover";
-      show_empty_label = true;
-      empty_label = "Desktop";
-    };
     # Clicking the clock opens Notification Center, as on macOS.
     clock = {
       format = "{:%a %d %b  %H:%M}";
@@ -415,19 +329,16 @@ in
       min_length = 0;
       max_length = 260;
       hide_artist = true;
+      # Only while something is playing.
+      hide_when_idle = true;
       hide_when_no_media = true;
       title_scroll = "on_hover";
     };
-    # Status icons open Control Center on click.
-    network = controlIcon { };
-    bluetooth = controlIcon { hide_when_no_connected_device = true; };
-    volume = controlIcon { };
     privacy.hide_inactive = true;
-    keyboard_layout = {
-      hide_when_single_layout = true;
-      show_glyph = false;
-    };
-    battery.display_mode = "graphic";
+    global-menu.type = "amancode22/global-menu:menubar";
+    claude-sessions.type = "lfdominguez/claude-sessions:bar";
+    recorder.type = "noctalia/screen_recorder:recorder";
+    battery.type = "piero-93/battery-power-management:widget";
     control-center.glyph = "settings";
   };
 }

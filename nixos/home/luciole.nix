@@ -20,7 +20,7 @@
         compact_menus = true;
         use_ssd = true;
         color_scheme = "auto";
-        background_opacity = 0.92;
+        background_opacity = 1.0;
         corner_radius_scale = 1.2;
         terminal_command = "kitty";
       };

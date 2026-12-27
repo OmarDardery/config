@@ -1,48 +1,62 @@
 # Desktop appearance
 
-Noctalia owns the wallpaper palette, bar and shell surfaces. Umbriel owns
-layout, blur, borders and animation settings. Home Manager writes their base
-configs; Noctalia writes runtime state and rendered palette files itself.
+Flat matte black, cream text, one blue accent. No blur, no glass, nothing on the
+desktop, short animations. Windows float and snap by default; `Super+D` switches
+a workspace to scrolling.
 
-The desktop is styled after macOS. `home/noctalia-settings.nix` sets the
-edge-to-edge translucent top menu bar (with a `"Desktop"`
-anchor on empty workspaces, a centred taskbar of pinned and running apps and
-compact `US`/`AR` layout labels), the Spotlight-style launcher (including app actions),
-automatic sunset-to-sunrise Night Shift, clipboard auto-paste, and the icon app
-switcher. `home/umbriel.nix` sets floating, snapping windows by default,
-centered, translucent title bars with red/yellow/green buttons on the right
-(close-only on modal dialogs; button colors are fixed while bar and text colors
-follow the palette through `assets/templates/umbriel/title-bar.toml`), vibrant
-blur, deep soft shadows, palm-rejecting tap-and-drag trackpad input, the
-top-left Mission Control hot corner and 160% laptop scaling. `home/luciole.nix`
-configures Luciole as a translucent Finder-style file manager in Column
-(Miller) view with Quick Look (`Space`), side preview, status bar, and
-`ffmpegthumbnailer` video previews. GTK, Qt/Fontconfig and the shell default to
-Inter and JetBrainsMono, paired with `WhiteSur-dark` icons and the `macOS`
-cursor across both desktop and login screen.
+## One palette
 
-There is no dock (Noctalia's default); the bar's taskbar replaces it, so
-windows always keep the full height. GTK 3 apps use the `WhiteSur-Dark`
-theme; GTK 4/libadwaita apps keep their native look with Noctalia's palette. Volume and brightness popups appear at the
-bottom centre, clear of notifications in the top-right corner. The login
-screen (`system/desktop.nix`) and lock screen follow macOS: a large clock at the
-top, heavily frosted wallpaper, a slim password field, no logo or scheme picker,
-and Do Not Disturb while locked. The lock screen layout targets the laptop
-panel; other monitors keep Noctalia's default login box. Change wallpaper,
-theme mode or power profile in Noctalia.
+`home/palette.nix` is the only place colors are declared. Change a color there
+and rebuild; Noctalia renders it into every app:
 
-Kitty and Umbriel include the two palette files configured in `home/noctalia.nix`.
-Luciole follows the same palette through `~/.config/luciole/colors.toml`, rendered
-from `assets/templates/luciole/colors.toml` (a copy of Noctalia's upstream Luciole
-template, which the locked Noctalia predates).
-Missing files on the first start use native defaults. Select a wallpaper in
-Noctalia to render them; no startup service seeds or rewrites settings. Bundled
-wallpapers are available under `~/.local/share/noctalia/wallpaper-samples/`.
+| App | How it gets the colors |
+| --- | --- |
+| Bar, panels, lock screen, login screen | Noctalia custom palette (login: appearance sync) |
+| GTK 3 and 4 | Noctalia template; GTK 3 uses `adw-gtk3-dark` so both match |
+| Qt | KDE color scheme from Noctalia |
+| btop, Luciole | Noctalia's built-in templates |
+| Kitty, Umbriel | Noctalia's templates, written to a file each app includes |
+| VSCodium | Noctalia's community template, loaded by a one-file theme extension |
+| Discord | Not possible: the Flatpak only takes themes with a modified client. It keeps its own dark theme |
 
-GTK, KDE and `btop` color schemes use Noctalia's built-in templates. Starship uses
-the shared static configuration. Editors, browser and Steam
-use their ordinary themes. There are no custom theme extensions, browser-profile
-rewriters, plugin patches or application theme installers.
+The wallpaper is a plain color, and colors never come from it. The wallpaper
+picker (`Mod+Alt+W`) still works; the sample pictures are in
+`~/.local/share/noctalia/wallpaper-samples/`.
+
+## Bar
+
+Set in `home/noctalia-settings.nix`. Left: launcher, then the focused app's menus.
+Middle: pinned and running apps. Right: Claude sessions and limits, media while
+something plays, battery with live watts, control center, clock. Privacy,
+recording and unread-notification icons show up only when active.
+
+Apps that publish their menus (most GTK 3 and Qt apps) show the real ones. Others
+get a general menu that sends the usual keyboard shortcuts.
+
+## Plugins
+
+Pinned by commit in `pkgs/noctalia-plugins.nix` and loaded from the Nix store, so
+they never update themselves.
+
+| Plugin | What to know |
+| --- | --- |
+| `amancode22/global-menu` | Runs a small Python helper on localhost, with its own Python |
+| `lfdominguez/claude-sessions` | Reads Claude Code's sign-in on this machine and sends it to Anthropic to show the limits. Turn it off with `claudeSessions = false` in `home/noctalia-settings.nix` |
+| `piero-93/battery-power-management` | Its sudo setup is replaced by the `battery_ctl` group and udev rules in `hardware.nix`. The 80% charge cap is set at boot and can be changed until the next one |
+| `noctalia/screen_recorder` | Uses `gpu-screen-recorder`; records the focused screen |
+
+## With the mouse
+
+| To do | Click |
+| --- | --- |
+| Wi-Fi, Bluetooth, sound, night light | Control center |
+| Power mode, charge limit | Battery |
+| Record the screen | Control center → Record |
+| Screenshot, color picker | Launcher → Screenshot, Color Picker |
+| Install or remove an app | Launcher → Bazaar (Flatpak) |
+| Update everything | Launcher → Update System (asks for your password) |
+
+## Settings changed by hand
 
 GUI overrides in `~/.local/state/noctalia/settings.toml` take precedence over the
 base config. Reset an individual setting through Noctalia when you want to return
@@ -75,10 +89,9 @@ upstream Umbriel palette template supplies matching title-bar colors.
 Noctalia Greeter uses greetd with the same Umbriel session. Appearance Auto-Sync
 is enabled for the NixOS desktop, with a narrowly authorized Polkit helper for
 wallpaper/palette sync (the greeter TOML keeps administrator-controlled defaults).
-The greeter applies a softly blurred and tinted wallpaper behind a centered
-clock, with a dark fallback before the first sync. Its declarative settings
-intentionally leave palette, scheme, wallpaper image path and font unset so
-Noctalia's current theme and selected wallpaper remain in charge. After the
+The greeter shows the desktop's plain background behind a centered clock. Its
+declarative settings leave palette, scheme, wallpaper path and font unset, so
+they follow Noctalia through the sync. After the
 first login, open Noctalia **Settings → Security → Noctalia Greeter → Sync Now**
 once to transfer the desktop look immediately. Later wallpaper/palette/font
 changes automatically synchronize.
