@@ -140,6 +140,48 @@ class DoctorScript(unittest.TestCase):
         self.assertNotIn('Expect "suspended" for NVIDIA', result.stdout)
 
 
+class BatteryCheck(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.battery = {'type': 'Battery', 'status': 'Discharging', 'power_now': 8500000, 'energy_full': 73000000}
+        self.write('class/power_supply/BAT1', **self.battery)
+        self.write('class/power_supply/mouse', type='Battery', scope='Device', status='Discharging')
+        self.write('class/backlight/amdgpu_bl1', brightness=50, max_brightness=200)
+        self.write('bus/pci/devices/0000:01:00.0', vendor='0x10de', **{'class': '0x030000'})
+        self.write('bus/pci/devices/0000:01:00.0/power', runtime_active_time=10, runtime_suspended_time=90)
+
+    def write(self, path, **values):
+        (self.root / path).mkdir(parents=True, exist_ok=True)
+        for name, value in values.items():
+            (self.root / path / name).write_text(f'{value}\n')
+
+    def run_check(self, *args):
+        env = dict(os.environ, BATTERY_CHECK_SYS=str(self.root), XDG_STATE_HOME=str(self.root / 'state'),
+                   BATTERY_CHECK_MINUTES='0.034', BATTERY_CHECK_STEP='1')
+        return subprocess.run(['bash', str(ROOT / 'scripts/battery-check.sh'), *args],
+                              env=env, capture_output=True, text=True)
+
+    def test_compares_before_and_after(self):
+        result = self.run_check('before')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.write('class/power_supply/BAT1', power_now=6000000)
+        result = self.run_check('after')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertRegex(result.stdout, r'Average draw +8\.5 W +6\.0 W')
+        self.assertRegex(result.stdout, r'last +8\.6 h +12\.2 h')
+        self.assertRegex(result.stdout, r'brightness +25% +25%')
+        self.assertIn('Most CPU time, after:', result.stdout)
+        self.assertEqual(self.run_check().stdout.splitlines()[0].split(), ['before', 'after'])
+
+    def test_needs_the_charger_unplugged(self):
+        self.write('class/power_supply/BAT1', status='Charging')
+        result = self.run_check('before')
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse((self.root / 'state').exists())
+
+
 class ZshHelpers(unittest.TestCase):
     @unittest.skipUnless(shutil.which('zsh'), 'zsh not installed')
     def test_long_command_notification_and_tui_skip(self):

@@ -67,6 +67,8 @@ in
   # Let interactive work take priority over scheduled store maintenance.
   systemd.services.nix-gc.serviceConfig = idleServiceConfig;
   systemd.services.nix-optimise.serviceConfig = idleServiceConfig;
+  # This one reads the whole store every day: leave it for days on AC power.
+  systemd.services.nix-optimise.unitConfig.ConditionACPower = true;
 
   # The system and integrated Home Manager share one package set and policy.
   nixpkgs.config = import ../package-policy.nix;
