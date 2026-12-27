@@ -1,5 +1,10 @@
 # Kitty, Zsh and the small tools around them.
-{ look, pkgs, ... }:
+{
+  lib,
+  look,
+  pkgs,
+  ...
+}:
 let
   findFiles = "fd --type f --hidden --strip-cwd-prefix --exclude .git";
 in
@@ -123,14 +128,11 @@ in
         highlight = "fg=${look.faint}";
       };
       syntaxHighlighting.enable = true;
-      plugins = [
-        {
-          name = "fzf-tab";
-          src = pkgs.zsh-fzf-tab;
-          file = "share/fzf-tab/fzf-tab.plugin.zsh";
-        }
+      initContent = lib.mkMerge [
+        # Has to load before the suggestions do.
+        (lib.mkOrder 650 "source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh")
+        (builtins.readFile ./terminal.zsh)
       ];
-      initContent = builtins.readFile ./terminal.zsh;
     };
 
     programs.starship = {

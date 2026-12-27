@@ -1,13 +1,18 @@
 # CachyOS's kernel, ready-built, and settings for 14 GB of memory.
-{ inputs, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 {
   nixpkgs.overlays = [ inputs.nix-cachyos-kernel.overlays.pinned ];
   boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
   boot.kernelModules = [ "tcp_bbr" ];
 
   boot.loader = {
-    timeout = 2;
-    systemd-boot.configurationLimit = 10; # the boot partition is 1 GB
+    timeout = lib.mkDefault 2;
+    systemd-boot.configurationLimit = lib.mkDefault 10; # the boot partition is 1 GB
     systemd-boot.editor = false; # or anyone could start a root shell from the menu
   };
   boot.tmp.cleanOnBoot = true;
