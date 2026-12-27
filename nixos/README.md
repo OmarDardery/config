@@ -86,16 +86,15 @@ Reboot after applying the display-manager change; do not restart
 `display-manager.service` from inside the desktop session. If the greeter fails,
 switch to a TTY and choose the prior NixOS generation from the boot menu.
 
-Umbriel starts Noctalia directly. Niri-like horizontal scrolling is the
-default layout, with Super+D switching to free-floating stacking. Focus changes on
+Umbriel starts Noctalia directly. Windows float and snap by default (stacking),
+with Super+D switching the workspace to a niri-like scrolling strip. Focus changes on
 click, not on hover. Stacking supports
 edge/corner resizing and modifier-dragging. KDE Connect runs without Plasma, with discovery and transfer firewall
 ports opened by its NixOS module. Noctalia handles its own runtime state,
 wallpaper colors and Kitty/Umbriel palettes. There is no `desktop-config`
 service, palette seeder, state reconciler or font-cache refresh service.
-Region and fullscreen screenshots use the existing grim/slurp/wl-clipboard
-stack to save under Pictures/Screenshots and copy to the clipboard, independent
-of Noctalia IPC. Window capture and annotation use Noctalia. A top menu bar with Noctalia's
+Noctalia takes every screenshot, saves it under Pictures/Screenshots and copies
+it to the clipboard; annotation and the color picker are built in too. A top menu bar with Noctalia's
 native taskbar widget replaces both the dock and the Smart Taskbar plugin; see
 [THEMING.md](THEMING.md).
 

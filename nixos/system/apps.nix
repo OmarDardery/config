@@ -21,19 +21,6 @@ in
       brave-origin
       imagemagick
       ffmpegthumbnailer
-      satty
-      hyprpicker
-      (writeShellApplication {
-        name = "screenshot-desktop";
-        runtimeInputs = with pkgs; [
-          grim
-          slurp
-          satty
-          wl-clipboard
-          coreutils
-        ];
-        text = builtins.readFile ../scripts/screenshot.sh;
-      })
       gnome-disk-utility
       seahorse
       sshfs

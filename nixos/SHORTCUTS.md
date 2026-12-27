@@ -20,9 +20,10 @@ Clicking the Wi-Fi, Bluetooth or volume icon opens Control Center; clicking the
 clock opens notifications. KDE Connect sits in the menu-bar tray. Luciole opens
 in Column (Miller) view with Quick Look (`Space`) and `Ctrl+1`/`2`/`3` for
 Grid/List/Column views. An empty workspace shows clock, weather and calendar
-widgets. Rest the pointer in the top-left corner, or swipe up with four fingers,
-for Mission Control (overview); swipe with three fingers between workspaces.
-Two-finger click opens context menus.
+widgets. Rest the pointer in the top-left corner, or swipe up with three fingers,
+for Mission Control (every open window, with the workspaces along the top). Swipe
+sideways with three fingers to change workspace, or up with four fingers for the
+workspace overview. Two-finger click opens context menus.
 
 ## Apps and shell
 
@@ -33,7 +34,7 @@ Two-finger click opens context menus.
 | Mod+Ctrl+P / Mod+Ctrl+Shift+P | Start / end presentation mode |
 | Mod+I / Mod+Ctrl+E | Zed / edit the Nix configuration tree |
 | Mod+Shift+X | Xournal++ (notes & PDF annotation) |
-| Mod+Shift+C | Color picker (`hyprpicker`, copies hex to clipboard) |
+| Mod+Shift+C | Color picker (Noctalia, copies the color) |
 | Mod+Space | Spotlight: app launcher, search and calculator |
 | Mod+Tab / Alt+Tab | App switcher (most recent first); release the modifier to activate |
 | Mod+A / Mod+Ctrl+S | Control center / Noctalia settings |
@@ -59,7 +60,8 @@ The power button locks first. `Ctrl+Alt+Delete` opens the session/power menu.
 
 Stacking is the default overlapping, freely resizable desktop layout, like macOS.
 Scrolling is the optional niri-like layout: windows form columns on an endless
-horizontal strip. Only floating windows can be minimized.
+strip. Workspaces sit side by side, so that strip runs from top to bottom. Only
+floating windows can be minimized.
 
 | Shortcut or gesture | Action |
 | --- | --- |
@@ -68,7 +70,11 @@ horizontal strip. Only floating windows can be minimized.
 | Super + left-drag | Move from anywhere on a window |
 | Super + right-drag | Resize from anywhere on a window |
 | Double-click title bar / double Super + right-click | Maximize or restore |
-| Drag to edge or corner | Snap to half or quarter of the available screen |
+| Drag to side or bottom edge / corner | Snap to half / quarter of the available screen |
+| Drag to top edge | Maximize |
+| Mod+Ctrl+Left/Right | Snap to the left or right half |
+| Mod+Ctrl+Up / Mod+Ctrl+Down | Maximize or restore / undo the snap |
+| Mod+C | Center the window |
 | Mod+F | Maximize or restore |
 | Mod+Shift+F / Mod+Ctrl+F | Fullscreen |
 | Mod+Ctrl+M | Maximize to the screen edges |
@@ -77,6 +83,8 @@ horizontal strip. Only floating windows can be minimized.
 | Mod+Shift+Minus/Equal | Decrease/increase height 5% |
 | Mod+Alt+1 / Mod+Alt+2 | Scrolling / stacking |
 | Mod+D | Toggle scrolling and stacking |
+| Mod+Ctrl+H/L, Mod+Ctrl+J/K | Scrolling: move the column / the window inside it |
+| Mod+Ctrl+C | Scrolling: center the column |
 | Mod+Left/Right, Mod+L | Focus horizontal neighbor |
 | Mod+J/K | Focus vertical neighbor |
 | Mod+Alt+Left/Right | Focus tabs |
@@ -85,7 +93,8 @@ horizontal strip. Only floating windows can be minimized.
 | Mod+Up/Down | Previous/next workspace |
 | Mod+Ctrl+Tab | Last workspace |
 | Mod+Shift+arrows | Focus another monitor |
-| Mod+Q / Mod+O | Close / overview |
+| Mod+Q | Close |
+| Mod+O / Mod+Shift+O | Workspace overview / Mission Control (all windows) |
 
 Focus changes only on click, keybind or activation; hovering over a window does
 not focus it.
@@ -95,11 +104,13 @@ Mouse resizing and snapping are built into Umbriel.
 
 | Shortcut | Action |
 | --- | --- |
-| Print / Mod+Shift+S / Mod+Shift+4 | Capture region with grim/slurp, save to Pictures/Screenshots and copy |
-| Mod+Shift+A | Capture region and open in Satty for pen/stylus annotation, save and copy |
-| Shift+Print / Mod+Shift+3 | Capture full desktop with grim, save and copy |
-| Ctrl+Print | Capture focused window through Noctalia |
-| Alt+Print / Mod+Shift+5 | Open Noctalia screenshot annotator |
+| Print / Mod+Shift+S / Mod+Shift+4 | Capture a region |
+| Mod+Shift+A | Capture a region, then draw on it |
+| Shift+Print / Mod+Shift+3 | Capture every screen |
+| Ctrl+Print | Capture the focused window |
+| Alt+Print / Mod+Shift+5 | Open the screenshot annotator |
+
+Noctalia takes the screenshots, saves them to Pictures/Screenshots and copies them.
 
 Mod+Shift+3/4/5 replace Umbriel's built-in "move to workspace and follow" for
 those three numbers; Mod+Ctrl+3/4/5 still move a window there.
