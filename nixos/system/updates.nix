@@ -21,7 +21,7 @@ let
       cd ~/config
       git fetch --quiet origin main
       [[ "$(git branch --show-current)" == main ]]
-      ! git merge-base --is-ancestor origin/main HEAD
+      if git merge-base --is-ancestor origin/main HEAD; then exit 1; fi
       git diff --quiet HEAD origin/main -- . "''${versions[@]/#/:!}"
       git restore --staged --worktree -- "''${versions[@]}"
       git merge --quiet --ff-only origin/main
