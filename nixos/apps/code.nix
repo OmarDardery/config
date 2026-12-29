@@ -58,7 +58,7 @@ in
             "foreground" = cream;
             "descriptionForeground" = muted;
             "icon.foreground" = muted;
-            "focusBorder" = blue;
+            "focusBorder" = cream;
             "selection.background" = selection;
             "editor.background" = desktop;
             "editor.foreground" = cream;
@@ -69,7 +69,7 @@ in
             "editorLineNumber.foreground" = faint;
             "editorLineNumber.activeForeground" = cream;
             "editorIndentGuide.background1" = hover;
-            "editorIndentGuide.activeBackground1" = line;
+            "editorIndentGuide.activeBackground1" = active;
             "editorWidget.background" = raised;
             "editorWidget.border" = line;
             "editorHoverWidget.background" = raised;
@@ -79,7 +79,7 @@ in
             "editorGroup.border" = line;
             "tab.activeBackground" = desktop;
             "tab.activeForeground" = cream;
-            "tab.activeBorderTop" = blue;
+            "tab.activeBorderTop" = cream;
             "tab.inactiveBackground" = black;
             "tab.inactiveForeground" = muted;
             "tab.border" = black;
@@ -109,7 +109,7 @@ in
             "statusBarItem.remoteForeground" = muted;
             "panel.background" = black;
             "panel.border" = line;
-            "panelTitle.activeBorder" = blue;
+            "panelTitle.activeBorder" = cream;
             "list.activeSelectionBackground" = hover;
             "list.activeSelectionForeground" = cream;
             "list.inactiveSelectionBackground" = raised;

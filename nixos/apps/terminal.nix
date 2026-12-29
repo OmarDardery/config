@@ -70,7 +70,7 @@ in
         active_tab_foreground = look.navy;
         inactive_tab_background = look.raised;
         inactive_tab_foreground = look.muted;
-        active_border_color = look.blue;
+        active_border_color = look.cream;
         inactive_border_color = look.line;
         url_color = look.blue;
         inherit background foreground cursor;
@@ -184,6 +184,7 @@ in
         "--height=45%"
         "--layout=reverse"
         "--border"
+        "--color=border:${look.line}"
       ];
     };
     programs.zoxide.enable = true;
