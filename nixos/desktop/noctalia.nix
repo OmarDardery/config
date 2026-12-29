@@ -30,15 +30,6 @@ let
   };
 
   panel = tab: "panel-toggle control-center ${tab}";
-  # A number from the system monitor: plain text until it needs attention.
-  reading = stat: width: {
-    type = "sysmon";
-    inherit stat;
-    visualization = "none";
-    label_min_width = width;
-    highlight_color = "error";
-    actions.left = panel "system";
-  };
   group = id: members: {
     inherit id members;
     fill = "surface_container";
@@ -95,10 +86,9 @@ in
           border_width = 0.0;
           shadow = false;
           hover_highlight = true;
+          # Every capsule is one subject; what comes and goes stays outside them.
           start = [
-            "launcher"
-            "workspaces"
-            "layout"
+            "group:go"
             "active_window"
           ];
           center = [ "clock" ];
@@ -106,30 +96,37 @@ in
             "media"
             "privacy"
             "tray"
-            "group:load"
+            "group:device"
+            "group:capture"
             "group:quick"
-            "keyboard_layout"
             "group:energy"
-            "screenshot"
-            "record"
-            "notifications"
-            "control-center"
+            "group:shell"
           ];
           capsule_group = [
-            (group "load" [
-              "cpu"
-              "temperature"
-              "memory"
+            (group "go" [
+              "launcher"
+              "workspaces"
+              "layout"
+            ])
+            (group "device" [ "phone" ])
+            (group "capture" [
+              "screenshot"
+              "record"
             ])
             (group "quick" [
+              "keyboard_layout"
               "network"
               "bluetooth"
-              "volume"
               "brightness"
+              "volume"
             ])
             (group "energy" [
               "power_profile"
               "battery"
+            ])
+            (group "shell" [
+              "notifications"
+              "control-center"
             ])
           ];
         };
@@ -164,9 +161,7 @@ in
           };
           privacy.hide_inactive = true;
           tray.drawer = true;
-          cpu = reading "cpu_usage" 28;
-          temperature = reading "cpu_temp" 34;
-          memory = reading "ram_pct" 28;
+          phone.type = "icefish/phone-connect:bar";
           network = {
             show_label = false;
             vpn_status = "both";
@@ -184,14 +179,6 @@ in
           };
           control-center.glyph = "adjustments-horizontal";
         };
-        # Often enough to be useful, rarely enough for the battery.
-        system.monitor = {
-          cpu_poll_seconds = 5.0;
-          memory_poll_seconds = 10.0;
-          network_poll_seconds = 10.0;
-          disk_poll_seconds = 60.0;
-        };
-
         control_center.shortcuts = map (type: { inherit type; }) [
           "wifi"
           "bluetooth"

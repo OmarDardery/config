@@ -31,6 +31,10 @@
       url = "github:nix-community/nix-vscode-extensions";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    noctalia-plugins = {
+      url = "github:noctalia-dev/community-plugins";
+      flake = false;
+    };
     nix-flatpak.url = "github:gmodena/nix-flatpak";
 
     # Kernels that are already built; following Nixpkgs would rebuild them here.

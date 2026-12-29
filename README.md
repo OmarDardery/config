@@ -50,6 +50,15 @@ Changes made in Noctalia's own settings window last until you log out; put the o
 
 Tablet keys, from the top: undo, redo, pen, eraser, highlighter, select, zoom in, zoom out. Hold the pen's first button to erase and the second to move the page.
 
+## Phone
+
+KDE Connect works over Tailscale only, never over the Wi-Fi you are on. Set it up once:
+
+1. On the laptop, run `tailscale up` and sign in. After that it is always on.
+2. On the phone, turn on Tailscale with the same account.
+3. In the phone's KDE Connect, open the menu, choose **Add devices by IP**, and add `nixos`, or the laptop's address from `tailscale ip -4`.
+4. Pair, and allow notifications, SMS and contacts on the phone if you want them in the bar.
+
 ## Two files only this laptop has
 
 `nixos/hardware-configuration.nix` and `nixos/local-system.json` say which disk to start from and how. Without them nothing builds, on purpose. Commit them once, so a new installation has them too:
