@@ -33,7 +33,7 @@ Changes made in Noctalia's own settings window last until you log out; put the o
 | Keys | Action |
 | --- | --- |
 | `Super+Space` | Find apps, files, and do sums |
-| `Super+T` or `Return`, `B` `E` `I` `X` | Terminal, browser, files, code, notes |
+| `Super+Return` `B` `E` `I` `X` | Terminal, browser, files, code, notes |
 | `Super+A` `N` `V` `.` | Control center, notifications, clipboard, emoji |
 | `Super+1`–`5` | Go to a workspace; `6` is the second screen |
 | `Super+arrows` or `H J K L` | Go to the window beside this one |

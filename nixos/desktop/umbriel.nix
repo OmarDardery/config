@@ -273,7 +273,6 @@ in
 
       keybinds = {
         # Open
-        "Mod+T" = run "kitty";
         "Mod+Return" = run "kitty";
         "Mod+B" = run "zen-beta";
         "Mod+E" = run "luciole";
