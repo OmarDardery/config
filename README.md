@@ -37,7 +37,7 @@ Changes made in Noctalia's own settings window last until you log out; put the o
 | `Super+A` `N` `V` `.` | Control center, notifications, clipboard, emoji |
 | `Super+1`–`5` | Go to a workspace; `6` is the second screen |
 | `Super+arrows` or `H J K L` | Go to the window beside this one |
-| `Super+Q` `F` `G` `P` | Close, maximize, float, keep on top |
+| `Super+Q` `F` `G` | Close, maximize, float; `Super+Shift+P` keeps on top |
 | `Super+D` | Tile or overlap windows on this workspace |
 | `Super+S` `R` | Turn the split, change the width in steps |
 | `Super+M` | Put-away windows; `Super+Shift+M` puts one away |
@@ -45,10 +45,20 @@ Changes made in Noctalia's own settings window last until you log out; put the o
 | `Super+Tab` `O` | Last workspace, overview |
 | `Print` | Screenshot of an area; `Shift+Print` of everything |
 | `Super+Shift+R` | Start or stop recording the screen |
+| `Super+P` | Projector: same on both, extend, one screen only, or wireless |
 | `Alt+Shift` | English or Arabic |
 | `Super+Escape` | Lock |
 
 Tablet keys, from the top: undo, redo, pen, eraser, highlighter, select, zoom in, zoom out. Hold the pen's first button to erase and the second to move the page.
+
+## Phone
+
+KDE Connect works over Tailscale only, never over the Wi-Fi you are on. Set it up once:
+
+1. On the laptop, run `tailscale up` and sign in. After that it is always on.
+2. On the phone, turn on Tailscale with the same account.
+3. In the phone's KDE Connect, open the menu, choose **Add devices by IP**, and add `nixos`, or the laptop's address from `tailscale ip -4`.
+4. Pair, and allow notifications, SMS and contacts on the phone if you want them in the bar.
 
 ## Two files only this laptop has
 
@@ -63,6 +73,7 @@ They hold disk IDs, no passwords.
 ## Good to know
 
 - **Backups**: the home folder, daily, to the second disk. `sudo restic-home snapshots` lists them, `sudo restic-home restore latest --target /tmp/restored` gets files back. Keep a copy of `/var/lib/restic/home.password` elsewhere: without it they cannot be read.
+- **Wireless screens**: Miracast only, the kind Windows uses. Chromecasts may appear in the list but cannot play: the firewall stops them.
 - **Weekly update**: GitHub tests new versions on Fridays. The laptop builds them while charging and uses them from the next start.
 - **Not in here**: sign-ins, browser history, game files, saves, and what Flatpaks store. Backups cover most of it, not the game files.
 - **Fortnite**: needs Secure Boot with CachyOS's certificate, set up once. The guide for that is in [an earlier version](https://github.com/OmarDardery/config/blob/7e5b884/nixos/EAC.md).

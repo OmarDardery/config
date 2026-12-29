@@ -36,12 +36,14 @@ in
     ./apps/code.nix # VSCodium, Claude Code, Git, shell.nix projects
     ./apps/making.nix # FreeCAD, OrcaSlicer, ESP32
     ./apps/games.nix # Steam, Heroic, ProtonPlus
-    ./apps/media.nix # video, music, pictures, Discord, phone
+    ./apps/media.nix # video, music, pictures, Discord
+    ./apps/phone.nix # KDE Connect over Tailscale
     ./apps/files.nix # Luciole, archives, what opens what
     ./apps/terminal.nix # Kitty, Zsh and its tools
 
     ./desktop/umbriel.nix # windows, workspaces, shortcuts
     ./desktop/noctalia.nix # bar, launcher, notifications, lock screen
+    ./desktop/screens.nix # projectors, wireless screens
     ./desktop/theme.nix # colors, fonts, cursor, icons
     ./desktop/session.nix # login screen, sound, portals, keyring
 

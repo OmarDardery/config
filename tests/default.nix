@@ -15,6 +15,9 @@ in
     ${lib.getExe os.programs.luciole.package} config validate ${file "luciole/config.toml"}
     ${lib.getExe pkgs.zsh} -n ${../nixos/apps/terminal.zsh}
     jq -e '.Profiles | length == 3' ${file "OpenTabletDriver/settings.json"}
+    ${lib.getExe self.inputs.noctalia.packages.x86_64-linux.default} plugins lint ${(lib.head home.programs.noctalia.settings.plugins.source).location}/phone-connect
+    # Built only if nftables accepts the firewall.
+    test -e ${os.systemd.units."nftables.service".unit}
     # Every color was filled in.
     ! grep -r '{{' ${dirOf home.xdg.configFile.kdeglobals.source}
     touch $out
