@@ -43,7 +43,6 @@ in
 
     ./desktop/umbriel.nix # windows, workspaces, shortcuts
     ./desktop/noctalia.nix # bar, launcher, notifications, lock screen
-    ./desktop/screens.nix # projectors, wireless screens
     ./desktop/theme.nix # colors, fonts, cursor, icons
     ./desktop/session.nix # login screen, sound, portals, keyring
 

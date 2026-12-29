@@ -96,7 +96,7 @@ in
             "media"
             "privacy"
             "tray"
-            "group:devices"
+            "group:device"
             "group:capture"
             "group:quick"
             "group:energy"
@@ -108,10 +108,7 @@ in
               "workspaces"
               "layout"
             ])
-            (group "devices" [
-              "phone"
-              "cast"
-            ])
+            (group "device" [ "phone" ])
             (group "capture" [
               "screenshot"
               "record"
@@ -165,12 +162,6 @@ in
           privacy.hide_inactive = true;
           tray.drawer = true;
           phone.type = "icefish/phone-connect:bar";
-          cast = {
-            type = "custom_button";
-            glyph = "cast";
-            tooltip = "Projector or wireless screen (Super+P)";
-            actions.left = "panel-toggle launcher /screen";
-          };
           network = {
             show_label = false;
             vpn_status = "both";

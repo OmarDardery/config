@@ -58,12 +58,36 @@ let
     curve = "spring:1,1900";
     scale = 0.97;
   };
+
+  # Shows the laptop's screen on the other one.
+  mirror-laptop = pkgs.writeShellApplication {
+    name = "mirror-laptop";
+    runtimeInputs = [
+      pkgs.jq
+      pkgs.wl-mirror
+    ];
+    text = ''
+      screens=$(umbriel outputs --json)
+      laptop=$(jq -r '.[] | select(.model == "${look.screen.model}") | .name' <<<"$screens")
+      other=$(jq -r 'first(.[] | select(.enabled and .model != "${look.screen.model}")) | .name' <<<"$screens")
+      [[ -n "$laptop" && -n "$other" ]] || {
+        notify-send "Nothing to mirror to" "Plug in the second screen first."
+        exit 1
+      }
+      exec wl-mirror --fullscreen-output "$other" "$laptop"
+    '';
+  };
 in
 {
   imports = [ inputs.umbriel.nixosModules.default ];
 
   programs.umbriel.enable = true;
   # X11 apps, such as Steam, work too: Umbriel starts XWayland when one asks.
+  environment.systemPackages = [
+    pkgs.nwg-displays
+    mirror-laptop
+  ];
+
   hm.imports = [ inputs.umbriel.homeModules.default ];
   hm.programs.umbriel = {
     enable = true;
@@ -249,6 +273,7 @@ in
 
       keybinds = {
         # Open
+        "Mod+T" = run "kitty";
         "Mod+Return" = run "kitty";
         "Mod+B" = run "zen-beta";
         "Mod+E" = run "luciole";
@@ -284,7 +309,7 @@ in
         "Mod+F" = once "window-toggle-maximize";
         "Mod+Shift+F" = once "window-toggle-fullscreen";
         "Mod+G" = once "window-toggle-floating";
-        "Mod+Shift+P" = once "window-toggle-pinned";
+        "Mod+P" = once "window-toggle-pinned";
         "Mod+C" = once "window-center";
         "Mod+M" = once "scratchpad-toggle stash";
         "Mod+Shift+M" = once "window-toggle-scratchpad stash";
@@ -296,10 +321,9 @@ in
         "Mod+Tab" = once "workspace-focus-last";
         "Mod+O" = once "overview-toggle";
         "Mod+Shift+O" = once "workspace-move-to-output-next";
-        "Mod+P" = shell "panel-toggle launcher /screen";
-        "XF86Display" = shell "panel-toggle launcher /screen";
         "Mod+WheelUp" = scroll "workspace-previous";
         "Mod+WheelDown" = scroll "workspace-next";
+        "Mod+Alt+M" = run "mirror-laptop";
 
         "XF86AudioRaiseVolume" = media "volume-up";
         "XF86AudioLowerVolume" = media "volume-down";
@@ -374,7 +398,7 @@ in
           default_floating = true;
         }
         {
-          match.app_id = "^(OpenTabletDriver|opentabletdriver|nwg-displays|org\\.gnome\\.seahorse|org\\.gnome\\.NetworkDisplays|org\\.kde\\.kdeconnect)";
+          match.app_id = "^(OpenTabletDriver|opentabletdriver|nwg-displays|org\\.gnome\\.seahorse|org\\.kde\\.kdeconnect)";
           default_floating = true;
           default_floating_size_px = {
             width = 960;
