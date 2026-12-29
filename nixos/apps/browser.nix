@@ -135,7 +135,7 @@ in
           #navigator-toolbox, #zen-browser-background, #zen-appcontent-navbar-container {
             background: ${black} !important;
           }
-          .tabbrowser-tab[selected] .tab-background { background: ${line} !important; }
+          .tabbrowser-tab[selected] .tab-background { background: ${active} !important; }
           .tabbrowser-tab:not([selected]):hover .tab-background { background: ${hover} !important; }
           .urlbar-background { background: ${raised} !important; border: 1px solid ${line} !important; }
         '';

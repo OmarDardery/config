@@ -218,7 +218,7 @@ in
         insert_hint = "${blue}80";
         backdrop = desktop;
         border = {
-          focused = blue;
+          focused = cream;
           unfocused = line;
           outer = desktop;
         };

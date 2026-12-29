@@ -33,12 +33,12 @@ let
       source_color = look.blue;
       surface_tint = look.blue;
       surface_dim = look.black;
-      surface_bright = look.line;
+      surface_bright = look.active;
       surface_variant = look.raised;
       surface_container_lowest = look.black;
       surface_container_low = look.desktop;
       surface_container_high = look.hover;
-      surface_container_highest = look.line;
+      surface_container_highest = look.active;
       outline = look.line;
       shadow = look.black;
       scrim = look.black;

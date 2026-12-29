@@ -1,5 +1,5 @@
-# One look for everything: matte black, cream text, thin lines, one blue accent.
-# Blue only marks where you are; red only marks trouble.
+# One look for everything: matte black, cream text, thin navy lines, one blue accent.
+# A cream border is where you are; blue fills mark what is on; red only marks trouble.
 rec {
   font = "Inter";
   mono = "JetBrainsMono Nerd Font";
@@ -10,7 +10,8 @@ rec {
   desktop = "#0a0a0a"; # empty desktop, terminal, login and lock screen
   raised = "#121213"; # cards, menus, title bars
   hover = "#1d1d20";
-  line = "#2b2b2f"; # borders
+  active = "#2b2b2f"; # selected tab or row
+  line = "#1b3a66"; # borders
   cream = "#f3ead7";
   muted = "#b3aa98"; # second-rank text
   faint = "#857e75"; # line numbers, empty workspaces
