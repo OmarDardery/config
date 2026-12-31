@@ -32,5 +32,6 @@ nix build --no-link --no-write-lock-file "path:$work/one#checks.x86_64-linux.con
 if [[ "${1:-}" == homes ]]; then
   echo '== An empty home and an old, messy one end up the same'
   home=$(nix build --no-link --print-out-paths --no-write-lock-file "path:$work/one#checks.x86_64-linux.home")
-  sudo bash tests/homes.sh "$home"
+  zen=$(nix build --no-link --print-out-paths --no-write-lock-file "path:$work/one#nixosConfigurations.nixos.config.system.build.zen-tabs")
+  sudo bash tests/homes.sh "$home" "$zen/bin/zen-tabs"
 fi

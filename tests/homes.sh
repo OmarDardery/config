@@ -3,7 +3,8 @@
 # files, and compares. Runs as root, in a mount namespace: the real /home is not touched.
 set -euo pipefail
 home=$1
-[[ "${2:-}" == inside ]] || exec unshare --mount "$BASH" "$0" "$home" inside
+zen=$2
+[[ "${3:-}" == inside ]] || exec unshare --mount "$BASH" "$0" "$home" "$zen" inside
 mount -t tmpfs none /home
 work=$(mktemp -d)
 
@@ -41,3 +42,17 @@ declared >"$work/messy"
 diff "$work/empty" "$work/messy"
 [[ "$(cat /home/oad/Documents/essay.txt /home/oad/.config/zen/default/logins.json)" == 'essaymy logins' ]]
 echo "$(wc -l <"$work/empty") files are the same; documents and logins were left alone."
+
+# Zen: a tab left open in a space that is gone moves to the one space.
+eval "$(grep '^export PATH=' "$zen")" # for jq and mozlz4a
+session=/home/oad/.config/zen/default/zen-sessions.jsonlz4
+echo '{"spaces": [{"uuid": "{old}", "name": "Old"}], "tabs": [{"zenSyncId": "{essay}", "zenWorkspace": "{old}", "pinned": false}]}' >"$work/session"
+mozlz4a "$work/session" "$session"
+for time in first second; do
+  "$zen"
+  mozlz4a -d "$session" "$work/$time"
+done
+jq -e '.spaces[0].uuid as $home | (.spaces | length == 1) and all(.tabs[]; .zenWorkspace == $home)
+  and any(.tabs[]; .zenSyncId == "{essay}") and (.tabs | map(select(.pinned)) | length == 6)' "$work/first" >/dev/null
+cmp "$work/first" "$work/second"
+echo "Zen has one space with 6 pinned sites, and kept the open tab."
