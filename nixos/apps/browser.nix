@@ -1,4 +1,4 @@
-# Zen, the default browser: its spaces, pinned sites and colors.
+# Zen, the default browser: its pinned sites and colors.
 {
   config,
   inputs,
@@ -10,37 +10,48 @@
 let
   profile = "/home/oad/.config/zen/default";
 
-  # A space: its symbol and the sites pinned in it, in order. This repository is
-  # public, so home pages only.
-  space = position: icon: pages: {
-    inherit position;
-    icon = "chrome://browser/skin/zen-icons/selectable/${icon}.svg";
-    pins = lib.listToAttrs (
-      lib.imap1 (position: page: {
-        inherit (page) name;
-        value = {
-          inherit (page) url;
-          inherit position;
-        };
-      }) pages
-    );
-  };
-  page = name: url: { inherit name url; };
+  # The pinned sites, in order. This repository is public, so home pages only.
+  sites = [
+    (site "Canvas" "https://eui.instructure.com/")
+    (site "Gmail" "https://mail.google.com/")
+    (site "Duet" "https://claude.ai/duet")
+    (site "Claude" "https://claude.ai/")
+    (site "GitHub" "https://github.com/")
+    (site "YouTube" "https://www.youtube.com/")
+  ];
+  site = name: url: { inherit name url; };
+  space = "{${config.hm.programs.zen-browser.profiles.default.spaces.Home.id}}";
 
-  # Zen keeps its spaces in a file of its own, which can only be written while it
-  # is closed. So the declared ones are written before every start.
+  # Zen keeps its space and pins in a file of its own, which can only be written
+  # while it is closed. So the declared ones are written before every start. Zen
+  # closes tabs of a space that is gone, so all tabs move to the one space first.
+  zen-tabs = pkgs.writeShellApplication {
+    name = "zen-tabs";
+    runtimeInputs = with pkgs; [
+      jq
+      mozlz4a
+    ];
+    text = ''
+      sessions=${profile}/zen-sessions.jsonlz4
+      mkdir -p ${profile}
+      [[ -e "$sessions" ]] || mozlz4a <(printf '{}') "$sessions"
+      new=$(mktemp -d)
+      trap 'rm -r "$new"' EXIT
+      mozlz4a -d "$sessions" "$new/old"
+      jq '(.tabs[]? | select(.zenEssential != true)).zenWorkspace = "${space}"
+        | (.folders[]?).workspaceId = "${space}"' "$new/old" >"$new/json"
+      mozlz4a "$new/json" "$sessions"
+      VERBOSE_ECHO=: bash ${pkgs.writeText "zen-spaces" config.hm.home.activation.zen-browser-default.data}
+    '';
+  };
   zen = lib.hiPrio (
     pkgs.writeShellApplication {
       name = "zen-beta";
-      runtimeInputs = [ pkgs.mozlz4a ];
       text = ''
-        sessions=${profile}/zen-sessions.jsonlz4
         # The lock check covers a second window: that opens in the running Zen.
         lock=$(stat -c %i ${profile}/.parentlock 2>/dev/null || true)
         if [[ -z "$lock" ]] || ! grep -q ":$lock " /proc/locks; then
-          mkdir -p ${profile}
-          [[ -e "$sessions" ]] || mozlz4a <(printf '{}') "$sessions"
-          VERBOSE_ECHO=: bash ${pkgs.writeText "zen-spaces" config.hm.home.activation.zen-browser-default.data} || true
+          ${lib.getExe zen-tabs} || true
         fi
         # Without a profile named, Zen would prefer an old ~/.zen folder.
         exec ${lib.getExe' config.hm.programs.zen-browser.finalPackage "zen-beta"} --profile ${profile} "$@"
@@ -50,6 +61,7 @@ let
 in
 {
   environment.sessionVariables.BROWSER = "zen-beta";
+  system.build.zen-tabs = zen-tabs; # for the tests
 
   hm = {
     imports = [ inputs.zen-browser.homeModules.beta ];
@@ -71,21 +83,13 @@ in
         id = 0;
         isDefault = true;
 
-        # Exactly these spaces. Tabs you pin yourself stay.
+        # Only this space. Tabs you pin yourself stay.
         spacesForce = true;
-        spaces = {
-          Uni = space 1 "school" [
-            (page "Canvas" "https://canvas.instructure.com/")
-            (page "Gmail" "https://mail.google.com/")
-          ];
-          Build = space 2 "code" [
-            (page "GitHub" "https://github.com/")
-            (page "Claude" "https://claude.ai/")
-          ];
-          Homelab = space 3 "terminal" [ ];
-          Fun = space 4 "game-controller" [
-            (page "YouTube" "https://www.youtube.com/")
-          ];
+        spaces.Home = {
+          icon = "chrome://browser/skin/zen-icons/selectable/star.svg";
+          pins = lib.listToAttrs (
+            lib.imap1 (position: { name, url }: lib.nameValuePair name { inherit position url; }) sites
+          );
         };
 
         settings = {
